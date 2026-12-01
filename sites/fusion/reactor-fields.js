@@ -1,4 +1,4 @@
-import * as THREE from "./assets/vendor/three.module.min.js";
+import * as THREE from "./assets/vendor/three.module.min.js?v=e2b5ee6b";
 
 // Direction of the vacuum field of a circular current loop, sampled by the
 // Biot–Savart law in a meridional plane. The loop lies in y = 0.

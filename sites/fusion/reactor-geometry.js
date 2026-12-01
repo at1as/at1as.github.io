@@ -3,8 +3,8 @@
  * Dimensions, field-line pitch and target sizes are illustrative, not engineering CAD.
  * Each selectable component owns its meshes; the viewer controls transforms and layers.
  */
-import * as THREE from "./assets/vendor/three.module.min.js";
-import { dipoleLoop } from "./reactor-fields.js";
+import * as THREE from "./assets/vendor/three.module.min.js?v=e2b5ee6b";
+import { dipoleLoop } from "./reactor-fields.js?v=be571f6d";
 
 const TAU = Math.PI * 2;
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
