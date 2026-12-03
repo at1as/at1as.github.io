@@ -33,6 +33,7 @@ node sites/fusion/_map-test.mjs
 node sites/fusion/_atlas-exploration-test.mjs
 node sites/fusion/_comparison-guidance-test.mjs
 node sites/fusion/_assets.mjs
+node sites/fusion/_version.mjs   # after any runtime edit; `--check` verifies
 rsvg-convert sites/fusion/share-card.svg -o sites/fusion/share-card.png
 JEKYLL_ENV=production bundle exec ruby -E UTF-8 -S jekyll build
 make check-seo

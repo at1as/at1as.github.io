@@ -427,6 +427,26 @@
 .reactor-loading-error button {
   margin-top: 18px;
 }
+.reactor-loading-status {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.reactor-loading-preview {
+  place-content: center stretch;
+}
+.reactor-loading-art {
+  width: min(100%, 720px);
+  margin: 0 auto;
+  opacity: 0.85;
+}
+.reactor-loading-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(var(--model-height, 420px), 52vh);
+}
 .reactor-spinner {
   width: 24px;
   height: 24px;
@@ -1378,6 +1398,11 @@ dialog:has(.company-reactor) {
   }
   .machine-workspace .reactor-loading {
     min-height: 850px;
+  }
+  /* The schematic preview fills the panel; avoid a screen of empty navy. */
+  .machine-workspace .reactor-loading-preview {
+    min-height: 0;
+    padding: 20px 16px 28px;
   }
   .machine-picker label {
     display: block;

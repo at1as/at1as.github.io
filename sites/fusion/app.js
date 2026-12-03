@@ -4,31 +4,31 @@ import {
   massAfterU,
   massDifferenceU,
   reactionEnergyMeV,
-} from "./reaction-physics.js";
-import { renderPowerCycle } from "./reaction-power.js";
-import { renderGainDiagram } from "./gain-diagram.js?v=20261123d";
+} from "./reaction-physics.js?v=a1261bb9";
+import { renderPowerCycle } from "./reaction-power.js?v=04b1fd40";
+import { renderGainDiagram } from "./gain-diagram.js?v=5b693f0d";
 import {
   atlasFamilies, atlasFamilyId, atlasFamilyLabel, matchesApproach,
   readApproachFilters, claimSourceLabels, sourceTypeLabel,
-} from "./atlas-metadata.js?v=20261123";
-import { engineeringDiagram } from "./engineering-diagrams.js?v=20261123c";
-import { engineeringPanels } from "./engineering-content.js?v=20261123b";
-import { approaches, renderMachine } from "./diagrams.js?v=20261123f";
-import { balance, defaults, readScenario, targetCost } from "./model.js?v=58eee71b";
-import { recordCopy, glossaryCopy } from "./reader-content.js?v=20261123";
-import { comparisonClaims, comparisonAssessment } from "./comparison-content.js?v=20261123";
-import { learningScenarios, matchingLesson, targetsPerDay } from "./learning-guide.js?v=20261123";
+} from "./atlas-metadata.js?v=25096282";
+import { engineeringDiagram } from "./engineering-diagrams.js?v=e53e18f8";
+import { engineeringPanels } from "./engineering-content.js?v=eb0ec2bb";
+import { approaches, renderMachine } from "./diagrams.js?v=c7a8b610";
+import { balance, defaults, readScenario, targetCost } from "./model.js?v=e68462d3";
+import { recordCopy, glossaryCopy } from "./reader-content.js?v=ccca2f42";
+import { comparisonClaims, comparisonAssessment } from "./comparison-content.js?v=561ff1ae";
+import { learningScenarios, matchingLesson, targetsPerDay } from "./learning-guide.js?v=04f66d83";
 import {
   sortAtlasRows, fundingSortValues, evidenceSortValues,
   isMappedSite, isPlannedSite, mapSiteCounts, matchesFuel, selectedSites,
   readFundingState, fundingURLState, hasFundingFilters,
-} from "./atlas-exploration.js?v=correctness-1";
-import { clusterMapSites, initialMapView, mountMapViewport } from "./map-viewport.js?v=fluid-1";
+} from "./atlas-exploration.js?v=e179bebc";
+import { clusterMapSites, initialMapView, mountMapViewport } from "./map-viewport.js?v=c8685510";
 import {
   getEntityReactorOptions,
   getInfrastructureContent,
   getReactorContent,
-} from "./reactor-content.js";
+} from "./reactor-content.js?v=161e24ff";
 const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (x) =>
@@ -169,15 +169,30 @@ function mountReactor(host, id, options = {}) {
   host.setAttribute("aria-busy", "true");
   host.classList.add("is-model-loading");
   host.classList.toggle("is-model-replacing", !!previous?.view);
-  host.innerHTML = `<div class="reactor-loading" role="status"><span class="reactor-spinner" aria-hidden="true"></span><p>Loading ${esc(approaches.find((a) => a.id === id)?.name || "model")}</p><button data-load-reactor>Load interactive model</button></div>`;
+  const modelName = esc(approaches.find((a) => a.id === id)?.name || "model");
+  // Until the 3D module arrives, show the static schematic rather than an empty
+  // panel. The button is only offered before loading begins; once loading, the
+  // status line replaces it so the panel never says "loading" and "load" at once.
+  // Organization variants (e.g. LM26) differ from the generic schematic, so they
+  // keep the plain status panel.
+  const genericPreview = !previous?.view && !options.variant && !options.entityId;
+  host.innerHTML = !genericPreview
+    ? `<div class="reactor-loading"><div class="reactor-loading-status" role="status"><button data-load-reactor>Load interactive 3D model</button></div></div>`
+    : `<div class="reactor-loading reactor-loading-preview"><div class="reactor-loading-art" aria-hidden="true">${renderMachine(id, 3, options)}</div><div class="reactor-loading-status" role="status"><button data-load-reactor>Load interactive 3D model</button></div></div>`;
+  const showLoading = () => {
+    const status = host.querySelector(".reactor-loading-status");
+    if (status)
+      status.innerHTML = `<span class="reactor-spinner" aria-hidden="true"></span><p>Loading the interactive ${modelName} model…</p>`;
+  };
   let loading = false;
   async function load() {
     if (loading || mount.cancelled) return;
     loading = true;
+    showLoading();
     mount.observer?.disconnect();
     try {
       if (!reactorFactory) {
-        const module = await import("./reactor-explorer.js?v=105fd872");
+        const module = await import("./reactor-explorer.js?v=c5231ab4");
         reactorFactory = module.createReactorExplorer;
       }
       if (mount.cancelled || !host.isConnected) return;
@@ -203,7 +218,8 @@ function mountReactor(host, id, options = {}) {
       console.error("Reactor explorer:", error);
     }
   }
-  host.querySelector("[data-load-reactor]").onclick = load;
+  const loadButton = host.querySelector("[data-load-reactor]");
+  if (loadButton) loadButton.onclick = load;
   if (
     previous?.view ||
     (bounds.width > 0 && bounds.top < innerHeight + 100 && bounds.bottom > -100)
@@ -1543,7 +1559,7 @@ async function init() {
   machine();
   calcControls();
   try {
-    const response = await fetch("./data.json?v=20261123", { cache: "no-cache" });
+    const response = await fetch("./data.json?v=78c838d0", { cache: "no-cache" });
     if (!response.ok) throw Error("Dataset failed to load");
     data = await response.json();
     sourceMap = new Map(data.sources.map((s) => [s.id, s]));
@@ -1606,7 +1622,7 @@ async function init() {
     riskQuestions();
     sourceList();
     // Map artwork is optional: a failed map download must not hide the atlas.
-    fetch("./assets/world.json")
+    fetch("./assets/world.json?v=e89ed706")
       .then((r) => (r.ok ? r.json() : null))
       .then((map) => {
         world = map;
@@ -1646,7 +1662,7 @@ async function init() {
   } catch (e) {
     console.error(e);
     $("#atlas-content").innerHTML =
-      '<p>The dataset could not load. Reload this page, or <a href="./fusion_atlas.json">download the canonical dataset</a>.</p>';
+      '<p>The dataset could not load. Reload this page, or <a href="./fusion_atlas.json?v=73f5d478">download the canonical dataset</a>.</p>';
   } finally {
     anchorListeners.abort();
   }
@@ -1762,9 +1778,25 @@ function markChapter() {
             $(".site-header").getBoundingClientRect().bottom + 180,
         )
         .at(-1)?.id;
+  const nav = $(".site-header nav");
   $$(".site-header nav a").forEach((a) => {
-    if (a.hash === "#" + current) a.setAttribute("aria-current", "location");
-    else a.removeAttribute("aria-current");
+    if (a.hash === "#" + current) {
+      const changed = a.getAttribute("aria-current") !== "location";
+      a.setAttribute("aria-current", "location");
+      // On phones the chapter strip scrolls sideways; keep the active chapter in view.
+      if (changed && nav.scrollWidth > nav.clientWidth) {
+        const linkBox = a.getBoundingClientRect();
+        const left =
+          nav.scrollLeft +
+          linkBox.left -
+          nav.getBoundingClientRect().left -
+          (nav.clientWidth - linkBox.width) / 2;
+        nav.scrollTo({
+          left,
+          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        });
+      }
+    } else a.removeAttribute("aria-current");
   });
 }
 addEventListener(
