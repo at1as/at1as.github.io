@@ -1,0 +1,23 @@
+{% assign target = page.redirect_to | relative_url -%}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, follow">
+  <title>Prediction moved | Kurzweil Scorecard</title>
+  <link rel="canonical" href="{{ page.redirect_to | absolute_url | escape }}">
+  <noscript><meta http-equiv="refresh" content="0; url={{ target | escape }}"></noscript>
+</head>
+<body>
+  <a id="prediction-destination" href="{{ target | escape }}">Open the prediction in the Kurzweil Scorecard</a>
+  <script>
+    const destination = new URL(document.getElementById('prediction-destination').href);
+    const reading = new URLSearchParams(window.location.search).get('reading');
+    if (['reference', 'strict', 'broader'].includes(reading)) {
+      destination.searchParams.set('evidenceReading', reading);
+    }
+    window.location.replace(destination.href);
+  </script>
+</body>
+</html>

@@ -1,5 +1,11 @@
 /* Both views share the same segmented source picker, date help, and cross-tab source state. */
 (() => {
+  const pageUrl = new URL(window.location.href);
+  if (/^[0-9a-f]{12}$/.test(pageUrl.searchParams.get('v'))) {
+    pageUrl.searchParams.delete('v');
+    window.history.replaceState(window.history.state, '', pageUrl);
+  }
+
   const STORAGE_KEY = 'erdos-source';
   const descriptions = {
     'bloom-tao': 'Curated Erdős Problems catalog tracking proved, disproved, and otherwise solved problems, plus Lean statements and solutions.',

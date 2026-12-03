@@ -97,6 +97,20 @@ async function boot(fail=false,hash='',payload=data,html=fs.readFileSync(path.jo
   return {dom,w,q,change};
 }
 
+test('old versioned links retain the selected source, campaign, and section', async () => {
+  const catalog = JSON.parse(fs.readFileSync(path.join(site, 'problems.json'), 'utf8'));
+  const app = await boot(false, '?v=b3185d70a303&source=combined&utm_source=chatgpt.com#methodology', catalog);
+  try {
+    assert.equal(app.w.location.search, '?source=combined&utm_source=chatgpt.com');
+    assert.equal(app.w.location.hash, '#methodology');
+    assert.equal(app.q('#problem-source').value, 'combined');
+    assert.equal(app.q('#methodology').open, true);
+    assert.equal(app.q('.explorer-tabs a').getAttribute('href'), '../?source=combined');
+  } finally {
+    app.dom.window.close();
+  }
+});
+
 test('the global source selection rebuilds charts, evidence and current results from one catalog', async () => {
   const repository = 'https://example.com/source';
   const snapshots = rows => rows.map(([date,changes],i) => ({date,changes,commit:String(i+1).repeat(40)}));

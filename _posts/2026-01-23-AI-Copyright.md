@@ -1,5 +1,7 @@
 ---
-layout: post
+layout: article_redirect
+redirect_to: /technology/2026/02/02/AI-Copyright/
+sitemap: false
 title: "AI Didn't Break Copyright Law—It Just Exposed How Broken It Already Was"
 date: 2026-01-23 12:00:00 -0400
 categories: [technology]
