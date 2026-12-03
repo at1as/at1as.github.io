@@ -1,6 +1,6 @@
 ---
 layout: post
-description: "Why recommendation engines shouldn't stay trapped inside streaming platforms, how LLMs let us pull the discovery layer up to the user, and what portable algorithms mean for platform moats."
+description: "How LLMs let us pull the recommendation layer out of streaming platforms, and what portable algorithms mean for platform lock-in and moats."
 title: "Portable Algorithms: Why You Should Own Your Recommendation Layer"
 date: 2026-12-02 12:00:00 -0800
 categories: [technology]
