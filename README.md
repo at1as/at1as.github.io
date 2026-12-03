@@ -97,6 +97,8 @@ To update it, commit changes in the source repository, run its `npm run export:s
 
 Review the export and `sites/index.html` link on a dedicated branch, record the source commit SHA in the hosting commit message, and build this Jekyll site before pushing. Include only the intended site files, leaving unrelated local work out of the commit.
 
+Jekyll generates compatibility pages for the retired v0.3 prediction URLs from the archived release data. They open the matching evidence drawer, use the surviving record for merged predictions, and carry forward the old reading selection. The redirect files live in the build output so copying a new Scorecard export does not remove them.
+
 ## Analytics in exported sites
 
 Kurzweil Scorecard and What If I Joined include the `G-Q5N6H3PVG2` tag in their

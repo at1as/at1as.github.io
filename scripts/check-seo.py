@@ -45,7 +45,7 @@ class PageMetadata(HTMLParser):
             self.canonicals.append(attrs.get("href", ""))
         if self.in_head and tag == "meta":
             # A single element may identify both Twitter and Open Graph metadata.
-            keys = {attrs.get(attr, "").lower() for attr in ("name", "property")} - {""}
+            keys = {attrs.get(attr, "").lower() for attr in ("name", "property", "http-equiv")} - {""}
             for key in keys:
                 self.meta.setdefault(key, []).append(attrs.get("content", ""))
         if tag == "script" and attrs.get("type") == "application/ld+json":
@@ -230,6 +230,15 @@ def check(site_dir):
             head = read_page(file)
             if route in app["exclude"]:
                 require(url not in listed, f"Excluded/error/redirect URL in sitemap: {url}")
+                continue
+            if not indexable(head) and head.value("refresh").startswith("0; url="):
+                destination = urljoin(url, head.value("refresh").removeprefix("0; url="))
+                canonical_page = urlsplit(destination)._replace(query="", fragment="").geturl()
+                require(url not in listed, f"Redirect URL in sitemap: {url}")
+                require(canonical_page in listed, f"Redirect target is missing from sitemap: {destination}")
+                require(head.canonicals == [destination], f"Canonical differs from redirect target: {route}")
+                require(destination in {urljoin(url, href) for href in head.links},
+                        f"Missing fallback link to redirect target: {route}")
                 continue
             expected.add(url)
             require(head.canonicals == [url], f"Missing, duplicate or non-self canonical: {route}")

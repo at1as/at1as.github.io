@@ -56,6 +56,7 @@ def render(fallback, releases, site_home, analytics_id, problems):
         + (f' (<a href="{escape(source["license"], quote=True)}">{escape(source["license_label"])}</a>)'
            if source.get('license') else '')
         for source in problems.get('sources', []))
+    dataset_date = max((source['date'] for source in problems.get('sources', [])), default=last['date'])
     values = dict(**chrome(site_home, 'trends'),
                   title=escape(title),description=escape(description,quote=True),canonical=canonical,site_home=site_home,
                   structured_data=script_json(structured), releases=script_json(releases),
@@ -66,6 +67,7 @@ def render(fallback, releases, site_home, analytics_id, problems):
                   record_rows=record_rows,records_count=records_count,records_scope=records_scope,
                   comparison_hidden='' if comparison_links else ' hidden',
                   comparison_links=comparison_links or '<a href="https://github.com/teorth/erdosproblems">Bloom–Tao</a>',
+                  dataset_date=dataset_date,dataset_date_label=date_label(dataset_date),
                   coverage=f'{coverage:.1f}%',old_coverage=f'{first["resolved_lean"]/max(first["resolved"], 1)*100:.1f}%',
                   backlog=backlog,backlog_change=f'{abs(backlog-old_backlog):,} '+('fewer' if backlog<old_backlog else 'more'),
                   first_share=f'{first["resolved"]/first["total"]*100:.1f}%',last_share=f'{last["resolved"]/last["total"]*100:.1f}%',

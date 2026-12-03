@@ -3,4 +3,4 @@
 :HL["/sites/kurzweil/_next/static/media/newsreader_latin_wght_normal-s.p.0rbocftmutivq.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"sources","h":96,"c":"$Q2"}]]
-0:{"b":"9180da3f85f1d3196e92164d","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"9e36df10676f4a9ebb734aa8","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
