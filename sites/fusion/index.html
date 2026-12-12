@@ -94,9 +94,9 @@
     <script id="analytics-config" type="application/json">{"measurementId":"G-Q5N6H3PVG2","hostname":"www.jasonwillems.com"}</script>
     <script src="./analytics.js?v=44b6982c" defer></script>
     <link rel="icon" href="./assets/icon.svg?v=246fcd8f" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css?v=8538d4c2" />
-    <link rel="stylesheet" href="./reactor-explorer.css?v=6cfec9d1" />
-    <script type="module" src="./app.js?v=b2afa9c2"></script>
+    <link rel="stylesheet" href="./styles.css?v=678069fa" />
+    <link rel="stylesheet" href="./reactor-explorer.css?v=42ce0d1d" />
+    <script type="module" src="./app.js?v=bf6c2cf8"></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -197,7 +197,7 @@
             but they can also turn lithium into fresh tritium.
           </p>
           <div class="learning-actions">
-            <button data-open="fuels">Compare all 4 fuels ↗</button>
+            <button data-open="fuels" aria-haspopup="dialog">Compare 4 fuels ↗</button>
             <button data-open="glossary">Glossary ↗</button>
           </div>
         </div>
@@ -613,15 +613,15 @@
             </ul>
           </details>
         </details>
-        <details class="history-teaser section-disclosure" open>
-          <summary>
-            <h3>Research milestones</h3>
-          </summary>
-          <div id="history-milestones"></div>
-          <div class="learning-actions">
-            <button class="timeline-cta" data-open="history">View the full timeline ↗</button>
-          </div>
-        </details>
+        <div class="history-teaser">
+          <details class="section-disclosure" open>
+            <summary><h3>Research milestones</h3></summary>
+            <div id="history-milestones"></div>
+          </details>
+          <button class="timeline-cta" data-open="history" aria-haspopup="dialog" aria-label="View full timeline">
+            <span>View full </span>timeline ↗
+          </button>
+        </div>
       </section>
       <section id="machines" class="section machines-section">
         <div class="wrap">
@@ -663,6 +663,9 @@
                   aria-controls="machine-panel-cutaway"
                   class="active"
                 >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5v5"/>
+                  </svg>
                   3D cutaway
                 </button>
                 <button
@@ -674,7 +677,12 @@
                   aria-controls="machine-panel-cycle"
                   tabindex="-1"
                 >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 7a9.5 9.5 0 1 0 1.4 7M20 2v5h-5"/>
+                    <path d="m10 8 6 4-6 4z" fill="currentColor" stroke-width="1"/>
+                  </svg>
                   Operating cycle
+                  <span id="machine-mode-count"></span>
                 </button>
               </div>
             </div>

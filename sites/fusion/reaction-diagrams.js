@@ -1,5 +1,5 @@
 // The six illustrations use one scale for labels, and one symbol per particle.
-// Only the active illustration is mounted, so SVG paint servers stay local.
+// Fuel illustrations also appear in a dialog, with their own gradient IDs.
 import { massBeforeU, massAfterU, massDifferenceU, reactionEnergyMeV } from "./reaction-physics.js?v=a1261bb9";
 import { renderPowerCycle } from "./reaction-power.js?v=0eeb66c3";
 
@@ -7,15 +7,17 @@ const orange = "#ffb17b", blue = "#91dafa", paper = "#f4f6f4", silver = "#c0d2de
 const label = (x, y, value, size = 24, color = paper, weight = 550) =>
   `<text x="${x}" y="${y}" font-size="${size}" fill="${color}" font-weight="${weight}">${value}</text>`;
 
-const paints = `<defs>
-  <radialGradient id="dt-proton" cx=".32" cy=".23" r=".78">
+const particlePaints = prefix => `
+  <radialGradient id="${prefix}-proton" cx=".32" cy=".23" r=".78">
     <stop stop-color="#ffdaa4"/><stop offset=".36" stop-color="#ff9853"/>
     <stop offset=".75" stop-color="#c55024"/><stop offset=".93" stop-color="#933517"/><stop offset="1" stop-color="#dc713f"/>
   </radialGradient>
-  <radialGradient id="dt-neutron" cx=".32" cy=".23" r=".78">
+  <radialGradient id="${prefix}-neutron" cx=".32" cy=".23" r=".78">
     <stop stop-color="#e0f8ff"/><stop offset=".38" stop-color="#89c6e3"/>
     <stop offset=".78" stop-color="#42799c"/><stop offset=".94" stop-color="#284f70"/><stop offset="1" stop-color="#5593b8"/>
-  </radialGradient>
+  </radialGradient>`;
+const paints = `<defs>
+  ${particlePaints("dt")}
   <radialGradient id="dt-glow">
     <stop stop-color="#fff3bb"/><stop offset=".14" stop-color="#ffaf56"/>
     <stop offset=".38" stop-color="#fa692f" stop-opacity=".55"/><stop offset="1" stop-color="#dc4812" stop-opacity="0"/>
@@ -34,16 +36,36 @@ const particles = {
   D: [["p", -.81, .13], ["n", .81, -.13]],
   T: [["n", 0, -.88], ["n", .83, .56], ["p", -.83, .56]],
   He: [["n", -.78, -.82], ["p", .78, -.82], ["p", -.78, .82], ["n", .78, .82]],
+  He3: [["p", 0, -.88], ["n", .83, .56], ["p", -.83, .56]],
+  B11: [
+    ["n", -.8, -2.05], ["p", .8, -2.05],
+    ["n", -2.4, -.7], ["p", -.8, -.7], ["n", .8, -.7], ["n", 2.4, -.7],
+    ["p", -1.6, .7], ["n", 0, .7], ["p", 1.6, .7],
+    ["n", -.8, 2.05], ["p", .8, 2.05],
+  ],
+  p: [["p", 0, 0]],
   n: [["n", 0, 0]],
 };
-function nucleus(type, x, y, r) {
+function nucleus(type, x, y, r, prefix = "dt") {
   return `<g transform="translate(${x} ${y}) scale(${r})">${particles[type].map(([kind, dx, dy]) => {
     const proton = kind === "p";
     return `<g transform="translate(${dx} ${dy})">
-      <circle r="1" stroke="${proton ? "#ffc090" : "#b4e7ff"}" stroke-width=".038" fill="url(#dt-${proton ? "proton" : "neutron"})"/>
+      <circle r="1" stroke="${proton ? "#ffc090" : "#b4e7ff"}" stroke-width=".038" fill="url(#${prefix}-${proton ? "proton" : "neutron"})"/>
       ${proton && r >= 13 ? '<path d="M-.36 0H.36M0-.36V.36" stroke="#692b14" stroke-width=".12" stroke-linecap="round"/>' : ""}
     </g>`;
   }).join("")}</g>`;
+}
+
+export function fuelPairDrawing(name) {
+  const [a, b] = name.split("-");
+  if (!Object.hasOwn(particles, a) || !Object.hasOwn(particles, b)) return "";
+  const prefix = "fuel-" + name;
+  return `<svg viewBox="0 0 216 112" aria-hidden="true" class="fuel-pair">
+    <defs>${particlePaints(prefix)}</defs>
+    ${nucleus(a, 51, 56, 21, prefix)}
+    <path d="M99 56h18m-9-9v18" stroke="#c0d2de" stroke-width="3" stroke-linecap="round"/>
+    ${nucleus(b, 165, 56, b === "B11" ? 13 : 21, prefix)}
+  </svg>`;
 }
 
 // A section through the blanket. Each segment has a plasma-facing tile,

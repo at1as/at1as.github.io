@@ -11,8 +11,9 @@ import { approaches, renderMachine } from "./diagrams.js";
 import { torusPoint, torusPointVisible } from "./schematic-torus.js";
 import { coil, divertor, field } from "./tokamak-overview.js";
 import { renderGainDiagram } from "./gain-diagram.js";
-import { renderReaction } from "./reaction-diagrams.js";
-import { efficiencyExamples } from "./engineering-diagrams.js";
+import { renderReaction, fuelPairDrawing } from "./reaction-diagrams.js";
+import { fuelCopy } from "./reader-content.js";
+import { efficiencyExamples, engineeringDiagram } from "./engineering-diagrams.js";
 import { engineeringPanels } from "./engineering-content.js";
 import {
   atlasFamilies, atlasFamilyId, matchesApproach, readApproachFilters,
@@ -21,9 +22,14 @@ import {
 const snapshot = JSON.parse(readFileSync(new URL("./data.json", import.meta.url), "utf8"));
 const sources = new Map(snapshot.sources.map(s => [s.id, s]));
 assert.deepEqual(Object.keys(engineeringPanels).sort(), snapshot.riskThemes.map(t => t.id).sort());
-for (const panel of Object.values(engineeringPanels)) {
+for (const [id, panel] of Object.entries(engineeringPanels)) {
+  const diagram = engineeringDiagram(id);
+  assert.match(diagram, /<figure/);
+  assert.doesNotMatch(diagram, /NaN|undefined/);
   for (const id of panel.sourceIds) assert.ok(sources.has(id), `engineering source ${id} must exist`);
 }
+assert.match(engineeringDiagram("sustained_operation"), />100 ms</);
+assert.match(engineeringDiagram("sustained_operation"), /864,000 targets/);
 // The worked comparison changes heating efficiency alone: identical plasma
 // performance can yield either an electrical surplus or a shortfall.
 assert.deepEqual(efficiencyExamples.map(e => e.fusion), [500, 500]);
@@ -146,7 +152,19 @@ for (const svg of steps) {
     assert.ok(svg.includes(`id="${id}"`), `missing SVG paint ${id}`);
   }
 }
-const counts = svg => ["proton", "neutron"].map(name => svg.split(`fill="url(#dt-${name})"`).length - 1);
+const counts = (svg, prefix = "dt") => ["proton", "neutron"].map(name => svg.split(`fill="url(#${prefix}-${name})"`).length - 1);
+// The dialog and the D–T walkthrough can coexist on screen. Keep the
+// gradient ids distinct and check both isotope counts and reaction branches.
+const fuelTotals = { "D-T": [2, 3], "D-D": [2, 2], "D-He3": [3, 2], "p-B11": [6, 6] };
+for (const { name } of snapshot.fuels) {
+  const graphic = fuelPairDrawing(name);
+  assert.deepEqual(counts(graphic, "fuel-" + name), fuelTotals[name], name);
+  assert.equal(fuelCopy[name].products.length, name === "D-D" ? 2 : 1);
+  for (const [, id] of graphic.matchAll(/url\(#([\w-]+)\)/g)) {
+    assert.ok(graphic.includes(`id="${id}"`));
+    assert.ok(!steps[0].includes(`id="${id}"`));
+  }
+}
 assert.deepEqual(counts(steps[0]), [2, 3], "D and T together");
 assert.deepEqual(counts(steps[2]), [4, 6], "reactants and products shown together");
 assert.deepEqual(counts(steps[3]), [2, 3], "helium-4 and the free neutron");

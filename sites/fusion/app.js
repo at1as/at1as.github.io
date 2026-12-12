@@ -3,17 +3,17 @@ import {
   massBeforeU,
   massDifferenceU,
 } from "./reaction-physics.js?v=a1261bb9";
-import { renderReaction } from "./reaction-diagrams.js?v=846135de";
+import { fuelPairDrawing, renderReaction } from "./reaction-diagrams.js?v=c5c7d91b";
 import { renderGainDiagram } from "./gain-diagram.js?v=530ca638";
 import {
   atlasFamilies, atlasFamilyId, atlasFamilyLabel, matchesApproach,
   readApproachFilters, claimSourceLabels, sourceTypeLabel,
 } from "./atlas-metadata.js?v=25096282";
-import { engineeringDiagram } from "./engineering-diagrams.js?v=e53e18f8";
-import { engineeringPanels } from "./engineering-content.js?v=06d03fbc";
+import { engineeringDiagram } from "./engineering-diagrams.js?v=2cdefa92";
+import { engineeringPanels } from "./engineering-content.js?v=58f3c44b";
 import { approaches, renderMachine } from "./diagrams.js?v=6165f748";
 import { balance, defaults, readScenario, targetCost } from "./model.js?v=e68462d3";
-import { recordCopy, glossaryCopy } from "./reader-content.js?v=ccca2f42";
+import { fuelCopy, recordCopy, glossaryCopy } from "./reader-content.js?v=29da6b12";
 import { comparisonClaims, comparisonAssessment } from "./comparison-content.js?v=561ff1ae";
 import { learningScenarios, matchingLesson, targetsPerDay } from "./learning-guide.js?v=04f66d83";
 import {
@@ -416,6 +416,7 @@ function machine() {
     mountReactor($("#reactor-explorer"), a.id, { fastIgnition });
   }
   $("#machine-description").textContent = a.description;
+  $("#machine-mode-count").textContent = `${a.stages.length} stages`;
   $("#machine-stage-count").textContent =
     `Stage ${machineStage + 1} of ${a.stages.length}`;
   $("#machine-stage-title").textContent = `STAGE 0${machineStage + 1}`;
@@ -1246,7 +1247,7 @@ function riskQuestions() {
     const sourceIds = [...new Set([...story.sourceIds, ...checks.flatMap(r => r.sourceIds)])];
     const toggleId = `risk-toggle-${t.id}`;
     const panelId = `risk-panel-${t.id}`;
-    return `<h3 class="risk-heading" style="--risk-column:${(i % 2) + 1}"><button class="risk-toggle" id="${toggleId}" data-risk-toggle="${t.id}" aria-expanded="false" aria-controls="${panelId}"><span class="number">${String(i + 1).padStart(2, "0")}</span><span>${esc(t.label)}</span></button></h3>
+    return `<h3 class="risk-heading"><button class="risk-toggle" id="${toggleId}" data-risk-toggle="${t.id}" aria-expanded="false" aria-controls="${panelId}"><span class="number">${String(i + 1).padStart(2, "0")}</span><span>${esc(t.label)}</span></button></h3>
       <section class="risk-panel" id="${panelId}" aria-labelledby="${toggleId}" hidden>
         <div class="engineering-story engineering-${story.layout}">
           <div class="engineering-copy"><h4>${esc(story.title)}</h4><p class="engineering-lead">${esc(story.lead)}</p>${story.paragraphs.map(p => `<p>${esc(p)}</p>`).join("")}${story.note ? `<p class="engineering-point">${esc(story.note)}</p>` : ""}</div>
@@ -1256,26 +1257,15 @@ function riskQuestions() {
         <details class="risk-references"><summary>Sources · ${sourceIds.length}</summary><div class="citation">${citations(sourceIds)}</div></details>
       </section>`;
   });
-  $("#risk-questions").innerHTML = topics
-    .reduce((rows, topic, i) => {
-      if (i % 2 === 0) rows.push([]);
-      rows.at(-1).push(topic);
-      return rows;
-    }, [])
-    .map((row) => `<div class="risk-group">${row.join("")}</div>`)
-    .join("");
+  $("#risk-questions").innerHTML = topics.join("");
 }
 function toggleRisk(button) {
   const opening = button.getAttribute("aria-expanded") !== "true";
-  const top = button.getBoundingClientRect().top;
   $$(".risk-toggle").forEach((b) => {
     const active = b === button && opening;
     b.setAttribute("aria-expanded", String(active));
     document.getElementById(b.getAttribute("aria-controls")).hidden = !active;
   });
-  // Keep the activated heading in place when a panel above it closes.
-  const shift = button.getBoundingClientRect().top - top;
-  if (Math.abs(shift) > 1) window.scrollBy({ top: shift, behavior: "instant" });
   markChapter();
 }
 
@@ -1322,15 +1312,30 @@ function glossaryDetail() {
   );
 }
 function fuelDetail() {
-  const fuelNames = {
-    "D-T": "deuterium–tritium",
-    "D-D": "deuterium–deuterium",
-    "D-He3": "deuterium–helium-3",
-    "p-B11": "proton–boron-11",
-  };
+  const columns = ["Fuel pair", "Main products", "Why use it?", "Main challenge"];
+  const rows = data.fuels.map(fuel => {
+    const copy = fuelCopy[fuel.name];
+    const products = copy.products.map(esc).join(' <em>or</em> ');
+    const cells = [products, esc(copy.benefit), esc(copy.challenge)];
+    return `<tr>
+      <th scope="row"><div class="fuel-identity">${fuelPairDrawing(fuel.name)}
+        <div><strong>${esc(copy.symbol)}</strong>${esc(copy.name)}</div>
+      </div></th>
+      ${cells.map((cell, i) => `<td><span class="fuel-field" aria-hidden="true">${columns[i+1]}</span>${cell}</td>`).join("")}
+    </tr>`;
+  });
   modal(
     "FUEL CHOICES",
-    `<h2>Fusion fuels</h2><div class="fuel-grid">${data.fuels.map((f) => `<article><h3>${esc(f.name)}${fuelNames[f.name] ? ` <span class="fuel-name">(${esc(fuelNames[f.name])})</span>` : ""}</h3><p><strong>${esc(f.label)}</strong></p><p>${esc(f.benefits)}</p><p><strong>The difficulty:</strong> ${esc(f.challenges)}</p>${citations(f.sourceIds)}</article>`).join("")}</div>`,
+    `<div class="fuel-comparison">
+      <div class="fuel-heading"><h2>Fusion fuels</h2>
+        <div class="fuel-key"><span>Proton</span><span>Neutron</span></div>
+      </div>
+      <table aria-label="Four fusion fuels and their main reaction products">
+        <thead><tr>${columns.map(name => `<th scope="col">${name}</th>`).join("")}</tr></thead>
+        <tbody>${rows.join("")}</tbody>
+      </table>
+      <div class="fuel-sources"><strong>Sources</strong>${citations(data.fuels.flatMap(f => f.sourceIds))}</div>
+    </div>`,
   );
 }
 document.addEventListener("click", (e) => {

@@ -1,4 +1,32 @@
 // Reader-facing explanations; the downloadable research records stay intact.
+// Main reaction channels follow Wurzel & Hsu (PHY_006), equations 1–5.
+export const fuelCopy = {
+  "D-T": {
+    symbol: "D–T", name: "Deuterium + tritium",
+    products: ["Helium-4 + neutron"],
+    benefit: "Fuses at relatively low temperatures. Decades of experiments make it a leading choice for early plants.",
+    challenge: "Plants need to breed tritium and shield equipment from neutrons that damage materials and make them radioactive.",
+  },
+  "D-D": {
+    symbol: "D–D", name: "Two deuterium nuclei",
+    products: ["Helium-3 + neutron", "Tritium + proton"],
+    benefit: "Deuterium is abundant. Experiments can use it alone and produce fuel for other reactions.",
+    challenge: "Harder to ignite than D–T. One branch makes tritium even if the plant starts with none. The other releases neutrons.",
+  },
+  "D-He3": {
+    symbol: "D–³He", name: "Deuterium + helium‑3",
+    products: ["Helium-4 + proton"],
+    benefit: "Both products carry charge. Some proposed plants would convert their motion directly into electricity.",
+    challenge: "Helium-3 is scarce and the plasma must be hotter than for D–T. D–D side reactions still release neutrons.",
+  },
+  "p-B11": {
+    symbol: "p–¹¹B", name: "Proton + boron-11",
+    products: ["3 helium-4 nuclei"],
+    benefit: "The main reaction uses no tritium and produces only charged particles.",
+    challenge: "Experiments have measured fusion. Achieving gain means sustaining very high ion energies while limiting impurities, radiation losses and side reactions.",
+  },
+};
+
 export const recordCopy = {
   "h mode duration": {
     label: "Time in improved confinement (H-mode)",
