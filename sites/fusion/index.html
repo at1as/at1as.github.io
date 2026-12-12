@@ -94,9 +94,9 @@
     <script id="analytics-config" type="application/json">{"measurementId":"G-Q5N6H3PVG2","hostname":"www.jasonwillems.com"}</script>
     <script src="./analytics.js?v=44b6982c" defer></script>
     <link rel="icon" href="./assets/icon.svg?v=246fcd8f" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css?v=6c130c4e" />
+    <link rel="stylesheet" href="./styles.css?v=8538d4c2" />
     <link rel="stylesheet" href="./reactor-explorer.css?v=6cfec9d1" />
-    <script type="module" src="./app.js?v=f149b26a"></script>
+    <script type="module" src="./app.js?v=b2afa9c2"></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -154,12 +154,11 @@
           <p class="eyebrow">01 / THE BASICS</p>
           <h2>From fusion reactions to electricity</h2>
           <p>
-            Fusion joins light atomic nuclei into heavier ones, releasing energy.
-            Fully fusing one gram of <strong>deuterium</strong> and
-            <strong>tritium</strong> (D–T)—two forms of hydrogen—releases roughly
-            as much energy as burning eight tonnes of oil. No plant has delivered
-            net fusion electricity to the grid yet, but researchers and private
-            teams are pursuing it as a steady, low-carbon power source.
+            Fusion releases energy when light atomic nuclei join. One gram of a
+            <strong>deuterium</strong>–<strong>tritium</strong> (D–T) mixture,
+            fully fused, releases roughly as much energy as burning eight tonnes
+            of oil. Fusion could supply steady, low-carbon power, but no plant
+            has delivered net fusion electricity to the grid yet.
           </p>
         </div>
         <div class="reaction-layout">
@@ -176,11 +175,13 @@
             ><button id="reaction-play" class="play">Play ▷</button>
           </div>
           <div class="reaction-visual">
-            <div class="panel-label">
-              DEUTERIUM + TRITIUM
-              <span id="reaction-scale-note">Particles not to scale</span>
+            <div class="reaction-illustration">
+              <div class="panel-label">
+                DEUTERIUM + TRITIUM
+                <span id="reaction-scale-note"></span>
+              </div>
+              <div id="reaction-scene"></div>
             </div>
-            <div id="reaction-scene"></div>
             <div
               class="reaction-caption"
               id="reaction-caption"
@@ -191,9 +192,9 @@
         </div>
         <div class="fusion-fuels-bar">
           <p>
-            <strong>Why D–T?</strong> It reacts most readily at the lowest
-            temperatures of any fusion fuel, though its energetic neutrons damage materials and
-            require breeding tritium from lithium.
+            <strong>Why D–T?</strong> It fuses readily at lower temperatures than
+            other candidate fuels. Its fast neutrons damage reactor materials,
+            but they can also turn lithium into fresh tritium.
           </p>
           <div class="learning-actions">
             <button data-open="fuels">Compare all 4 fuels ↗</button>
@@ -207,21 +208,21 @@
               <span class="disclosure-teaser">Fission vs. fusion, today’s global electricity mix, and rising AI demand</span>
             </div>
           </summary>
-          <p class="nuclear-comparison-intro">Today’s nuclear plants run on <strong>fission</strong>; <strong>fusion</strong> power is still experimental. Both tap energy stored in atomic nuclei.</p>
+          <p class="nuclear-comparison-intro">Today’s nuclear plants run on <strong>fission</strong>. <strong>Fusion</strong> power is still experimental. Both tap energy stored in atomic nuclei.</p>
           <div class="nuclear-comparison">
             <article class="nuclear-card nuclear-card-fission">
               <span class="nuclear-status">Supplies electricity today</span>
               <h4>Fission splits heavy nuclei</h4>
               <img
                 class="nuclear-reaction"
-                src="./assets/fission-reaction.svg?v=6e2e9361"
+                src="./assets/fission-reaction.svg?v=133e2c4e"
                 width="440" height="124"
-                alt="A neutron strikes a uranium-235 nucleus, splitting it into smaller fission products and releasing three neutrons and energy"
+                alt="In this example a neutron splits a uranium-235 nucleus into two smaller nuclei, releasing three neutrons and energy."
               />
-              <div class="nuclear-reaction-labels" aria-hidden="true"><span>Neutron + uranium-235</span><span>Smaller nuclei + 3 neutrons</span></div>
+              <div class="nuclear-reaction-labels" aria-hidden="true"><span>Neutron + uranium-235</span><span>Smaller nuclei + neutrons</span></div>
               <p>
-                A neutron splits a heavy nucleus like uranium, releasing energy
-                and additional neutrons that sustain a controlled chain reaction
+                When uranium-235 splits, it releases energy and usually two or
+                three neutrons. Those neutrons can sustain a chain reaction.
               </p>
               <p class="nuclear-caveat">
                 Spent fuel remains radioactive and needs long-term management
@@ -248,9 +249,9 @@
             </article>
           </div>
           <p class="nuclear-shared-route">
-            <strong>Familiar turbines:</strong> fission plants and most proposed
-            fusion plants turn reaction heat into steam to spin a generator
-            (sketches schematic, not to scale)
+            Fission plants and many proposed fusion plants use heat to make
+            steam. The steam spins a turbine that drives a generator.
+            (Diagrams are not to scale.)
           </p>
           <div class="fusion-benefits">
             <h4>What fusion could offer</h4>
@@ -749,9 +750,9 @@
           <p class="eyebrow">03 / ENERGY ACCOUNTING</p>
           <h2>Fusion gain and net electricity</h2>
           <p>
-            A fusion power plant must generate more electricity than it consumes.
-            Each measurement below counts a different part of the process;
-            only the whole-plant balance tells us what can reach the grid.
+            A fusion experiment can release more energy than reaches the fuel
+            while still drawing electricity from the grid. Follow the arrows
+            across each dashed line to see what each measurement counts.
           </p>
         </div>
         <details class="boundaries section-disclosure" open>
@@ -849,12 +850,12 @@
               </header>
               <div>
                 <p>
-                  In the worked model below, 500 MW of fusion generates 200 MW
+                  In this hypothetical continuous plant, 500 MW of fusion generates 200 MW
                   of gross electricity, while heating draws 100 MW and other
                   plant systems draw 50 MW.
                 </p>
                 <p class="example-equation">200 MW − 100 MW − 50 MW = +50 MW to the grid</p>
-                <p class="example-caveat"><strong>Test how easily this surplus turns negative in the power-balance model directly below</strong></p>
+                <p class="example-caveat"><strong>Try the two heating efficiencies in the continuous plasma calculator below.</strong></p>
               </div>
             </article>
           </div>
@@ -875,10 +876,10 @@
           </div>
           <div id="calc-context"></div>
           <div class="calculator-guide" id="calculator-guide">
-            <p>These examples change only the heating system’s efficiency</p>
+            <p>Both examples deliver 50 MW of heat to the plasma. Only the heating efficiency changes.</p>
             <div class="learning-actions">
-              <button data-lesson="loss">1 · Gain, but an electrical loss</button>
-              <button data-lesson="surplus">2 · Improve heating efficiency</button>
+              <button data-lesson="loss">25% heating efficiency</button>
+              <button data-lesson="surplus">50% heating efficiency</button>
             </div>
           </div>
           <div class="calculator-grid">
@@ -975,9 +976,9 @@
               <h2>Organizations and projects</h2>
             </div>
             <p>
-              Research programs, reactor developers, and suppliers, with
-              reported experiments, design studies, and future targets
-              identified separately
+              Compare research programs, reactor developers and suppliers.
+              Each claim is labeled so you can distinguish experimental results
+              from design studies and future targets.
             </p>
           </div>
           <details class="approach-overview section-disclosure">
@@ -1095,27 +1096,23 @@
       <section class="section takeaway-section" aria-labelledby="takeaway-title">
         <div class="wrap takeaway-body">
           <p class="eyebrow">WHERE FUSION STANDS</p>
-          <h2 id="takeaway-title">Real physics progress, unsolved plant engineering</h2>
+          <h2 id="takeaway-title">Can a fusion plant keep delivering power?</h2>
           <p>
-            Fusion is no longer purely a physics question. NIF has produced
-            burning plasmas and repeatedly cleared target gain above one,
-            reaching 4.13 in April 2025. High-temperature superconducting
-            magnets have shrunk tokamak designs. The twenty-six private
-            developers in this atlas, spread across ten countries, are pursuing
-            all fifteen of its reactor configurations, and four of them each
-            report a billion dollars or more in funding. Commonwealth Fusion
-            Systems is targeting 2027 for SPARC to produce more fusion power
-            than the heating it receives.
+            No fusion plant has yet supplied net electricity to the grid.
+            NIF has produced burning plasmas and repeatedly released more
+            energy than its lasers delivered to the target, reaching a gain of
+            4.13 in April 2025. In 2027, Commonwealth Fusion Systems aims
+            to produce more fusion power in SPARC than it supplies as plasma
+            heating. High-temperature superconducting magnets make this
+            compact tokamak possible.
           </p>
           <p>
-            Turning those reactions into reliable electricity is a different
-            problem. No machine has yet delivered net electricity to the grid,
-            closed a tritium fuel cycle at plant scale, or shown that chamber
-            walls and optics can survive years of neutron bombardment while
-            being serviced quickly enough to keep costs competitive. Those are
-            the hurdles the next generation of machines is being built to clear.
-            Fusion is not yet a solved energy source, but it has become an
-            engineering race.
+            The 26 developers in this atlas span 10 countries and all 15
+            reactor designs. Four report at least $1 billion each in funding.
+            For a D–T plant, two questions remain open at commercial scale.
+            Can it breed and recover enough tritium to replace what it burns?
+            How often will neutron damage force shutdowns to replace chamber
+            walls or laser optics, and what will that downtime cost?
           </p>
         </div>
       </section>

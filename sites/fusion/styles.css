@@ -423,7 +423,6 @@ p + p {
   overflow: hidden;
 }
 .reaction-visual {
-  padding: 25px;
   min-width: 0;
 }
 .panel-label {
@@ -1137,10 +1136,6 @@ summary {
 .record-layout aside button {
   font-size: 11px;
   margin-top: 20px;
-}
-#record-chart svg {
-  width: 100%;
-  height: auto;
 }
 #record-chart .record-context {
   margin-top: 18px;
@@ -2397,9 +2392,6 @@ body:has(dialog[open]) {
   .reaction-layout {
     grid-template-columns: 1fr;
   }
-  .reaction-visual {
-    padding: 18px;
-  }
   .reaction-steps {
     border-left: 0;
     border-top: 1px solid #cbd2cc;
@@ -2974,10 +2966,6 @@ canvas:focus-visible {
   .energy-overview { padding: 12px 8px; }
   .energy-overview-heading { gap: 12px; }
   .energy-key { gap: 8px 12px; }
-  #boundary-visual .energy-scene-wide { display: none; }
-  #boundary-visual .energy-scene-mobile { display: block; }
-  .energy-measurement { grid-template-columns: 1fr; }
-
 }
 
 .reaction-step .step-title,
@@ -3902,15 +3890,19 @@ main > .section:not(.machines-section) .section-heading > p:not(.eyebrow) {
 .reaction-navigation {
   padding: 10px 18px;
 }
-.reaction-visual {
-  padding: 16px 20px;
+.reaction-illustration {
+  background: #101c29;
+  padding: 14px 0 6px;
+}
+.reaction-illustration .panel-label {
+  padding: 0 18px;
+  color: #c1d3df;
+  letter-spacing: .05em;
 }
 #reaction-scene svg {
   display: block;
-  width: auto;
-  max-width: 100%;
-  max-height: 240px;
-  margin: 4px auto;
+  max-height: 258px;
+  margin: auto;
 }
 .reaction-step {
   min-height: 48px;
@@ -3920,6 +3912,7 @@ main > .section:not(.machines-section) .section-heading > p:not(.eyebrow) {
   font-size: 13px;
 }
 .reaction-caption {
+  padding: 16px 20px;
   min-height: 0;
   font-size: 13.5px;
   line-height: 1.65;
@@ -4051,7 +4044,7 @@ main > .section:not(.machines-section) .section-heading > p:not(.eyebrow) {
   letter-spacing: 0.08em;
 }
 .energy-excluded {
-  opacity: 0.32;
+  opacity: 0.5;
 }
 .energy-key .gain-boundary {
   color: #24453a;
@@ -4101,6 +4094,40 @@ main > .section:not(.machines-section) .section-heading > p:not(.eyebrow) {
 .energy-measurement > span {
   padding: 7px 10px;
   font-size: 12px;
+}
+/* Keep the long plant drawing legible between phone and desktop widths. */
+@media (max-width: 960px) {
+  #boundary-visual .energy-scene-wide { display: none; }
+  #boundary-visual .energy-scene-mobile {
+    display: block;
+    max-width: 340px;
+    margin: 6px auto;
+  }
+  #boundary-panel { padding-inline: 10px; }
+  .energy-overview { padding-inline: 10px; }
+  .energy-scene-mobile .energy-flow-label { font-size: 16px; }
+  .energy-scene-mobile .energy-art-label { font-size: 15px; }
+  .energy-scene-mobile .energy-small { font-size: 14px; }
+  .energy-measurement.energy-measurement-equation {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 5px;
+  }
+  .energy-measurement-equation > span { grid-column: 2; }
+}
+@media (min-width: 580px) and (max-width: 960px) {
+  .energy-overview {
+    display: grid;
+    grid-template-columns: 54% 1fr;
+    grid-template-rows: 1fr auto 1fr;
+    align-items: center;
+    gap: 20px;
+    padding-inline: 16px;
+  }
+  .energy-scene-mobile { grid-area: 1 / 1 / 4 / 2; }
+  .energy-overview-heading { align-self: end; }
+  .energy-overview .energy-schematic-note { align-self: start; }
 }
 .boundary-caption {
   grid-template-columns: 185px 1fr;
@@ -4203,8 +4230,9 @@ main > .section:not(.machines-section) .section-heading > p:not(.eyebrow) {
 }
 #record-chart svg {
   display: block;
-  width: 100%;
-  max-height: 270px;
+  width: calc(100% - 46px);
+  margin: 8px 17px 12px 29px;
+  overflow: visible;
 }
 
 /* Chapter 04: Atlas chrome, cards, and compact Sites view */

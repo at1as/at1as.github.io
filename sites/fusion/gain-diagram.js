@@ -90,11 +90,11 @@ function loads(width = 164) {
 function boundaryBox(index, mobile) {
   const boxes = mobile
     ? [
-        { x: 78, y: 258, w: 64, h: 66, rx: 14, label: "FUEL ONLY", lx: 164, ly: 324 },
-        { x: 18, y: 214, w: 184, h: 154, rx: 16, label: "TARGET BOUNDARY", lx: 110, ly: 206 },
-        { x: 18, y: 214, w: 184, h: 154, rx: 16, label: "PLASMA BOUNDARY", lx: 110, ly: 206 },
-        { x: 12, y: 18, w: 332, h: 540, rx: 16, label: "PULSE &amp; RECOVERY", lx: 256, ly: 18 },
-        { x: 10, y: 14, w: 368, h: 822, rx: 16, label: "WHOLE PLANT", lx: 282, ly: 14 },
+        { x: 78, y: 256, w: 64, h: 66, rx: 14, label: "FUEL ONLY", lx: 186, ly: 315 },
+        { x: 23, y: 214, w: 179, h: 154, rx: 16, label: "TARGET BOUNDARY", lx: 260, ly: 214 },
+        { x: 23, y: 214, w: 179, h: 154, rx: 16, label: "PLASMA BOUNDARY", lx: 260, ly: 214 },
+        { x: 25, y: 18, w: 346, h: 568, rx: 16, label: "PULSE &amp; RECOVERY", lx: 256, ly: 18 },
+        { x: 4, y: 14, w: 374, h: 691, rx: 16, label: "WHOLE PLANT", lx: 282, ly: 14 },
       ]
     : [
         { x: 386, y: 168, w: 58, h: 64, rx: 14, label: "FUEL ONLY", lx: 415, ly: 156 },
@@ -105,10 +105,10 @@ function boundaryBox(index, mobile) {
       ];
   const b = boxes[index] || boxes[0];
   const plainLen = b.label.replace(/&amp;/g, "&").length;
-  const pillW = plainLen * 7.2 + 22;
+  const pillW = plainLen * (mobile ? 9 : 7.2) + 22;
   return {
     frame: `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="${b.rx}" class="energy-boundary-rect" data-boundary-box="${index}"/>`,
-    badge: `<g class="energy-boundary-badge"><rect x="${b.lx - pillW / 2}" y="${b.ly - 11}" width="${pillW}" height="20" rx="10" class="energy-boundary-pill"/><text x="${b.lx}" y="${b.ly + 2.5}" text-anchor="middle" class="energy-boundary-label">${b.label}</text></g>`,
+    badge: `<g class="energy-boundary-badge"><rect x="${b.lx - pillW / 2}" y="${b.ly - 11}" width="${pillW}" height="20" rx="10" class="energy-boundary-pill"/><text x="${b.lx}" y="${b.ly + (mobile ? 3.5 : 2.5)}" text-anchor="middle" class="energy-boundary-label"${mobile ? ' style="font-size:12.5px"' : ""}>${b.label}</text></g>`,
   };
 }
 
@@ -166,34 +166,40 @@ function scene(view, index, mobile) {
       ${label("aux", 680, 419, "Other plant demand")}
       ${box.badge}`;
   } else {
+    // Keep the return bus left of the target and pulse boundaries. The plant
+    // includes that bus and auxiliary loads, while the grid is below the box.
+    const loss = recovery ? "recovery-loss" : "waste-heat";
     art = `${box.frame}
       <g class="${dim("driver").trim()}">${place(driver(view.kind), 110, 110, 0.75)}${text(220, 111, recovery ? "Pulse power" : laser ? "Laser driver" : "Heating|systems", "energy-component", "start")}</g>
       <g class="${dim("reactor").trim()}">${place(reactorOuter(view.kind), 110, 290, 0.9)}${text(220, 296, laser ? "Target + fuel" : "Plasma", "energy-component", "start")}</g>
       ${laser ? `<g class="${dim("fuel").trim()}">${place(laserFuelCore(), 110, 290, 0.9)}</g>` : ""}
-      <g class="${dim("grid").trim()}">${place(grid(), 110, 710, 0.8)}${text(220, 723, "Grid", "energy-component", "start")}${text(220, 744, index === 4 ? "Net|export" : "Surplus|only", index === 4 ? "energy-flow-label gain-output" : "energy-small", "start")}</g>
-      ${flow("electricity", "M20 110H67")}
+      <g class="${dim("grid").trim()}">${place(grid(), 110, 785, 0.8)}${text(220, 779, "Grid", "energy-component", "start")}${text(220, 801, index === 4 ? "Net export" : "Surplus only", index === 4 ? "energy-flow-label gain-output" : "energy-small", "start")}</g>
+      ${flow("electricity", "M13 110H67")}
       ${flow("delivered", `M110 153V${laser ? 237 : 251}`)}
       ${laser ? flow("absorbed", "M110 242V265") : ""}
       ${label("delivered", 136, 185, recovery ? "Drive pulse" : laser ? "Energy at target" : "External heating", "start")}
-      ${label("electricity", 22, 56, recovery ? "Pulse|electricity" : "Driver|electricity", "start")}
+      ${label("electricity", 104, 56, recovery ? "Pulse|electricity" : "Driver|electricity", "end")}
       ${index === 0 ? `${label("absorbed", 210, 238, "Energy absorbed|by fuel", "start")}<path d="M200 245H128" class="energy-callout gain-input"/>` : ""}
       <g class="${dim("driver-loss").trim()}">${flow("driver-loss", "M110 79V32", true)}${text(124, 48, "Driver losses", "energy-small", "start")}</g>
       ${recovery ? `
-        <g class="${dim("recovery").trim()}">${place(recoveryCircuit(), 110, 505, 0.8)}${text(220, 485, "Recovery|circuit", "energy-component", "start")}</g>
-        ${flow("recycled", "M80 326V467")}${label("recycled", 146, 382, "Returning pulse|energy", "start")}
-        ${flow("fusion-contribution", "M140 326V467", true)}${label("fusion-contribution", 166, 430, "Fusion energy,|if converted", "start")}
-        ${flow("returned", "M110 550V592")}${label("returned", 136, 574, "Electricity|returned", "start")}
+        <g class="${dim("recovery").trim()}">${place(recoveryCircuit(), 110, 530, 0.8)}${text(220, 505, "Recovery|circuit", "energy-component", "start")}</g>
+        ${flow("recycled", "M98 314V492")}${label("recycled", 90, 390, "Reused|pulse|energy", "end")}
+        ${flow("fusion-contribution", "M140 311V492", true)}${label("fusion-contribution", 156, 398, "Fusion energy,|if converted", "start")}
+        ${flow("returned", "M110 578V617")}${label("returned", 136, 608, "Electricity returned", "start")}
       ` : `
-        <g class="${dim("turbine").trim()}">${place(turbineGenerator(), 110, 505, 0.8)}${text(220, 478, "Turbine +|generator", "energy-component", "start")}</g>
-        ${flow("fusion", `M110 ${laser ? 313 : 326}V465`)}${label("fusion", 136, 391, index === 2 ? "Fusion power|to heat capture" : "Fusion energy|to heat capture", "start")}
-        ${flow("gross", "M110 550V592")}${label("gross", 136, 567, "Gross electricity", "start")}
+        ${laser ? `<g class="${dim("coupling-loss").trim()}">${flow("coupling-loss", "M137 332H234", true)}${text(245, 337, "Target losses", "energy-small", "start")}</g>` : ""}
+        ${flow("fusion", `M110 ${laser ? 313 : 326}V397`)}${label("fusion", 136, 390, index === 2 ? "Fusion power released" : "Fusion energy released", "start")}
+        <g class="${dim("heat-capture").trim()}">${place(heatCapture(), 110, 430, 0.65)}${text(220, 438, "Capture heat", "energy-component", "start")}</g>
+        ${flow("heat", "M110 469V484H78V509")}${label("heat", 136, 488, "Heat", "start")}
+        <g class="${dim("turbine").trim()}">${place(turbineGenerator(), 110, 540, 0.8)}${text(220, 507, "Turbine +|generator", "energy-component", "start")}</g>
+        ${flow("gross", "M110 586V617")}${label("gross", 136, 608, "Gross electricity", "start")}
       `}
-      <g class="${dim(recovery ? "recovery-loss" : "waste-heat").trim()}">${flow("conversion-loss", `M${recovery ? 161 : 184} 515H242`, true)}${text(250, 541, recovery ? "Losses" : "Waste heat", "energy-small")}</g>
-      ${flow("export", "M110 601V654")}
-      <circle cx="110" cy="598" r="4" fill="${index === 4 ? "#176344" : "#8a9891"}"/>
-      ${flow("return", "M110 598H204V793H20V110")}
-      <g class="${dim("loads").trim()}">${place(loads(150), 291, 661)}</g>${flow("aux", "M204 793H291V694")}
-      <g class="${dim("return").trim()}">${text(165, 825, "Electricity reused inside the plant", "energy-small")}</g>
+      <g class="${dim(loss).trim()}">${flow(loss, `M${recovery ? 161 : 184} 548H232`, true)}${text(243, 553, recovery ? "Losses" : "Waste heat", "energy-small", "start")}</g>
+      ${flow("export", "M110 625V730")}
+      ${flow("return", "M110 625H13V110")}
+      <g class="${dim("loads").trim()}">${place(loads(150), 290, 660)}</g>${flow("aux", "M110 625H179V660H209")}
+      <g class="${dim("return").trim()}">${text(59, 647, "To driver", "energy-small")}</g>
+      <circle cx="110" cy="625" r="4" fill="${index === 4 ? "#176344" : "#8a9891"}"/>
       ${box.badge}`;
   }
   const names = ["fuel gain", "target gain", "plasma Q", "electrical recovery", "whole-plant balance"];
@@ -235,6 +241,6 @@ export function renderGainDiagram(index) {
     <div class="energy-overview-heading"><strong>${view.title}</strong><div class="energy-key" aria-label="Diagram key"><span class="gain-boundary"><i aria-hidden="true"></i>Measurement boundary</span><span class="gain-input"><i aria-hidden="true"></i>${index === 3 ? "Pulse input" : index === 4 ? "Plant use" : "Counted input"}</span><span class="gain-output"><i aria-hidden="true"></i>${index === 3 ? "Recovered output" : index === 4 ? "Generated / net" : "Counted output"}</span><span class="gain-context"><i aria-hidden="true"></i>Outside boundary</span></div></div>
     ${scene(view, index, false)}${scene(view, index, true)}
     ${measurementFormula(view)}
-    <figcaption class="energy-schematic-note">Conceptual plant routes. The dashed box marks what this metric counts; dimmed components sit outside the boundary.</figcaption>
+    <figcaption class="energy-schematic-note">The dashed box shows what this measurement includes. Dimmed components fall outside it.</figcaption>
   </figure>`;
 }

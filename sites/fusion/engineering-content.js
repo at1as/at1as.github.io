@@ -5,10 +5,10 @@ export const engineeringPanels = {
     title: "Keep enough energy in the fuel",
     lead: "A plasma can reach extreme temperatures and still lose heat too fast for useful fusion.",
     paragraphs: [
-      "Temperature drives collision rates, density packs more nuclei together, and energy confinement determines how long heat stays trapped. All three must hold simultaneously—a record in one does not compensate for a shortfall in another.",
-      "Fuel choice changes the bar too. Hydrogen or deuterium plasmas prove machine control, not the higher-temperature reaction rates and radiation losses of D–T or proton–boron.",
+      "At a given temperature, denser fuel can make up for a shorter energy confinement time. A temperature record alone tells us little about how much fusion energy a machine can produce.",
+      "Experiments with ordinary hydrogen or deuterium can show how well a machine controls plasma. Switching to a D–T mixture changes the reaction rate and adds heating from helium nuclei. Proton–boron fuel needs much higher temperatures and loses more energy to radiation.",
     ],
-    note: "Pulse length is not energy confinement time: a plasma can run for minutes while constantly losing and replacing its heat.",
+    note: "Pulse length can far exceed energy confinement time. A plasma can last for minutes even if it loses its heat in seconds, as long as heating keeps replacing that energy.",
     layout: "aside",
     sourceIds: ["PHY_002", "PHY_006", "PHY_007", "PHY_023"],
   },

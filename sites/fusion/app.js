@@ -1,18 +1,16 @@
 import {
   nuclearMassU,
   massBeforeU,
-  massAfterU,
   massDifferenceU,
-  reactionEnergyMeV,
 } from "./reaction-physics.js?v=a1261bb9";
-import { renderPowerCycle } from "./reaction-power.js?v=04b1fd40";
-import { renderGainDiagram } from "./gain-diagram.js?v=ce6db03a";
+import { renderReaction } from "./reaction-diagrams.js?v=846135de";
+import { renderGainDiagram } from "./gain-diagram.js?v=530ca638";
 import {
   atlasFamilies, atlasFamilyId, atlasFamilyLabel, matchesApproach,
   readApproachFilters, claimSourceLabels, sourceTypeLabel,
 } from "./atlas-metadata.js?v=25096282";
 import { engineeringDiagram } from "./engineering-diagrams.js?v=e53e18f8";
-import { engineeringPanels } from "./engineering-content.js?v=eb0ec2bb";
+import { engineeringPanels } from "./engineering-content.js?v=06d03fbc";
 import { approaches, renderMachine } from "./diagrams.js?v=6165f748";
 import { balance, defaults, readScenario, targetCost } from "./model.js?v=e68462d3";
 import { recordCopy, glossaryCopy } from "./reader-content.js?v=ccca2f42";
@@ -288,69 +286,33 @@ $("#detail-dialog").addEventListener("click", (e) => {
 const reactionSteps = [
   [
     "Start with the fuel",
-    "Deuterium and tritium are isotopes of hydrogen: both have one proton, but deuterium has one neutron and tritium has two. Deuterium occurs naturally in water, including seawater, and can be extracted from it. Tritium is scarce in nature, so a D–T power plant needs to produce it from lithium.",
+    "Deuterium and tritium are isotopes of hydrogen. Both have one proton. The extra neutron makes tritium heavier. We can extract deuterium from seawater, but tritium is scarce. A D–T power plant would need to make its own.",
   ],
   [
-    "Create the conditions",
-    "High temperature makes fusion more likely when nuclei collide. Higher density means more nuclei in the same volume, increasing the collision rate. Energy confinement describes how well the fuel retains its heat. If heat escapes too quickly, the fuel cools and fusion slows.",
+    "Heat and confine the fuel",
+    "Heat gives nuclei a better chance of fusing when they collide. Packing more nuclei into the same volume makes collisions more frequent. If the plasma loses heat too quickly, it cools and fusion slows.",
   ],
   [
     "Release energy",
-    "At extreme temperatures, deuterium and tritium nuclei can fuse, forming a helium-4 nucleus and releasing a neutron. Together, these products have less mass than the starting nuclei. The difference becomes their kinetic energy: E = Δmc². Masses are in atomic mass units (u); energies are in million electronvolts (MeV).",
+    "Deuterium and tritium fuse into a helium-4 nucleus and a free neutron. Both sides have two protons and three neutrons, but the products have less combined rest mass. The difference becomes kinetic energy (E = Δmc²). Mass is in atomic mass units (u) and energy in megaelectronvolts (MeV).",
   ],
   [
     "Capture the energy",
-    "The charged helium nucleus transfers its energy to the plasma. The uncharged neutron escapes into the surrounding blanket, where its energy becomes heat. Neutrons also react with lithium in the blanket to produce tritium, which is recovered and fed back into the reactor as fuel for further fusion reactions.",
+    "The charged helium nucleus heats the plasma. The neutron carries about 80% of the energy out into the surrounding blanket. There it deposits heat and can react with lithium to produce tritium, which the plant recovers as fuel.",
   ],
   [
     "Turn heat into electricity",
-    "A coolant carries heat from the blanket to a heat exchanger. In this steam cycle, that heat boils water in a separate circuit. The steam spins a turbine connected to an electrical generator. Heat that is not converted to electricity leaves through the cooling system.",
+    "A coolant carries heat from the blanket to a boiler. This heat exchanger turns water in a separate circuit into steam. The steam spins a turbine connected to a generator. The cooling system removes the heat left over after the steam expands.",
   ],
   [
-    "Power the reactor and its systems",
-    "Some electricity runs the same plant: heating or compressing the fuel, pumping coolant, and processing fuel. Subtract this internal demand from the generator’s output to find the net electricity available to the grid. The energy-accounting section below explores this balance.",
+    "Subtract the plant’s own demand",
+    "The plant draws electricity to heat or compress the fuel, pump coolant and process tritium. Only the surplus reaches the grid. If those systems need more than the generator produces, the plant has to draw power from the grid.",
   ],
 ];
-const circle = (x, y, r, fill, stroke = "none") =>
-  `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}"/>`;
-const nucleonNumber = (x, y, number) =>
-  `<text x="${x}" y="${y}" dy=".35em" text-anchor="middle" fill="#fff8ef" font-size="12" font-weight="500">${number}</text>`;
-function nucleus(x, y, count, name, numbers = []) {
-  const offsets =
-    count === 2
-      ? [
-          [-9, 0],
-          [9, 0],
-        ]
-      : count === 3
-        ? [
-            [-10, 6],
-            [10, 6],
-            [0, -11],
-          ]
-        : [
-            [-10, -10],
-            [10, -10],
-            [-10, 10],
-            [10, 10],
-          ];
-  return `<g>${offsets.map(([dx, dy], i) => circle(x + dx, y + dy, 14, i < (count === 4 ? 2 : 1) ? "#ba5e3e" : "#6a8e9c", "#f9faf5")).join("")}${offsets.map(([dx, dy], i) => numbers[i] === undefined ? "" : nucleonNumber(x + dx, y + dy, numbers[i])).join("")}<text x="${x}" y="${y + 62}" text-anchor="middle" fill="#203c40" font-size="28">${name}</text></g>`;
-}
 function reaction() {
   const s = reactionStage;
-  $("#reaction-scale-note").hidden = s > 0;
-  let content = "";
-  if (s < 2) {
-    content = `${s === 1 ? '<rect x="100" y="48" width="430" height="185" rx="90" fill="#eee1d0" stroke="#b78d6d" stroke-dasharray="6 6"/>' : ""}${nucleus(225, 130, 2, "Deuterium")}${nucleus(405, 130, 3, "Tritium")}<text x="315" y="138" text-anchor="middle" fill="#63776a" font-size="30">+</text><text x="315" y="265" text-anchor="middle" fill="#47634f" font-size="20">${s === 0 ? "Orange: proton · blue: neutron" : "Heat and confine the fuel"}</text>`;
-  } else if (s === 2) {
-    content = `${nucleus(90, 108, 2, "Deuterium", [1, 1])}${nucleus(235, 108, 3, "Tritium", [2, 2, 3])}<text x="160" y="116" fill="#63776a" font-size="25">+</text><path d="M285 108H347m-10-8 10 8-10 8" fill="none" stroke="#718772" stroke-width="3"/>${nucleus(410, 108, 4, "Helium-4", [1, 2, 1, 2])}<text x="482" y="116" text-anchor="middle" fill="#63776a" font-size="25">+</text>${circle(555, 108, 14, "#6a8e9c")}${nucleonNumber(555, 108, 3)}<text x="555" y="170" text-anchor="middle" fill="#203c40" font-size="28">Neutron</text><text x="410" y="50" text-anchor="middle" fill="#a84e2e" font-size="28">3.5 MeV</text><text x="555" y="50" text-anchor="middle" fill="#a84e2e" font-size="28">14.1 MeV</text><text x="162" y="210" text-anchor="middle" fill="#47634f" font-size="22">Before: ${massBeforeU.toFixed(6)} u</text><text x="482" y="210" text-anchor="middle" fill="#47634f" font-size="22">After: ${massAfterU.toFixed(6)} u</text><rect x="62" y="237" width="506" height="50" rx="5" fill="#e8ede2"/><text x="315" y="269" text-anchor="middle" fill="#294d40" font-size="23">Δm = ${massDifferenceU.toFixed(6)} u → ${reactionEnergyMeV.toFixed(1)} MeV</text>`;
-  } else if (s === 3) {
-    content = `<defs><marker id="helium-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1 7 4 1 7" fill="none" stroke="#b75e37" stroke-width="1.5"/></marker><marker id="neutron-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1 7 4 1 7" fill="none" stroke="#467588" stroke-width="1.5"/></marker></defs><ellipse cx="190" cy="148" rx="125" ry="91" fill="#eee1d0" stroke="#b78d6d" stroke-width="2"/><text x="190" y="213" text-anchor="middle" font-size="26" fill="#77472e">Plasma</text><circle cx="220" cy="150" r="5" fill="#faf8ef" stroke="#8a7666" stroke-width="2"/><text x="220" y="179" text-anchor="middle" font-size="16" fill="#775f4c">Fusion</text><path d="M210 145L135 96" fill="none" stroke="#b75e37" stroke-width="3" marker-end="url(#helium-arrow)"/>${circle(164, 113, 6, "#ba5e3e", "#fff8ef")}${circle(174, 113, 6, "#ba5e3e", "#fff8ef")}${circle(164, 123, 6, "#6a8e9c", "#fff8ef")}${circle(174, 123, 6, "#6a8e9c", "#fff8ef")}<text x="128" y="44" text-anchor="middle" font-size="24" fill="#a35834">Helium-4</text><text x="190" y="273" text-anchor="middle" font-size="21" fill="#a35834">Helium heats the fuel</text><path d="M232 150H492" fill="none" stroke="#467588" stroke-width="3" marker-end="url(#neutron-arrow)"/><circle cx="367" cy="150" r="9" fill="#6a8e9c" stroke="#fff8ef" stroke-width="2"/><text x="367" y="123" text-anchor="middle" font-size="24" fill="#416777">Neutron</text><rect x="497" y="62" width="111" height="177" rx="14" fill="#e2e9da" stroke="#6c866e" stroke-width="2"/><text x="552" y="33" text-anchor="middle" font-size="22" fill="#47634f">Blanket</text><text x="552" y="127" text-anchor="middle" font-size="23" fill="#47634f">Heat</text><path d="M514 150H591" stroke="#b3c2ab"/><text x="552" y="188" text-anchor="middle" font-size="23" fill="#47634f">Tritium</text><text x="552" y="216" text-anchor="middle" font-size="15" fill="#47634f">from lithium</text>`;
-  } else {
-    content = renderPowerCycle(s === 5);
-  }
-  $("#reaction-scene").innerHTML =
-    `<svg viewBox="0 0 630 300" role="img" aria-label="${esc(reactionSteps[s][1] + (s === 2 ? ` Deuterium: 1 proton and 1 neutron. Tritium: 1 proton and 2 neutrons. Products: helium-4 with 2 protons and 2 neutrons, plus 1 free neutron. Before: ${massBeforeU.toFixed(6)} u. After: ${massAfterU.toFixed(6)} u. Mass difference: ${massDifferenceU.toFixed(6)} u, equivalent to ${reactionEnergyMeV.toFixed(1)} MeV.` : ""))}">${content}</svg>`;
+  $("#reaction-scale-note").textContent = s < 4 ? "Not to scale" : "Energy flow";
+  $("#reaction-scene").innerHTML = renderReaction(s);
   $("#reaction-caption").innerHTML =
     `<h3>${reactionSteps[s][0]}</h3><p>${reactionSteps[s][1]}</p>`;
   if (s === 2)
@@ -375,6 +337,10 @@ function stopReaction() {
   $("#reaction-play").textContent = "Play ▷";
   $("#reaction-scene").classList.remove("playing");
 }
+// Keep the calculation on screen while someone reads it during playback.
+$("#reaction-caption").addEventListener("toggle", (event) => {
+  if (event.target.open) stopReaction();
+}, true);
 $("#reaction-back").onclick = () => {
   stopReaction();
   reactionStage = Math.max(0, reactionStage - 1);
@@ -692,7 +658,7 @@ function calc() {
   $("#calc-lesson-note").hidden = !lesson;
   $("#calc-lesson-note").textContent = lesson === "loss"
     ? "Q = 10, but at 25% heating efficiency the heating system draws 200 MW to deliver 50 MW to the plasma. Gross generation is 200 MW, so another 50 MW of plant demand leaves a 50 MW electrical deficit."
-    : lesson === "surplus" ? "The fusion power is still 500 MW and Q is still 10. At 50% heating efficiency, heating draws 100 MW instead of 200 MW, leaving 50 MW for the grid after other plant demand." : "";
+    : lesson === "surplus" ? "At Q = 10 and 50% heating efficiency, the heaters draw 100 MW to deliver 50 MW to the plasma. Of the 200 MW generated, another 50 MW runs the rest of the plant, leaving 50 MW for the grid." : "";
   if ($("#target-throughput")) $("#target-throughput").textContent = `${fmt(targetsPerDay(p.rate))} targets per 24 hours of continuous firing at this rate`;
   const max = Math.max(r.fusion, r.gross, r.driver, r.aux, 1);
   $("#power-flow").innerHTML = [
@@ -784,30 +750,26 @@ function records() {
   if (mode === "nif") {
     const min = Date.parse("2022-01-01"),
       max = Date.parse("2027-01-01");
-    const x = (d) => 55 + ((Date.parse(d) - min) / (max - min)) * 570,
-      y = (v) => 230 - v * 40;
+    // Percentage x positions keep the time scale continuous. Vertical positions,
+    // type and markers stay in CSS pixels even on a narrow phone.
+    const x = (date) => `${((Date.parse(date) - min) / (max - min)) * 100}%`;
+    const y = (gain) => 234 - gain * 44;
     svg = [0, 1, 2, 3, 4, 5]
-      .map(
-        (v) =>
-          `<line x1="55" y1="${y(v)}" x2="625" y2="${y(v)}" stroke="#d4dbcf" ${v === 1 ? 'stroke-dasharray="4 4"' : ""}/><text x="35" y="${y(v) + 4}" fill="#708171" font-size="11">${v}</text>`,
-      )
+      .map((v) => `<line x2="100%" y1="${y(v)}" y2="${y(v)}" ${v === 1 ? 'stroke="#44695a" stroke-dasharray="5 4"' : 'stroke="#d4dbcf"'}/>
+        <text x="-10" y="${y(v) + 4}" text-anchor="end">${v}</text>`)
       .join("");
+    svg += `<text x="100%" y="${y(1) + 20}" text-anchor="end" fill="#365e49">Target gain = 1</text>`;
     svg += [2022, 2023, 2024, 2025, 2026, 2027]
-      .map(
-        (v) =>
-          `<text x="${x(v + "-01-01")}" y="251" text-anchor="middle" fill="#708171" font-size="10">${v}</text>`,
-      )
+      .map((v) => `<text x="${x(v + "-01-01")}" y="255" text-anchor="middle">${v}</text>`)
       .join("");
     svg += rows
-      .map(
-        (r) =>
-          `<circle cx="${x(r.date)}" cy="${y(r.value)}" r="5" fill="#b9633d"/><text x="${x(r.date)}" y="${y(r.value) - 13}" fill="#9a4e31" text-anchor="middle" font-size="12">${esc((r.reported_display || String(r.value)).replace("approximately ", "≈"))}</text>`,
-      )
+      .map((r) => `<circle cx="${x(r.date)}" cy="${y(r.value)}" r="4.5" fill="#b45b34"/>
+        <text x="${x(r.date)}" y="${y(r.value) - 11}" fill="#904428" font-weight="650" text-anchor="middle">${esc((r.reported_display || String(r.value)).replace("approximately ", "≈"))}</text>`)
       .join("");
-    svg +=
-      '<text x="60" y="23" font-size="11" fill="#5d7565">TARGET GAIN · SELECTED PUBLISHED SHOTS</text>';
     $("#record-chart").innerHTML =
-      `<p class="record-context">The National Ignition Facility (NIF) at Lawrence Livermore National Laboratory in California uses powerful lasers to compress tiny fuel targets in fusion experiments.</p><svg viewBox="0 0 650 270" role="img" aria-label="Selected NIF target gain shots from December 2022 to June 2026; all data in the table below">${svg}</svg><p class="quiet">Selected published shots, not every attempt. An inconsistent October 2025 LLNL entry is excluded from this series.</p>`;
+      `<p class="record-context">The National Ignition Facility (NIF) at Lawrence Livermore National Laboratory in California uses powerful lasers to compress tiny fuel targets. A target gain of 1 means fusion released as much energy as the lasers delivered to the target.</p>
+       <svg height="264" role="img" aria-label="Selected NIF target gains from December 2022 to June 2026. Values and sources are in the table below." font-size="12" fill="#51665b">${svg}</svg>
+       <p class="quiet">Selected published shots only. An inconsistent October 2025 LLNL entry is excluded from this series.</p>`;
   } else
     $("#record-chart").innerHTML =
       mode === "duration"

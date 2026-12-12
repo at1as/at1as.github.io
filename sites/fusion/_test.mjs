@@ -11,6 +11,7 @@ import { approaches, renderMachine } from "./diagrams.js";
 import { torusPoint, torusPointVisible } from "./schematic-torus.js";
 import { coil, divertor, field } from "./tokamak-overview.js";
 import { renderGainDiagram } from "./gain-diagram.js";
+import { renderReaction } from "./reaction-diagrams.js";
 import { efficiencyExamples } from "./engineering-diagrams.js";
 import { engineeringPanels } from "./engineering-content.js";
 import {
@@ -86,6 +87,30 @@ for (const [index, [inputs, outputs]] of gainRoutes.entries()) {
       assert.ok(routes.some(m => m[1] === "recycled"));
       assert.ok(routes.some(m => m[1] === "fusion-contribution"));
       assert.ok(!routes.some(m => m[1] === "gross"), "recovery must not imply thermal generation");
+    } else {
+      assert.ok(routes.some(m => m[1] === "heat"), "show heat capture before the turbine in both layouts");
+      if (index < 2) assert.ok(routes.some(m => m[1] === "coupling-loss"), "show target losses in both laser views");
+    }
+    if (scene.includes("energy-scene-mobile")) {
+      // A correct data-count label alone cannot catch a misplaced dashed box.
+      const [, left, top, width, height] = scene.match(
+        /<rect x="(\d+)" y="(\d+)" width="(\d+)" height="(\d+)" rx="\d+" class="energy-boundary-rect"/,
+      ).map(Number);
+      const inside = (x, y) => x > left && x < left + width && y > top && y < top + height;
+      const path = id => scene.match(new RegExp(`data-energy-flow="${id}"[^>]* d="([^"]+)"`))[1];
+      function crossing(id) {
+        const [, x, y, axis, end] = path(id).match(/^M(\d+) (\d+)([HV])(\d+)$/);
+        return [inside(+x, +y), axis === "H" ? inside(+end, +y) : inside(+x, +end)];
+      }
+      if (index < 4) {
+        assert.deepEqual(crossing(inputs[0]), [false, true], "input must enter the measured system");
+        assert.deepEqual(crossing(outputs[0]), [true, false], "output must leave the measured system");
+        const busX = Number(path("return").match(/H(\d+)V/)[1]);
+        assert.ok(busX < left, "plant return bus must bypass the measured system");
+      } else {
+        assert.deepEqual(crossing("export"), [true, false], "only net export crosses to the outside grid");
+        assert.deepEqual(crossing("electricity"), [true, true], "driver demand stays inside the plant");
+      }
     }
   }
 }
@@ -113,6 +138,27 @@ assert.ok(massAfterU < massBeforeU);
 close(massDifferenceU, 0.018882833325);
 assert.ok(reactionEnergyMeV > 17.58 && reactionEnergyMeV < 17.6);
 assert.equal(reactionEnergyMeV.toFixed(1), "17.6");
+const steps = Array.from({ length: 6 }, (_, stage) => renderReaction(stage));
+for (const svg of steps) {
+  assert.match(svg, /role="img" aria-label="[^"]+"/);
+  assert.doesNotMatch(svg, /NaN|undefined/);
+  for (const [, id] of svg.matchAll(/url\(#([\w-]+)\)/g)) {
+    assert.ok(svg.includes(`id="${id}"`), `missing SVG paint ${id}`);
+  }
+}
+const counts = svg => ["proton", "neutron"].map(name => svg.split(`fill="url(#dt-${name})"`).length - 1);
+assert.deepEqual(counts(steps[0]), [2, 3], "D and T together");
+assert.deepEqual(counts(steps[2]), [4, 6], "reactants and products shown together");
+assert.deepEqual(counts(steps[3]), [2, 3], "helium-4 and the free neutron");
+for (const mass of [massBeforeU, massAfterU, massDifferenceU]) {
+  assert.ok(steps[2].includes(mass.toFixed(6) + " u"));
+}
+const energies = [...steps[3].matchAll(/>([\d.]+) MeV/g)].map(m => Number(m[1]));
+assert.deepEqual(energies, [3.5, 14.1]);
+assert.equal(energies.reduce((a, b) => a + b).toFixed(1), reactionEnergyMeV.toFixed(1));
+assert.match(steps[4], />Boiler</);
+assert.doesNotMatch(steps[4], />Net electricity</);
+assert.match(steps[5], />Net electricity</);
 close(balance(defaults.continuous).net, 50);
 const smallPlant = { ...defaults.continuous, heating: 1, driver: 1, aux: 0 };
 close(balance({ ...smallPlant, gain: 2.4 }).net, -0.04);
