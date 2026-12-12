@@ -1,6 +1,27 @@
 export const roundSize = 6;
 export const defaultGroup = 'AI Model Naming';
 
+function categorySlug(group) {
+  return group.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'all';
+}
+
+export function quizSettings(url, groups) {
+  const category = url.searchParams.get('category');
+  return {
+    group: [...groups, ''].find(name => categorySlug(name) === category) ?? defaultGroup,
+    mode: url.searchParams.get('mode') === 'ranking' ? 'ranking' : 'pairs'
+  };
+}
+
+export function quizUrl(base, group, mode) {
+  const url = new URL(base);
+  if (group === defaultGroup) url.searchParams.delete('category');
+  else url.searchParams.set('category', categorySlug(group));
+  if (mode === 'ranking') url.searchParams.set('mode', mode);
+  else url.searchParams.delete('mode');
+  return url;
+}
+
 export async function loadCorpus() {
   const files = ['questions', 'featured_questions', 'starter_round', 'ladders', 'rankings'];
   const data = await Promise.all(files.map(async file => {
@@ -151,9 +172,10 @@ export function selectRound(corpus, group, seen, roundNumber) {
   });
 }
 
-export function selectRankingRound(corpus, group, shownLadders, roundNumber) {
+export function selectRankingRound(corpus, group, shownLadders, roundNumber, drafts = new Map()) {
   const seed = `ranking:${roundNumber}:${group}`;
-  const pool = corpus.rankings.filter(q => !shownLadders.has(q.ladderId) && (!group || q.group === group));
+  const pool = corpus.rankings.filter(q => (!group || q.group === group) &&
+    (!shownLadders.has(q.ladderId) || drafts.has(q.ladderId)));
   const usedBrands = new Set();
   const round = [];
   const useEditorialOrder = roundNumber === 0 && group === defaultGroup;
@@ -161,13 +183,14 @@ export function selectRankingRound(corpus, group, shownLadders, roundNumber) {
     useEditorialOrder ? index : seededRank(seed, question.id)]));
   const permutations = [[0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
   while (pool.length && round.length < roundSize) {
-    pool.sort((a, b) => Number(usedBrands.has(a.brand)) - Number(usedBrands.has(b.brand)) ||
+    pool.sort((a, b) => Number(drafts.has(b.ladderId)) - Number(drafts.has(a.ladderId)) ||
+      Number(usedBrands.has(a.brand)) - Number(usedBrands.has(b.brand)) ||
       priority.get(a.id) - priority.get(b.id));
     const q = pool.shift();
     usedBrands.add(q.brand);
     // Sample one of the five arrangements that actually need a move.
     const permutation = permutations[seededRank(seed + ':order', q.id) % permutations.length];
-    round.push({ ...q, options: permutation.map(position => q.order[position]) });
+    round.push({ ...q, options: drafts.get(q.ladderId) ?? permutation.map(position => q.order[position]) });
   }
   return round;
 }

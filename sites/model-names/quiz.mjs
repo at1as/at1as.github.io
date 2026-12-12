@@ -1,4 +1,4 @@
-import { defaultGroup, loadCorpus, roundSize, selectRound, selectRankingRound } from './corpus.mjs?v=2';
+import { defaultGroup, loadCorpus, quizSettings, quizUrl, roundSize, selectRound, selectRankingRound } from './corpus.mjs?v=3';
 import { createRankList } from './rank-list.mjs?v=2';
 
 const card = document.getElementById('the-test');
@@ -34,29 +34,47 @@ const back = document.getElementById('quiz-prev');
 const next = document.getElementById('quiz-next');
 
 const seen = new Set();
-const historyKey = 'model-names:shown-ladders:v1';
-let shownLadders = new Set();
-try {
-  const saved = JSON.parse(sessionStorage.getItem(historyKey));
-  if (Array.isArray(saved)) shownLadders = new Set(saved.filter(id => typeof id === 'string'));
-} catch { /* Keep history in memory when browser storage is unavailable. */ }
+const historyKey = 'model-names:ranking-history:v2';
+const shownLadders = new Set();
+const rankingDrafts = new Map();
 let corpus;
-let group = defaultGroup;
-let mode = new URLSearchParams(location.search).get('mode') === 'ranking' ? 'ranking' : 'pairs';
+let group;
+let mode;
 const roundNumbers = { pairs: 0, ranking: 0 };
 let activeQuestions = [];
 let answers = [];
-let drafts = [];
 let index = 0;
 let score = 0;
 let advance;
 const renderRanking = createRankList(document.getElementById('rank-list'), document.getElementById('rank-row'), (order, update) => {
-  drafts[index] = order;
+  rankingDrafts.set(activeQuestions[index].ladderId, order);
+  saveLadders();
   announcement.textContent = update;
 });
 
+function restoreLadders() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(historyKey));
+    if (!Array.isArray(saved?.shown)) return;
+    for (const { ladderId, order } of corpus.rankings) {
+      if (!saved.shown.includes(ladderId)) continue;
+      const draft = saved.drafts?.[ladderId];
+      if (draft !== undefined) {
+        // Ignore stale drafts if the lineup has changed since the last visit.
+        if (!Array.isArray(draft) || draft.length !== order.length || !order.every(name => draft.includes(name))) continue;
+        rankingDrafts.set(ladderId, draft);
+      }
+      shownLadders.add(ladderId);
+    }
+  } catch { /* Keep history in memory when browser storage is unavailable. */ }
+}
+
 function saveLadders() {
-  try { sessionStorage.setItem(historyKey, JSON.stringify([...shownLadders])); } catch { /* In-memory fallback. */ }
+  try {
+    sessionStorage.setItem(historyKey, JSON.stringify({
+      shown: [...shownLadders], drafts: Object.fromEntries(rankingDrafts)
+    }));
+  } catch { /* In-memory fallback. */ }
 }
 
 function setNext(label, action, ready = true) {
@@ -86,6 +104,7 @@ function showQuestion(moveFocus = false) {
   if (mode === 'pairs') seen.add(question.id);
   if (!shownLadders.has(question.ladderId)) {
     shownLadders.add(question.ladderId);
+    if (mode === 'ranking') rankingDrafts.set(question.ladderId, question.options);
     saveLadders();
   }
   card.dataset.questionId = question.id;
@@ -107,7 +126,8 @@ function showQuestion(moveFocus = false) {
   pairChoices.hidden = ranking;
   rankingPanel.hidden = !ranking;
   if (ranking) {
-    renderRanking(drafts[index], answered ? question.order : undefined);
+    const order = answered ? answers[index].selection : rankingDrafts.get(question.ladderId);
+    renderRanking(order, answered ? question.order : undefined);
     checkOrder.hidden = answered;
   } else {
     choices.forEach((button, position) => {
@@ -176,19 +196,24 @@ function selectAnswer(selection) {
     ? question.order.every((name, i) => name === selection[i])
     : question.options[selection] === question.answer;
   answers[index] = { selection, correct };
+  if (mode === 'ranking') {
+    rankingDrafts.delete(question.ladderId);
+    saveLadders();
+  }
   if (correct) score++;
   showQuestion();
   if (mode === 'ranking') next.focus();
 }
 
-function pickRound(category, gameMode) {
+function pickRound(category, gameMode, freshOnly = false) {
   return gameMode === 'ranking'
-    ? selectRankingRound(corpus, category, shownLadders, roundNumbers.ranking)
+    ? selectRankingRound(corpus, category, shownLadders, roundNumbers.ranking, freshOnly ? undefined : rankingDrafts)
     : selectRound(corpus, category, seen, roundNumbers.pairs);
 }
 
-function hasFreshRanking(category) {
-  return corpus.rankings.some(q => (!category || q.group === category) && !shownLadders.has(q.ladderId));
+function hasRanking(category, { freshOnly = false } = {}) {
+  return corpus.rankings.some(q => (!category || q.group === category) &&
+    (!shownLadders.has(q.ladderId) || (!freshOnly && rankingDrafts.has(q.ladderId))));
 }
 
 function setReplay() {
@@ -198,7 +223,7 @@ function setReplay() {
       upcoming.length === roundSize ? 'Play another six' : `Play ${upcoming.length} more`;
     setNext(label, () => startRound(true));
   } else if (mode === 'ranking') {
-    if (hasFreshRanking('')) {
+    if (hasRanking('')) {
       message.textContent = 'You’ve seen all the ranking lineups in this category.';
       setNext('Rank across categories', () => startRound(true, '', 'ranking'));
     } else {
@@ -210,6 +235,7 @@ function setReplay() {
     setNext('Start a new session', () => {
       seen.clear();
       shownLadders.clear();
+      rankingDrafts.clear();
       saveLadders();
       roundNumbers.pairs = 0;
       roundNumbers.ranking = 0;
@@ -232,9 +258,10 @@ function done() {
   shareText.hidden = true;
   summary.hidden = false;
   back.hidden = false;
-  rankOffer.hidden = mode !== 'pairs' || !hasFreshRanking('');
+  // The invitation promises a new lineup. Direct category changes can resume drafts.
+  rankOffer.hidden = mode !== 'pairs' || !hasRanking('', { freshOnly: true });
   if (!rankOffer.hidden) {
-    const offerGroup = hasFreshRanking(group) ? group : '';
+    const offerGroup = hasRanking(group, { freshOnly: true }) ? group : '';
     rankOfferButton.value = offerGroup;
     rankOffer.querySelector('p').textContent = !offerGroup && group
       ? 'Rank three names from a fresh lineup in another category.' : 'Rank three names from a lineup you haven’t seen yet.';
@@ -242,7 +269,7 @@ function done() {
   const nextGroupIndex = corpus.groups.indexOf(group) + 1;
   const orderedGroups = corpus.groups.slice(nextGroupIndex).concat(corpus.groups.slice(0, nextGroupIndex));
   const other = orderedGroups.find(name => name !== group && (mode === 'ranking'
-    ? hasFreshRanking(name) : corpus.all.some(question => question.group === name && !seen.has(question.id))));
+    ? hasRanking(name) : corpus.all.some(question => question.group === name && !seen.has(question.id))));
   otherCategory.hidden = !other;
   if (other) {
     suggested.value = other;
@@ -252,7 +279,10 @@ function done() {
   scoreHeading.focus();
 }
 
-function startRound(moveFocus = false, category = group, gameMode = mode) {
+function startRound(moveFocus = false, category = group, gameMode = mode, { freshOnly = false } = {}) {
+  if (group !== undefined && (category !== group || gameMode !== mode)) {
+    history.replaceState(history.state, '', quizUrl(location.href, category, gameMode));
+  }
   group = category;
   mode = gameMode;
   for (const button of modes.children) button.setAttribute('aria-pressed', String(button.value === mode));
@@ -260,10 +290,9 @@ function startRound(moveFocus = false, category = group, gameMode = mode) {
   for (const button of categoryList.children) {
     button.setAttribute('aria-pressed', String(button.value === group));
   }
-  activeQuestions = pickRound(group, mode);
+  activeQuestions = pickRound(group, mode, freshOnly);
   if (activeQuestions.length) roundNumbers[mode]++;
   answers = [];
-  drafts = mode === 'ranking' ? activeQuestions.map(q => [...q.options]) : [];
   index = 0;
   score = 0;
   message.textContent = '';
@@ -298,6 +327,8 @@ async function initialize(moveFocus = false) {
     if (moveFocus) next.focus();
     return;
   }
+  restoreLadders();
+  const settings = quizSettings(new URL(location.href), corpus.groups);
   for (const name of [...corpus.groups, '']) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -310,7 +341,7 @@ async function initialize(moveFocus = false) {
   }
   document.getElementById('quiz-categories').hidden = false;
   modes.hidden = false;
-  startRound(moveFocus);
+  startRound(moveFocus, settings.group, settings.mode);
 }
 
 for (const button of modes.children) {
@@ -319,13 +350,12 @@ for (const button of modes.children) {
   });
 }
 choices.forEach((button, i) => button.addEventListener('click', () => selectAnswer(i)));
-checkOrder.addEventListener('click', () => selectAnswer([...drafts[index]]));
-rankOfferButton.addEventListener('click', () => startRound(true, rankOfferButton.value, 'ranking'));
+checkOrder.addEventListener('click', () => selectAnswer(rankingDrafts.get(activeQuestions[index].ladderId)));
+rankOfferButton.addEventListener('click', () => startRound(true, rankOfferButton.value, 'ranking', { freshOnly: true }));
 copyScore.addEventListener('click', async () => {
   const marks = answers.map(answer => answer.correct ? '✓' : '×');
-  const category = group ? ` (${group})` : '';
-  const url = new URL(document.querySelector('link[rel="canonical"]').href);
-  if (mode === 'ranking') url.searchParams.set('mode', 'ranking');
+  const category = ` (${group || 'All categories'})`;
+  const url = quizUrl(document.querySelector('link[rel="canonical"]').href, group, mode);
   const game = mode === 'ranking' ? ' · Put Them in Order' : '';
   const text = `${score}/${activeQuestions.length} on What’s Bigger Than Max?${game}${category}\n${marks.join(' ')}\n${url}`;
   try {

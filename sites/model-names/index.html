@@ -48,10 +48,10 @@ paper_series:
   {% seo %}
   {% include analytics.html %}
   <link rel="icon" href="{{ '/favicon.ico' | relative_url }}">
-  <script type="module" src="./quiz.mjs?v=3"></script>
+  <script type="module" src="./quiz.mjs?v=4"></script>
   <style>
     :root{
-      --paper:#f5f3ed; --ink:#18221f; --ink2:#47544d; --muted:#69766e; --edge:#dcdcd2;
+      --paper:#f5f3ed; --ink:#18221f; --ink2:#47544d; --muted:#59685e; --edge:#dcdcd2;
       --lime:#d8f36d; --lime-soft:#e9f6c4; --cream:#fcfaf6; --navy:#132922;
       --purple:#dcd9ef; --violet:#6659a2; --orange:#ebaa7b; --sky:#c6e5ee;
       --serif:Georgia,'Iowan Old Style','Palatino Linotype',Palatino,serif;
@@ -72,10 +72,10 @@ paper_series:
     .brand-mark{display:grid;place-items:center;width:32px;height:32px;background:var(--ink);color:var(--paper);border-radius:50%;font-size:13px;letter-spacing:-.09em}
     .brand-sub{font-size:13px;font-weight:700;color:var(--ink2)}
     .nav-links{display:flex;align-items:center;gap:26px;font-size:13px;font-weight:650}
-    .nav-links a{text-decoration:none;transition:opacity .2s}
-    .nav-links a:hover{opacity:.55}
+    .nav-links a{text-decoration:none}
+    .nav-links a:not(.nav-back):hover{text-decoration:underline}
     .nav-links .nav-back{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:6px 14px;border:1px solid #20352e;border-radius:5px;background:#20352e;color:white;font-size:13px;font-weight:700;white-space:nowrap;transition:background .2s,border-color .2s}
-    .nav-links .nav-back:hover{opacity:1;background:#324e41;border-color:#324e41}
+    .nav-links .nav-back:hover{background:#324e41;border-color:#324e41}
     .case-kicker,.micro{font-size:11px;line-height:1.5;letter-spacing:.13em;text-transform:uppercase;font-weight:800}
     .hero{padding:clamp(28px,3.8vw,52px) 0}
     .hero-grid{display:grid;grid-template-columns:11rem minmax(0,1fr);grid-template-areas:"intro intro" "categories game";align-items:start;gap:22px 28px}
@@ -194,7 +194,7 @@ paper_series:
     .mythos-tile small{font-size:11px;font-weight:650;line-height:1.3}
     .mythos-tile strong{font:italic 23px/1.2 var(--serif);letter-spacing:-.035em;color:#663b41}
     .lit-side p{margin:0;font-size:14px;color:var(--ink2);line-height:1.58}
-    .case-source{margin-top:15px;font-size:11px;color:#748076}
+    .case-source{margin-top:15px;font-size:12.5px;line-height:1.65;color:var(--ink2)}
     .case-source a{text-decoration:underline;text-decoration-color:#b3bdb2}
     .space-visual{margin:0 0 18px;border:1px solid #273b3c;background:radial-gradient(circle at 72% 49%,#25433c 0%,#1d3432 35%,#122c2a 85%);color:#f6f5ee;padding:6px 22px}
     .space-visual div{display:grid;grid-template-columns:minmax(0,9.5rem) minmax(0,1fr);align-items:baseline;gap:12px;padding:13px 0}
@@ -211,7 +211,7 @@ paper_series:
     .chem-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}
     .chem-read{font-size:12px;color:#66746a;font-weight:650}
     .toggle-group{display:inline-flex;align-items:center;padding:3px;gap:3px;background:#e8ebe4;border:1px solid #d5dbcf}
-    .toggle-group button{border:0;background:transparent;font-size:12px;color:#617066;padding:7px 10px;font-weight:700;transition:background .2s}
+    .toggle-group button{border:0;background:transparent;font-size:12px;color:var(--ink2);padding:7px 10px;font-weight:700;transition:background .2s}
     .toggle-group button[aria-pressed="true"]{color:var(--ink);background:white;box-shadow:0 1px 2px rgba(0,0,0,.1)}
     .chem-cards{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:clamp(3px,1vw,12px)}
     .chem-greater{align-self:center;color:#526359;font-size:clamp(14px,2.1vw,23px);font-weight:650}
@@ -259,7 +259,7 @@ paper_series:
     .apple-line{display:grid;grid-template-columns:144px minmax(0,1fr);gap:18px;align-items:center}
     .apple-line + .apple-line{border-top:1px solid #e0e3dc;margin-top:24px;padding-top:24px}
     .apple-lab{font-size:12px;font-weight:800;letter-spacing:.035em;line-height:1.5;color:#56685e}
-    .apple-lab span{font-size:10px;display:block;letter-spacing:.04em;font-weight:500;color:#8b958d;margin-top:4px}
+    .apple-lab span{font-size:12px;display:block;letter-spacing:.02em;font-weight:500;color:var(--ink2);margin-top:4px}
     .apple-chips{container:chip-row / inline-size}
     .chip-seq{
       --die-width:clamp(46px,15cqi,76px);
@@ -268,7 +268,7 @@ paper_series:
       font-size:clamp(11px,3cqi,14px);font-weight:760;letter-spacing:-.02em;white-space:nowrap
     }
     .chip-die,.chip-chevron{display:grid;place-items:center;height:var(--die-height)}
-    .chip-chevron{color:#84968a}
+    .chip-chevron{color:var(--muted)}
     .chip-die{
       position:relative;padding-inline:clamp(4px,2cqi,14px);background:#31463b;color:#fffdf3;
       border:1px solid #21362b;box-shadow:inset 0 0 0 2px #526b59
@@ -296,7 +296,7 @@ paper_series:
     .phone.large{height:115px;width:74px}
     .device-line{display:flex;align-items:flex-start;gap:clamp(4px,1vw,12px)}
     .device-model{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;font-size:13px;font-weight:700;line-height:1.3;text-align:center}
-    .device-arrow{align-self:center;color:#78887d;line-height:1;transform:translateY(-.55rem)}
+    .device-arrow{align-self:center;color:var(--muted);line-height:1;transform:translateY(-.55rem)}
     .watch-model{flex:0 1 70px}
     .watch{position:relative;display:grid;place-items:center;height:70px;width:37px;color:#6d7971;--band:#c4cfc5}
     .watch::before{content:"";position:absolute;height:100%;width:64%;border:1px solid currentColor;border-radius:7px;background:var(--band)}
@@ -446,7 +446,7 @@ paper_series:
     .buyer-guide .sample{display:block;font:500 clamp(20px,2.1vw,27px)/1.15 var(--serif);letter-spacing:-.04em}
     .buyer-guide .scheme{display:block;margin-top:3px;font-size:12.5px;color:var(--ink2)}
     .buyer-guide .sample i{color:#5b4f85}
-    .buyer-guide .sample .arrow{color:#68786b;font:500 .76em var(--sans)}
+    .buyer-guide .sample .arrow{color:var(--muted);font:500 .76em var(--sans)}
     .buyer-guide .inserted{background:var(--lime-soft);padding:0 .1em;border-bottom:2px solid #6e8b49}
     .buyer-guide .no-break{white-space:nowrap}
     .buyer-guide .semver-example{display:inline-flex;gap:3px;align-items:baseline;font-variant-numeric:tabular-nums}
@@ -486,9 +486,9 @@ paper_series:
     .sources p{font-size:14px;line-height:1.75;color:#5a695f;margin-bottom:18px;max-width:690px}
     .sources .essay-link{color:var(--ink);font-weight:700;text-decoration-color:#52754b;text-decoration-thickness:2px;text-underline-offset:3px;transition:background .18s}
     .sources .essay-link:hover{background:var(--lime-soft)}
-    .footer{border-top:1px solid #d0d5cc;padding:28px 0;font-size:12px;color:#69786d}
+    .footer{border-top:1px solid #d0d5cc;padding:28px 0;font-size:12px;color:var(--muted)}
     .footer-inner{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
-    .footer a{text-decoration:none;color:var(--ink)}
+    .footer a{color:var(--ink)}
     .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
     @media (max-width:950px){
       .hero-grid{grid-template-columns:11rem minmax(0,1fr);column-gap:22px}
@@ -518,9 +518,11 @@ paper_series:
     @media(max-width:700px){
       .container{width:min(100% - 36px,560px)}
       .nav{height:58px;gap:14px}
-      .nav-links{gap:16px;font-size:11px}
-      .nav-links a[href="#the-names"]{display:none}
-      .nav-links .nav-back{padding:6px 11px;font-size:12.5px}
+      .nav-links{gap:16px;font-size:12px}
+      .nav-links a{white-space:nowrap}
+      .nav-links a:not(.nav-back){line-height:42px}
+      .nav-links .nav-back{padding:6px 10px;font-size:12px}
+      .nav-long{display:none}
       .hero{padding:22px 0 34px}
       .hero-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "game" "categories";gap:18px}
       .category-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,8.4rem),1fr));gap:2px 8px}
@@ -559,9 +561,12 @@ paper_series:
       .sources h2{margin-bottom:14px}
       .footer-inner{justify-content:center;text-align:center}
     }
+    @media(max-width:530px){
+      .brand-sub{display:none}
+      .nav-links{flex:1;justify-content:space-between;gap:8px}
+    }
     @media(max-width:460px){
       .toggle-group{display:grid;grid-template-columns:repeat(2,1fr);width:100%}
-      .nav-links a[href="#whats-in-a-name"]{display:none}
       .quiz-modes button{padding:6px 10px;font-size:12px}
       .quiz-track{display:none}
       .space-visual dd{gap:clamp(2px,.85vw,4px);font-size:clamp(18px,5vw,22px)}
@@ -570,7 +575,10 @@ paper_series:
     }
     @media(max-width:370px){
       .model-rank{font-size:10px;padding:3px;gap:.2em}
-      .nav-links a:first-child{display:none}
+      .nav{width:calc(100% - 20px);gap:9px}
+      .nav-links{gap:6px}
+      .nav-links .nav-back{padding:6px 7px}
+      .nav-back [aria-hidden]{display:none}
       .quiz-card{padding:18px}
       .quiz-controls{gap:12px}
     }
@@ -580,12 +588,12 @@ paper_series:
 <body>
   <header class="site-header">
     <nav class="nav container" aria-label="Main navigation">
-      <a class="brand" href="{{ '/' | relative_url }}"><span class="brand-mark" aria-hidden="true">JW</span><span class="brand-sub">JasonWillems.com</span></a>
+      <a class="brand" href="{{ '/' | relative_url }}" aria-label="JasonWillems.com"><span class="brand-mark" aria-hidden="true">JW</span><span class="brand-sub">JasonWillems.com</span></a>
       <div class="nav-links">
-        <a href="#the-test">The Quiz</a>
+        <a href="#the-test"><span class="nav-long">The </span>Quiz</a>
         <a href="#the-names">Case Studies</a>
-        <a href="#whats-in-a-name">Naming Tradeoffs</a>
-        <a class="nav-back" href="{{ '/sites/' | relative_url }}">All Projects <span aria-hidden="true">↗</span></a>
+        <a href="#whats-in-a-name"><span class="nav-long">Naming </span>Tradeoffs</a>
+        <a class="nav-back" href="{{ '/sites/' | relative_url }}"><span><span class="nav-long">All </span>Projects</span> <span aria-hidden="true">↗</span></a>
       </div>
     </nav>
   </header>
@@ -1011,7 +1019,7 @@ paper_series:
           </figure>
           <p class="case-summary">The same ambiguity applies to the ports themselves. On the M5 <strong>MacBook Air</strong>, any USB-C port handles power, data, or an external display. On the cheaper <strong>MacBook Neo</strong>, both ports charge the laptop, but only one can drive a monitor. Identical-looking ports caused enough confusion on <strong>Windows laptops</strong>—where a dark screen leaves buyers unsure whether to swap the cable or move it one port over—that Microsoft required every USB-C port on newly certified Windows 11 laptops to support charging, data transfers, and an external display.</p>
           <div class="usb-devices">
-            <p>Transfer speeds are no simpler: USB 3.2 alone spans 5, 10, and 20&nbsp;Gbps modes, and a connection runs only as fast as the cable and both devices allow. Plug an iPhone 16 and an iPhone 16 Pro into the same 10&nbsp;Gbps Mac port with the same Thunderbolt cable, and the Pro transfers photos roughly twenty times faster. Both phones also drive an external USB-C display—a capability Apple omitted from the iPhone 16e without changing the port name.</p>
+            <p>USB 3.2 alone spans 5, 10, and 20&nbsp;Gbps modes, and a connection runs only as fast as the cable and both devices allow. The iPhone 16 Pro’s maximum USB link speed is about 21 times that of the iPhone 16. Actual photo transfers also depend on how quickly each device can read or write the files. Both phones can drive an external USB-C display—a capability Apple omitted from the iPhone 16e without changing the port name.</p>
             <dl aria-label="Maximum USB link speed with each phone">
               <div><dt>iPhone 16 · USB 2</dt><dd>Up to 480 Mbps</dd></div>
               <div><dt>iPhone 16 Pro · USB 3</dt><dd>Up to 10 Gbps</dd></div>

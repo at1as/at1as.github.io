@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { defaultGroup, prepareCorpus, roundSize, selectRankingRound, selectRound } from '../../sites/model-names/corpus.mjs';
+import { defaultGroup, prepareCorpus, quizSettings, quizUrl, roundSize, selectRankingRound, selectRound } from '../../sites/model-names/corpus.mjs';
 
 function readCorpus() {
   return ['questions', 'featured_questions', 'starter_round', 'ladders', 'rankings'].map(name =>
@@ -9,6 +9,21 @@ function readCorpus() {
 }
 
 const corpus = prepareCorpus(...readCorpus());
+
+test('score links restore every category and mode, including All categories', () => {
+  const base = 'https://example.com/sites/model-names/';
+  for (const group of [...corpus.groups, '']) {
+    for (const mode of ['pairs', 'ranking']) {
+      const url = quizUrl(base, group, mode);
+      assert.deepEqual(quizSettings(url, corpus.groups), { group, mode });
+      assert.equal(quizUrl(url, defaultGroup, 'pairs').href, base);
+    }
+  }
+  assert.deepEqual(quizSettings(new URL('?category=unknown&mode=invalid', base), corpus.groups),
+    { group: defaultGroup, mode: 'pairs' });
+  assert.deepEqual(quizSettings(new URL('?mode=ranking', base), corpus.groups),
+    { group: defaultGroup, mode: 'ranking' });
+});
 
 test('the first round is a reproducible six-question sample across the starter groups', () => {
   const initial = selectRound(corpus, '', new Set(), 0);
@@ -91,6 +106,25 @@ test('ranking invites use only unseen lineups, even after a mixed or abandoned r
     }
   }
   assert.deepEqual(selectRankingRound(corpus, '', shown, 12), []);
+});
+
+test('unfinished rankings resume in order without repeating a checked lineup or spoiling fresh invites', () => {
+  const group = 'Lifestyle';
+  const shown = new Set();
+  const [question] = selectRankingRound(corpus, group, shown, 0);
+  const order = [...question.options].reverse();
+  const drafts = new Map([[question.ladderId, order]]);
+  shown.add(question.ladderId);
+  assert.deepEqual(selectRankingRound(corpus, group, shown, 1), []);
+  assert.ok(selectRankingRound(corpus, 'Technology', shown, 1, drafts).every(q => q.group === 'Technology'));
+  for (const category of [group, '']) {
+    const round = selectRankingRound(corpus, category, shown, 2, drafts);
+    assert.equal(round[0].id, question.id);
+    assert.deepEqual(round[0].options, order);
+    assert.equal(new Set(round.map(q => q.id)).size, round.length);
+  }
+  drafts.delete(question.ladderId);
+  assert.deepEqual(selectRankingRound(corpus, group, shown, 3, drafts), []);
 });
 
 test('every ranking has three distinct tiers in documented order and a reviewed source', () => {
