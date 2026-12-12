@@ -42,7 +42,7 @@
     return year(milestone.date) >= 2014 && milestone.value >= 2.371 && milestone.value <= 2.373 && milestone.boundChange !== 'lower';
   }
   function format(problem, value) {
-    if (problem.kind === 'floor') return `10^${value}`;
+    if (problem.kind === 'floor') return '10' + String(value).replace(/\d/g, n => '⁰¹²³⁴⁵⁶⁷⁸⁹'[n]);
     if (problem.kind === 'proportion') return `${Number(value.toFixed(4))}%`;
     if (problem.id === 'matrix') return String(Number(value.toFixed(7)));
     return value.toLocaleString('en-US');
@@ -51,20 +51,22 @@
     if (problem.kind === 'range') {
       if (problem.id === 'matrix') {
         const summary = milestone.lower === milestone.value
-          ? `Floor: ${milestone.display} · Upper: ≤ ${format(problem, milestone.value)} (ω = 9/4)`
+          ? 'Matching bounds: ω = 9/4 = 2.25'
           : `Upper: ${milestone.display || format(problem, milestone.value)} · Floor: ${milestone.lower}`;
         return `${problem.name} · ${milestone.label}\n${summary}\n${statusText[milestone.status]}`;
       }
       return `${problem.name} · ${milestone.label}\n${milestone.lower}–${milestone.value}\n${statusText[milestone.status]}`;
     }
-    const value = problem.kind === 'floor' ? `> 10^${milestone.value}` :
+    const value = problem.kind === 'floor' ? `> ${format(problem, milestone.value)}` :
       milestone.display || format(problem, milestone.value);
     return `${problem.name} · ${milestone.label}\n${value}\n${statusText[milestone.status]}`;
   }
+  function orderStatus(milestone, order) {
+    if (milestone.unknown.includes(order)) return 'Unresolved';
+    return milestone.reported?.includes(order) ? 'Independently checked' : 'Construction known';
+  }
   function orderText(milestone, order) {
-    const status = milestone.unknown.includes(order) ? 'Unresolved' :
-      (milestone.reported || []).includes(order) ? 'Construction reported' : 'Construction known';
-    return `Order ${order} · ${order} × ${order} matrix\n${status} · ${milestone.label}`;
+    return `Order ${order} · ${order} × ${order} matrix\n${orderStatus(milestone, order)} · ${milestone.label}`;
   }
   function regions(problem, includeReports) {
     return (problem.zeroFreeRegions || []).filter(r => includeReports || !reported(r));
@@ -91,7 +93,7 @@
     const latest = list.at(-1);
     if (problem.kind === 'range' && latest && latest.lower === latest.value) {
       if (reported(latest)) {
-        return { state: 'claimed', tileLabel: 'Solved · preprint', label: 'Solved (preprint) · peer review ongoing' };
+        return { state: 'claimed', tileLabel: 'Claimed', label: 'Equality claimed in preprint' };
       }
       return { state: 'proved', tileLabel: 'Solved', label: 'Solved' };
     }
@@ -99,7 +101,7 @@
       return {
         state: 'open',
         tileLabel: 'Open',
-        label: latest.value === 0 ? 'Open conjecture · orders ≤ 2,000 filled' : `Open conjecture · ${latest.value} gaps ≤ 2,000`
+        label: 'Open conjecture'
       };
     }
     return { state: 'open', tileLabel: 'Open', label: 'Open problem' };
@@ -109,13 +111,13 @@
     for (const problem of data.problems) counts[problemStatus(problem, includeReports).state]++;
     const parts = [];
     if (counts.proved) parts.push(`${counts.proved} proved`);
-    if (counts.claimed) parts.push(`${counts.claimed} solved (preprint)`);
+    if (counts.claimed) parts.push(`${counts.claimed} claimed`);
     if (counts.open) parts.push(`${counts.open} open`);
     return parts.join(' · ');
   }
   const api = {
     reported, statusText, milestones, year, stepPath, reverseStepPath,
-    bounds, inDetailRange, format, milestoneText, orderText,
+    bounds, inDetailRange, format, milestoneText, orderStatus, orderText,
     regions, regionEvidence, regionBounds, regionRange,
     problemStatus, collectionSummary
   };

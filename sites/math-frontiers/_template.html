@@ -84,9 +84,9 @@
   </nav>
   <main>
     <header class="hero">
-      <div><p class="eyebrow">Selected mathematical problems</p>
-      <h1>The frontiers<br>of <em>mathematics.</em></h1><p class="updated">Updated <time datetime="__UPDATED__">__UPDATED__</time></p></div>
-      <div class="hero-intro"><p>Track bounds, proofs, and unresolved cases for six mathematical problems.</p></div>
+      <div><p class="eyebrow">Bounds over time</p>
+      <h1>The frontiers<br>of <em>mathematics.</em></h1></div>
+      <div class="hero-intro"><p>Follow six problems from prime gaps to matrix multiplication. Compare published bounds with recent claims and see what each proof settles.</p><p class="updated">Sources reviewed <time datetime="__REVIEWED__">__REVIEWED__</time></p></div>
     </header>
     <section class="collection" aria-labelledby="collection-title">
       <div class="section-line"><h2 id="collection-title">Choose a question</h2><span id="collection-summary">__COLLECTION_SUMMARY__</span></div>
@@ -99,7 +99,7 @@
           <button type="button" role="tab" id="proportion-tab" data-riemann-view="proportion" aria-controls="progress-view" aria-selected="true">Zeros on the critical line</button>
           <button type="button" role="tab" id="regions-tab" data-riemann-view="regions" aria-controls="region-view" aria-selected="false" tabindex="-1">Zero-free regions</button>
         </div>
-        <p>The percentage measures how many zeros lie on the line. A zero-free region limits where every zero can lie.</p>
+        <p>Compare the share of zeros on the line with the strip that must contain them all.</p>
       </div>
       <div id="progress-view">
       <div class="explorer-body">
@@ -114,7 +114,7 @@
         <aside class="story-column"><p class="eyebrow">The question</p><h3 id="question">__QUESTION__</h3><p id="explanation">__EXPLANATION__</p><div class="milestone-story" aria-live="polite" aria-atomic="true"><p class="__EVENT_DATE_CLASS__" id="event-date">__EVENT_DATE__</p><h3 id="event-title">__EVENT_TITLE__</h3><p id="event-detail">__EVENT_DETAIL__</p><p class="attribution" id="event-who">__EVENT_WHO__</p><div class="milestone-sources"><a id="event-source" href="__EVENT_URL__" target="_blank" rel="noopener">__EVENT_SOURCE_LABEL__ ↗</a><a id="event-support" href="__EVENT_SUPPORT_URL__" target="_blank" rel="noopener" __EVENT_SUPPORT_HIDDEN__>__EVENT_SUPPORT_LABEL__ ↗</a></div></div><div id="ai-note" class="ai-note">__AI_NOTE__</div></aside>
       </div>
       <div class="interpretation"><span aria-hidden="true">↳</span><p id="interpretation">__INTERPRETATION__</p></div>
-      <div class="history-section"><div class="section-line"><h3>The milestones</h3><span>Select a result</span></div><div class="milestone-list" id="milestone-list" data-dense="__MILESTONES_DENSE__">__MILESTONES__</div></div>
+      <div class="history-section"><div class="section-line"><h3>The milestones</h3><span>Select a result</span></div><div class="milestone-list" id="milestone-list">__MILESTONES__</div></div>
       <p id="extra-note" class="extra-note" __EXTRA_HIDDEN__>__EXTRA_NOTE__</p>
       </div>
       <section id="region-view" role="tabpanel" aria-labelledby="regions-tab" hidden>
@@ -129,7 +129,7 @@
             <div class="metric-row"><div><p class="metric-label" id="region-metric-label"></p><div class="metric-value region-value" id="region-value"></div></div><div class="metric-aside"><span class="status" id="region-status"></span><p id="region-date"></p></div></div>
             <div id="region-diagram" class="region-diagram" role="group" aria-label="Where nontrivial zeta zeros may lie"></div>
             <div class="chart-legend region-legend"><span class="legend-item"><i class="region-swatch excluded"></i> Excluded under this statement</span><span class="legend-item" id="permitted-legend"><i class="region-swatch permitted"></i> Permitted region</span><span class="legend-item"><i class="legend-line" id="critical-legend-line"></i> Critical line β = ½</span></div>
-            <p class="chart-note">A zero is written β + iγ: β is its horizontal position and γ its height. The restriction applies at every height. Shading shows permitted locations, not a distribution of zeros.</p>
+            <p class="chart-note">For a zero β + iγ, β gives its horizontal position and γ its height. The shading marks where a zero could lie at any height.</p>
           </div>
           <aside class="story-column">
             <p class="eyebrow">The question</p><h3>How far from the line could a zero lie?</h3><p>Nontrivial zeta zeros lie between β = 0 and β = 1. A fixed zero-free region excludes a band next to each edge, at every height. Symmetry gives the left boundary from the right one.</p>
@@ -138,8 +138,8 @@
           </aside>
         </div>
         <div class="measure-comparison" aria-label="Compare the two measures">
-          <div><h3>Share on the line</h3><p id="region-proportion-comparison"></p><a id="region-proportion-source" target="_blank" rel="noopener">Critical-line source ↗</a></div>
-          <div><h3>Location of every zero</h3><p id="region-location-comparison"></p></div>
+          <div><h3>What a percentage can tell us</h3><p id="region-proportion-comparison"></p><a id="region-proportion-source" target="_blank" rel="noopener">Critical-line source ↗</a></div>
+          <div><h3>What the strip tells us</h3><p id="region-location-comparison"></p></div>
         </div>
         <p class="extra-note" id="region-extra-note">The September 30 preprint gives the narrower 7/8 bound. The October 5 preprint gives a simpler argument for 11/12.</p>
       </section>
@@ -147,9 +147,13 @@
     <noscript><style>.problem-nav,.explorer-options,.timeline-controls,.chart-toolbar button,.milestone-list{display:none}</style><p class="no-js">This chart shows the latest prime-gap milestone. Enable JavaScript to explore the other problems and timelines. Every milestone and source is also available in the tables below.</p></noscript>
     <section class="reading-guide" id="methodology" aria-labelledby="methodology-title">
       <div><p class="eyebrow">Methodology</p><h2 id="methodology-title">How to read<br>the charts</h2></div>
-      <div class="guide-notes"><div><span>01</span><h3>What the numbers measure</h3><p>Each chart tracks a specific bound or set of cases. These quantities cannot be combined into a “percentage solved” or used to predict when a proof will arrive.</p></div><div><span>02</span><h3>Dates and step changes</h3><p>Lines step when a recorded bound changes. Dates follow the cited announcement or paper, with publication dates noted separately.</p></div><div><span>03</span><h3>Evidence status</h3><p>Green marks published results or established constructions, amber marks preprints and author reports, blue marks community-certified Lean proofs, and purple rings highlight documented AI contributions.</p></div></div>
+      <div class="guide-notes">
+        <div><span>01</span><h3>Upper and lower bounds</h3><p>An upper bound rules out larger values. A lower bound rules out smaller ones. When the two meet, only one value remains.</p></div>
+        <div><span>02</span><h3>Dates and steps</h3><p>The charts show selected milestones. Points follow the dates of papers or announcements. The slider moves one result at a time, even when decades separate them.</p></div>
+        <div><span>03</span><h3>Evidence</h3><p>Green marks published results, amber marks preprints and reports, and blue marks a proof certified by the Lean and Mathlib communities. Turn off preprints to compare the remaining results. Evidence labels reflect the review date.</p></div>
+      </div>
     </section>
-    <section id="sources" class="sources" aria-labelledby="sources-title"><div class="section-line"><h2 id="sources-title">Data and sources</h2><a href="data.json" download="math-frontiers.json">Download data ↓</a></div><p class="sources-intro">Research and implementation are AI-assisted. Source links document the evidence and attribution for each result. AI annotations describe documented contributions to a specific result.</p>__TABLES__</section>
+    <section id="sources" class="sources" aria-labelledby="sources-title"><div class="section-line"><h2 id="sources-title">Data and sources</h2><a href="data.json" download="math-frontiers.json">Download data ↓</a></div><p class="sources-intro">The tables include every milestone, even when filters hide it on the chart. Purple rings mark results with a documented AI contribution. I also used AI to research and build this page.</p>__TABLES__</section>
   </main>
   <footer><a href="https://www.jasonwillems.com/">Jason Willems</a><a href="#sources">Data and sources</a><a href="/sites/">More projects ↗</a></footer>
   <div id="chart-tooltip" role="tooltip" hidden></div>
