@@ -1,0 +1,312 @@
+.travel-section {
+  --lived: #087da9;
+  --visited: #9277d2;
+  --accent: var(--visited);
+  --rule: #d9e2eb;
+}
+
+.travel-section .lived {
+  --accent: var(--lived);
+}
+
+.travel-atlas {
+  border: 1px solid #c9d7e2;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.travel-section .travel-map-container {
+  position: relative;
+  z-index: 0;
+  width: 100%;
+  height: clamp(240px, 49vw, 510px);
+  background: #e4f1f7;
+  font: inherit;
+  scroll-margin-top: var(--header-height);
+}
+
+.travel-atlas:has(.travel-map-container[hidden]) {
+  display: none;
+}
+
+@media (scripting: none) {
+  .travel-atlas {
+    display: none;
+  }
+}
+
+.travel-map-container.leaflet-container .leaflet-bar {
+  overflow: hidden;
+  border: 1px solid #c5d6e1;
+  border-radius: 8px;
+  box-shadow: 0 2px 5px #30486112;
+}
+
+.travel-map-container.leaflet-container .leaflet-bar a {
+  width: 34px;
+  height: 34px;
+  line-height: 34px;
+  color: #32495e;
+  border-bottom-color: var(--rule);
+}
+
+.travel-map-container.leaflet-container .leaflet-bar a.leaflet-disabled {
+  color: #90a2b4;
+}
+
+.travel-section .leaflet-bar a:focus-visible {
+  outline-offset: -3px;
+}
+
+.travel-section .reset-map {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  font: 500 0.85rem Inter, sans-serif;
+  background: white;
+  color: var(--primary-dark);
+  cursor: pointer;
+}
+
+.travel-section .reset-map[hidden] {
+  display: none;
+}
+
+.travel-section .leaflet-control-attribution {
+  font-size: 10px;
+  background: rgb(255 255 255 / 82%);
+  border-top-left-radius: 5px;
+}
+
+.travel-section .ocean-label {
+  color: #62869c;
+  font-size: 0.65rem;
+  text-align: center;
+  letter-spacing: 0.18em;
+  line-height: 1.65;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.travel-section .home-label {
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.home-label.leader span {
+  position: relative;
+  left: 34px;
+  top: -54px;
+  color: #075985;
+  text-shadow: 0 0 3px white, 0 0 5px white;
+}
+
+.home-label.leader::before,
+.home-label.leader::after {
+  position: absolute;
+  content: "";
+  background: #075985;
+}
+
+.home-label.leader::before {
+  bottom: 50%;
+  left: 50%;
+  width: 1px;
+  height: 45px;
+  transform-origin: bottom;
+  transform: rotate(32deg);
+}
+
+.home-label.leader::after {
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border: 1px solid white;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.travel-section .leaflet-tooltip,
+.travel-section .leaflet-popup-content-wrapper {
+  font-family: inherit;
+  color: var(--text-color);
+  border: 0;
+  box-shadow: 0 2px 12px #23365426;
+}
+
+.travel-section .leaflet-tooltip {
+  font-size: 0.85rem;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.travel-section .leaflet-popup-content {
+  margin: 12px 26px 12px 14px;
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+.travel-section .leaflet-popup-content span {
+  display: block;
+  color: #475569;
+  font-size: 0.8rem;
+  margin-top: 3px;
+}
+
+.country-list h2::before {
+  content: "";
+  background: var(--accent);
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+}
+
+.country-list {
+  margin-top: 30px;
+}
+
+.country-list h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 12px;
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.country-list h2 span {
+  color: var(--text-light);
+  font-size: 0.92rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.countries-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 24px;
+}
+
+.lived .countries-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.country-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-bottom-color: var(--rule);
+  min-height: 48px;
+  padding: 8px 10px;
+  color: inherit;
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1.35;
+  transition: background-color 150ms, border-color 150ms;
+}
+
+.country-item:enabled {
+  cursor: pointer;
+}
+
+.lived .country-item {
+  background: #f3f9fc;
+  border: 1px solid #cfe3ef;
+  border-radius: 9px;
+  min-height: 56px;
+  font-weight: 500;
+  padding-inline: 16px;
+}
+
+.country-flag {
+  font-size: 1.22rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.country-name {
+  overflow-wrap: anywhere;
+}
+
+.country-item:enabled:is(:hover, :focus-visible, [aria-current]) {
+  border-color: var(--accent);
+  border-radius: 8px;
+  background-color: color-mix(in srgb, var(--accent) 7%, white);
+}
+
+.country-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 56rem) {
+  .countries-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 16px;
+  }
+}
+
+/* Keep both parts of the map key in view on shorter laptops. */
+@media (min-width: 46rem) and (max-height: 820px) {
+  .page-content:has(.travel-section) {
+    padding-top: 22px;
+  }
+
+  .country-list {
+    margin-top: 18px;
+  }
+
+  .country-list h2 {
+    margin-bottom: 8px;
+  }
+}
+
+@media (max-width: 46rem) {
+  .country-list {
+    margin-top: 22px;
+  }
+
+  .country-list h2 {
+    margin-bottom: 8px;
+  }
+
+  .countries-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+  }
+
+  .country-item {
+    font-size: 0.875rem;
+    padding: 7px 4px;
+    gap: 8px;
+    min-height: 44px;
+  }
+
+  .country-flag {
+    font-size: 1.05rem;
+  }
+
+  .lived .countries-grid {
+    gap: 8px;
+  }
+
+  .lived .country-item {
+    flex-direction: column;
+    text-align: center;
+    justify-content: flex-start;
+    padding: 10px 3px;
+    gap: 6px;
+    font-size: 0.8125rem;
+  }
+}
