@@ -75,19 +75,20 @@
       document.head.appendChild(s);
     }
   </script>
+  <script type="module" src="/assets/js/project-links.js"></script>
 </head>
 <body>
   <nav class="site-nav" aria-label="Site navigation">
     <div class="site-breadcrumb">
-      <a href="../../">Jason Willems</a>
+      <a href="../../" data-site-link="breadcrumb">Jason Willems</a>
       <span class="sep" aria-hidden="true">/</span>
-      <a href="../">Projects</a>
+      <a href="../" data-site-link="breadcrumb">Projects</a>
       <span class="sep" aria-hidden="true">/</span>
       <span>AMT Calculator</span>
     </div>
     <div class="site-nav-links">
-      <a class="blog-link" href="../../blog/">Blog</a>
-      <a class="site-home-link" href="../../">More from Jason <span aria-hidden="true">↗</span></a>
+      <a class="blog-link" href="../../blog/" data-site-link="header">Blog</a>
+      <a class="site-home-link" href="../../" data-site-link="header">More from Jason <span aria-hidden="true">↗</span></a>
     </div>
   </nav>
 
@@ -291,7 +292,7 @@
           <p class="continue-title">More from Jason Willems</p>
           <p class="continue-sub">Interactive explainers, visualizations, and writing on tech &amp; AI</p>
         </div>
-        <a href="../">Back to Projects <span aria-hidden="true">→</span></a>
+        <a href="../" data-site-link="footer">Back to Projects <span aria-hidden="true">→</span></a>
       </div>
     </footer>
   </main>

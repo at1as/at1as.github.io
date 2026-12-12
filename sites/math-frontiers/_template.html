@@ -69,6 +69,7 @@
       document.head.appendChild(s);
     }
   </script>
+  <script type="module" src="/assets/js/project-links.js"></script>
   <link rel="icon" href="../../favicon.png">
   <link rel="stylesheet" href="styles.css">
   <script id="frontiers-data" type="application/json">__DATA__</script>
@@ -79,8 +80,8 @@
 <body>
   <a class="skip-link" href="#explorer">Skip to the explorer</a>
   <nav class="site-nav" aria-label="Site navigation">
-    <a class="wordmark" href="/">Jason Willems<span aria-hidden="true"> / </span><span>Mathematical frontiers</span></a>
-    <div><a href="#methodology">Methodology</a><a href="/sites/">All projects</a><a class="site-home-link" href="https://www.jasonwillems.com/">More from Jason <span aria-hidden="true">↗</span></a></div>
+    <a class="wordmark" href="/" data-site-link="header">Jason Willems<span aria-hidden="true"> / </span><span>Mathematical frontiers</span></a>
+    <div><a href="#methodology">Methodology</a><a href="/sites/" data-site-link="header">All projects</a><a class="site-home-link" href="https://www.jasonwillems.com/" data-site-link="header">More from Jason <span aria-hidden="true">↗</span></a></div>
   </nav>
   <main>
     <header class="hero">
@@ -155,7 +156,7 @@
     </section>
     <section id="sources" class="sources" aria-labelledby="sources-title"><div class="section-line"><h2 id="sources-title">Data and sources</h2><a href="data.json" download="math-frontiers.json">Download data ↓</a></div><p class="sources-intro">The tables include every milestone, even when filters hide it on the chart. Purple rings mark results with a documented AI contribution. I also used AI to research and build this page.</p>__TABLES__</section>
   </main>
-  <footer><a href="https://www.jasonwillems.com/">Jason Willems</a><a href="#sources">Data and sources</a><a href="/sites/">More projects ↗</a></footer>
+  <footer><a href="https://www.jasonwillems.com/" data-site-link="footer">Jason Willems</a><a href="#sources">Data and sources</a><a href="/sites/" data-site-link="footer">More projects ↗</a></footer>
   <div id="chart-tooltip" role="tooltip" hidden></div>
 </body>
 </html>

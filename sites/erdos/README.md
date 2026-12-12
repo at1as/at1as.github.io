@@ -100,7 +100,7 @@ The shared 1200 × 630 `share-card.png` uses evergreen copy and a schematic flow
 
 The generator reads the production URL and GA4 measurement ID from the root `_config.yml`. Rerun it after changing those settings. `analytics.js` loads the [Google tag](https://developers.google.com/tag-platform/gtagjs) on the HTTPS production hostname (with or without `www`) only, so localhost and preview hosts do not affect reporting. It sends the [default pageview](https://developers.google.com/analytics/devguides/collection/ga4/views) once, retains campaign parameters, and uses a stable page title. Moving the slider or playing the timeline does not send additional pageviews.
 
-The prominent header and footer links back to Jason’s site, plus the breadcrumb, send a `site_visit` event with `link_location` and `link_url`. Navigation does not wait on analytics. Automated tests simulate the tag queue without sending test traffic to Google. After publishing, GA4 Realtime or Tag Assistant can confirm receipt in the property; local tests cannot verify Google’s account-side processing.
+The shared [project link tracker](../../assets/js/project-links.js) sends `site_visit` for marked links back to Jason’s site, including the breadcrumb, blog, footer credit and calls to action. It preserves `link_location` and `link_url` and adds `source_project`, `link_placement` and `link_text`. Navigation does not wait on analytics. Automated tests simulate the tag queue without sending test traffic to Google.
 
 ## Source consistency and historical coverage
 

@@ -108,6 +108,29 @@ enabled on the shared stream and handles client navigation. Calculator values ar
 not added to analytics or URLs. Do not inject another tag or SPA page-view handler
 here: edit the corresponding source repo and re-export the generated files.
 
+### Clicks back to the main site
+
+Filter GA4 by `site_visit` to compare return clicks from AMT Calculator, Erdős,
+Fusion, Math Frontiers, Media Database, Model Names and What If I Joined.
+Use `source_project` for the project slug and `link_placement` for the header,
+footer, breadcrumb, ribbon or content. Register these parameters as
+[event-scoped custom dimensions](https://support.google.com/analytics/answer/14239696)
+if missing. Use `link_url` to separate the homepage, blog, essays and Projects
+directory. `link_text` identifies the label. Erdős keeps its original
+`link_location` values. For arrivals, check destination page views with the
+project page as the referrer.
+
+Mark return links with `data-site-link="header"` or the corresponding placement
+in the source template. Load [project-links.js](assets/js/project-links.js)
+as a module alongside the existing Google tag. It records ordinary, keyboard
+and middle clicks only on the production site and omits destination queries
+and fragments. Kurzweil manages its own blog clicks in the source app.
+
+After a production build, run `node scripts/test-project-links.cjs` with Chrome
+and the Node `playwright` package available. The test serves the local build
+in memory and intercepts all external requests. To use a separate Playwright
+installation, set `NODE_PATH` to its `node_modules` directory.
+
 ## Sitemap and search metadata
 
 The main site serves Inter from `assets/fonts/` and uses the small SVG icon sprite

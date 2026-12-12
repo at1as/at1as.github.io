@@ -16,10 +16,4 @@
   script.async = true;
   script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(config.measurementId)}`;
   document.head.append(script);
-
-  document.addEventListener('click', event => {
-    const link = event.target.closest?.('a[data-site-link]');
-    if (!link) return;
-    window.gtag('event', 'site_visit', { link_location: link.dataset.siteLink, link_url: link.href });
-  });
 })();

@@ -47,6 +47,7 @@ paper_series:
   <meta name="theme-color" content="#f5f3ed">
   {% seo %}
   {% include analytics.html %}
+  <script type="module" src="{{ '/assets/js/project-links.js' | relative_url }}"></script>
   <link rel="icon" href="{{ '/favicon.ico' | relative_url }}">
   <script type="module" src="./quiz.mjs?v=4"></script>
   <style>
@@ -588,12 +589,12 @@ paper_series:
 <body>
   <header class="site-header">
     <nav class="nav container" aria-label="Main navigation">
-      <a class="brand" href="{{ '/' | relative_url }}" aria-label="JasonWillems.com"><span class="brand-mark" aria-hidden="true">JW</span><span class="brand-sub">JasonWillems.com</span></a>
+      <a class="brand" href="{{ '/' | relative_url }}" data-site-link="header" aria-label="JasonWillems.com"><span class="brand-mark" aria-hidden="true">JW</span><span class="brand-sub">JasonWillems.com</span></a>
       <div class="nav-links">
         <a href="#the-test"><span class="nav-long">The </span>Quiz</a>
         <a href="#the-names">Case Studies</a>
         <a href="#whats-in-a-name"><span class="nav-long">Naming </span>Tradeoffs</a>
-        <a class="nav-back" href="{{ '/sites/' | relative_url }}"><span><span class="nav-long">All </span>Projects</span> <span aria-hidden="true">↗</span></a>
+        <a class="nav-back" href="{{ '/sites/' | relative_url }}" data-site-link="header"><span><span class="nav-long">All </span>Projects</span> <span aria-hidden="true">↗</span></a>
       </div>
     </nav>
   </header>
@@ -739,7 +740,7 @@ paper_series:
               {% endfor %}
             </tbody>
           </table>
-          <p class="case-source">Sources · <a href="https://platform.claude.com/docs/en/models/overview" target="_blank" rel="noopener noreferrer">Claude model overview</a> · <a href="https://platform.claude.com/docs/en/about-claude/model-deprecations">Public release history</a> · <a href="https://www.anthropic.com/claude-opus-5-5">Opus 5.5 release</a> · <a href="https://www.anthropic.com/claude-fable-and-mythos-5-2">Fable 5.2 release</a> · <a href="https://platform.claude.com/docs/en/models/fable-5-2/overview" target="_blank" rel="noopener noreferrer">Fable and Mythos</a> · <a href="https://thehaikufoundation.org/contemporary-haiku/" target="_blank" rel="noopener noreferrer">Haiku Foundation</a> · <a href="{% post_url 2026-07-09-The-Naming-Ceiling %}">My earlier essay on naming</a></p>
+          <p class="case-source">Sources · <a href="https://platform.claude.com/docs/en/models/overview" target="_blank" rel="noopener noreferrer">Claude model overview</a> · <a href="https://platform.claude.com/docs/en/about-claude/model-deprecations">Public release history</a> · <a href="https://www.anthropic.com/claude-opus-5-5">Opus 5.5 release</a> · <a href="https://www.anthropic.com/claude-fable-and-mythos-5-2">Fable 5.2 release</a> · <a href="https://platform.claude.com/docs/en/models/fable-5-2/overview" target="_blank" rel="noopener noreferrer">Fable and Mythos</a> · <a href="https://thehaikufoundation.org/contemporary-haiku/" target="_blank" rel="noopener noreferrer">Haiku Foundation</a> · <a href="{% post_url 2026-07-09-The-Naming-Ceiling %}" data-site-link="content">My earlier essay on naming</a></p>
         </div>
       </div>
     </section>
@@ -1298,12 +1299,12 @@ paper_series:
         <h2>About the Quiz</h2>
         <div id="the-complication">
           <p>Each question tests one specific, documented comparison—whether that is the core count of a chip, the size grade of an olive, or the cabin class on a long-haul flight. Every answer links to the primary source behind the ranking.</p>
-          <p>I wrote an earlier essay on this subject—<a class="essay-link" href="{% post_url 2026-07-09-The-Naming-Ceiling %}">A Magnum Opus Leaves Nowhere to Go <span aria-hidden="true">↗</span></a>—back when Sol was still OpenAI’s top model.</p>
+          <p>I wrote an earlier essay on this subject—<a class="essay-link" href="{% post_url 2026-07-09-The-Naming-Ceiling %}" data-site-link="content">A Magnum Opus Leaves Nowhere to Go <span aria-hidden="true">↗</span></a>—back when Sol was still OpenAI’s top model.</p>
         </div>
       </div>
     </section>
   </main>
-  <footer class="footer"><div class="container footer-inner"><span>An independent interactive essay by <a href="{{ '/' | relative_url }}">Jason Willems</a>.</span><span><a href="#the-test">Back to the quiz ↑</a> &nbsp;·&nbsp; <a href="{{ '/sites/' | relative_url }}">All Projects ↗</a></span></div></footer>
+  <footer class="footer"><div class="container footer-inner"><span>An independent interactive essay by <a href="{{ '/' | relative_url }}" data-site-link="footer">Jason Willems</a>.</span><span><a href="#the-test">Back to the quiz ↑</a> &nbsp;·&nbsp; <a href="{{ '/sites/' | relative_url }}" data-site-link="footer">All Projects ↗</a></span></div></footer>
   <script>
     (() => {
       'use strict';
