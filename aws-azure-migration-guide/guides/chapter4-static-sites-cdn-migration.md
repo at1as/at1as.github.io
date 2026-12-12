@@ -2,83 +2,46 @@
 layout: default
 title: "Migrating Static Sites & CDN from AWS S3 to Azure Static Web Apps & Front Door"
 description: "Move static sites from Amazon S3 and CloudFront to Azure, covering apex DNS constraints, Blob Storage, Azure Front Door CDN invalidation, and Static Web Apps."
+guide_title: "Static sites and CDN"
+guide_summary: "How DNS shaped our choice of replacements for S3 and CloudFront."
 permalink: /aws-azure-migration-guide/guides/chapter4-static-sites-cdn-migration/
-last_modified_at: 2026-11-27
+last_modified_at: 2026-12-12
 image:
   path: /assets/images/static-site-architecture-option3.png
   alt: "Static site architecture using Azure DNS Zone and Azure Static Web Apps"
 ---
 
 <nav class="guide-breadcrumb" aria-label="Breadcrumb">
-  <a href="/aws-azure-migration-guide/">AWS to Azure Migration Guide</a>
+  <a href="/aws-azure-migration-guide/">AWS to Azure<span class="guide-name-suffix"> Migration Guide</span></a>
   <span class="crumb-sep" aria-hidden="true">/</span>
-  <span>Chapter 4 of 6</span>
+  <span aria-current="page">Chapter 4 of 6</span>
+  {% include reading_time.html %}
 </nav>
 
-# Static Sites & CDN Migration: AWS S3 to Azure Static Web Apps & Front Door
+# Moving Static Sites from S3 and CloudFront to Azure
 
-<div class="chapter-meta-line">
-  <span class="chapter-number">Chapter 4</span>
-  <span class="reading-time-wrapper">{% include reading_time.html %}</span>
-  <span class="category">Infrastructure Guide</span>
-  <span class="migration-path"><strong>S3 &amp; CloudFront</strong> → <strong>Static Web Apps / Front Door</strong></span>
-</div>
-
-<div class="chapter-intro">
-  <p>Chapter 4 of 6 in our series on migrating LEAD's enterprise platform from AWS to Azure — covering how apex DNS constraints shaped our move across Azure Storage, Front Door, and Static Web Apps.</p>
-</div>
+<p class="chapter-intro">We moved our sites before we moved DNS. That left us with a working www subdomain and no direct route from the root domain to Azure Storage.</p>
 
 ## Overview
 
-When migrating our sites from AWS to Azure, the governing constraint was not compute, storage, or even performance, but rather DNS.
+We used three different setups depending on where we hosted DNS and whether the site needed a CDN.
 
-Specifically:
-
-- Apex domains (example.com) require an A record
-- Traditional A records must point to an IPv4 address
-- Many Azure static hosting resource types do not provide a static IP
-- Some DNS providers support alias/flattened A records, but generally only for specific internal resource types
-
-These constraints determined which Azure services were viable and which required workarounds, based on the fact that our migration from Route53 to Azure DNS Zones would be a future step after our core applications and websites were migrated. In some cases this led to intermediate architectures before we arrived at a cleaner long-term solution.
-
-This guide covers the three scenarios we encountered, including their shortfalls and the final architecture we arrived at:
-
-1. WordPress → Azure Storage (with AWS apex redirect)
+1. WordPress → Azure Storage (with an App Service redirect at the root domain)
 2. Azure Storage + Front Door (CDN with external DNS constraints)
 3. Azure Static Web App + Azure DNS Zone (clean apex solution)
 
-Each approach has different DNS implications, operational tradeoffs, and complexity.
+### DNS Constraints
 
-
-### DNS Constraints (The Governing Factor)
-
-Before reviewing the scenarios, it’s important to understand what Azure services can and cannot support at the apex level.
-
-DNS Rules That Matter:
-
-- `www.example.com` can use a CNAME
-- `example.com` (apex/root) must use an A record
-- Traditional A records require a static IP
-- Azure DNS Zones support alias A records to certain Azure resource types
-- Not all Azure services support alias records
+We could point `www.example.com` at a hostname with a CNAME. The zone apex (`example.com`) can't use a standard CNAME, and [Route 53 aliases](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resource-record-sets-choosing-alias-non-alias.html) can't target an Azure endpoint directly.
 
 #### Service Capability Matrix
 
-| Azure Resource Type            | Custom Domain | Apex Domain Support      | HTTPS          |
-| ------------------------------ | ------------- | ------------------------ | -------------- |
-| Azure Web App                  | ✅ Yes         | ✅ IP or alias          | ✅ Managed cert |
-| Azure Static Web App           | ✅ Yes         | ⚠️ Azure DNS alias only | ✅ Managed cert |
-| Azure Storage (static website) | ⚠️ CNAME only | ❌ No                     | ❌ Not natively |
-| Azure Front Door               | ✅ Yes         | ⚠️ Azure DNS alias only      | ✅ Managed cert |
-
-Key implications:
-
-- Azure Storage static websites do not provide static IPs
-- They cannot be used directly for apex A records in Route53
-- Azure DNS Zones can alias apex A records to certain Azure services
-- Azure Static Web Apps support this model cleanly
-
-These constraints drove the architecture in each migration.
+| Azure service | Root domain | HTTPS on a custom domain |
+| --- | --- | --- |
+| App Service | A record pointing to the app’s IP | Managed certificate |
+| [Static Web Apps](https://learn.microsoft.com/en-us/azure/static-web-apps/apex-domain-external) | Alias, CNAME flattening, or a single-region A record | Managed certificate |
+| [Storage static website](https://learn.microsoft.com/en-us/azure/storage/blobs/storage-custom-domain-name) | Subdomains only | Requires a separate HTTPS endpoint |
+| [Front Door](https://learn.microsoft.com/en-us/azure/frontdoor/apex-domain-onboard) | Azure DNS alias or CNAME flattening | Managed certificate |
 
 
 ## Scenario 1: WordPress → Azure Storage (Sunrize)
@@ -96,7 +59,7 @@ We elected to use Jekyll for the static site generator, but any static site gene
 ```
 Internet
     ↓
-Route53
+Route 53
     ↓
 Azure Storage Static Website
 ```
@@ -115,9 +78,9 @@ The root domain (`example.com`) could not be moved.
 
 Why:
 
-- Route53 apex requires an A record
+- Route 53 doesn't support a CNAME at the apex
 - Azure Storage static websites do not provide a static IP
-- They are not valid alias targets in Route53
+- They are not valid alias targets in Route 53
 
 Result:
 
@@ -156,7 +119,7 @@ Our static site is developed locally and deployed with a simple Makefile that us
 
 ```Makefile
 deploy:
-        az storage blob upload-batch --account-name "<ACCOUNT_NAME>" --destination '$$web' --source _site --overwrite
+	az storage blob upload-batch --account-name "<ACCOUNT_NAME>" --destination '$$web' --source _site --overwrite
 ```
 
 
@@ -193,17 +156,7 @@ Azure Front Door provides:
 
 #### DNS Considerations
 
-If DNS remains external:
-
-- www can CNAME to Front Door
-- Apex still cannot use traditional A record (no static IP)
-
-If DNS is moved to Azure DNS Zone:
-
-- Azure DNS supports alias A record to Front Door
-- Apex becomes viable
-
-Without Azure DNS, an apex workaround is still required.
+For `www`, a CNAME to Front Door works in Route 53. For the apex, use an Azure DNS alias or a DNS provider that supports CNAME flattening.
 
 
 ### Real World Example: Migrating an Angular SPA from EC2 to Blob + Front Door
@@ -216,20 +169,20 @@ The objective was straightforward:
 - Deploy to Azure Blob Storage
 - Serve as a static site
 - Place Azure Front Door in front
-- Re-route Route53
+- Update Route 53 records
 
 #### Architecture
 ```
 Internet
     ↓
-Route53
+Route 53
     ↓
 Azure Front Door
     ↓
 Azure Storage Static Website
 ```
 
-Because DNS was still in Route53 at the time:
+Because DNS was still in Route 53 at the time:
 
 - We validated the domain with Front Door via TXT record
 - Created a CNAME record to point to Azure Front Door endpoint
@@ -247,21 +200,7 @@ main.84fd31.js
 runtime.aa9221.js
 ```
 
-The `index.html` references these exact filenames.
-
-This introduces an important operational nuance:
-
-If:
-
-- Old assets are deleted from storage
-- But CDN cache still serves the previous index.html
-
-Then users may request assets that no longer exist.
-
-There are two ways to handle this:
-
-1. Leave historical assets in storage indefinitely
-2. Clean up old assets and purge the CDN on deployment
+Each build's `index.html` references its own filenames. Delete the old files too soon and anyone with a cached copy of the previous page can get a 404 when the browser requests its scripts.
 
 Our deployment utility offers three options:
 
@@ -269,9 +208,7 @@ Our deployment utility offers three options:
 2. Purge Front Door cache asynchronously
 3. Purge Front Door cache synchronously
 
-Purging on release ensures the next request for `index.html` retrieves the updated version referencing the new hashed assets.
-
-This coordination between storage cleanup and CDN invalidation is essential for SPA deployments behind a CDN. We share the full deployment script at the bottom of the chapter.
+A [Front Door purge](https://learn.microsoft.com/en-us/azure/frontdoor/cache-purge) can take up to ten minutes to reach every location. Browsers may also cache HTML. Keep older assets available while clients still reference them. The [example script](#appendix) leaves cleanup off by default.
 
 #### Why Front Door Was Valuable
 
@@ -340,17 +277,17 @@ As a small company we're always seeking simple solutions. For deployments we wan
 .PHONY: deploy setup
 
 setup:
-        @if ! command -v swa &> /dev/null; then \
-                npm install -g @azure/static-web-apps-cli; \
-        else \
-                echo "Azure Static Web Apps CLI is already installed"; \
-        fi
+	@if ! command -v swa >/dev/null 2>&1; then \
+	        npm install -g @azure/static-web-apps-cli; \
+	else \
+	        echo "Azure Static Web Apps CLI is already installed"; \
+	fi
 
 deploy: setup
-        swa login --subscription-id "<SUBSCRIPTION_ID>" \
-                  --resource-group "<RESOURCE_GROUP>" \
-                  --app-name "<APP_NAME>"
-        swa deploy ./web --env production --app-name "<APP_NAME>" --resource-group "<RESOURCE_GROUP>"
+	swa login --subscription-id "<SUBSCRIPTION_ID>" \
+	          --resource-group "<RESOURCE_GROUP>" \
+	          --app-name "<APP_NAME>"
+	swa deploy ./web --env production --app-name "<APP_NAME>" --resource-group "<RESOURCE_GROUP>"
 ```
 
 
@@ -405,19 +342,21 @@ az staticwebapp create \
   --location "centralus"
 ```
 
-Add custom domain:
+For an apex domain hosted in Azure DNS, the [portal’s Azure DNS integration](https://learn.microsoft.com/en-us/azure/static-web-apps/apex-domain-azure-dns) can create the records for you. With the [Azure CLI](https://learn.microsoft.com/en-us/cli/azure/staticwebapp/hostname), start validation and retrieve the TXT token.
 
 ```bash
-az staticwebapp hostname add \
+az staticwebapp hostname set \
   --name "<STATIC_WEB_APP_NAME>" \
   --resource-group "<RESOURCE_GROUP>" \
-  --hostname "<HOSTNAME>"
+  --hostname example.com --validation-method dns-txt-token --no-wait
+
+az staticwebapp hostname show \
+  --name "<STATIC_WEB_APP_NAME>" \
+  --resource-group "<RESOURCE_GROUP>" \
+  --hostname example.com --query validationToken -o tsv
 ```
 
-When using Azure DNS Zone, this automatically creates:
-
-* Alias A record (apex)
-* TXT validation record
+Publish the token as a TXT record at the apex (`@`). Once Azure validates the domain, add the alias A record pointing to the static web app.
 
 ### Redirect Handling (Static Web App)
 
@@ -454,7 +393,7 @@ DNS constraints determine viable hosting models. Static IP assumptions do not ho
 
 ### External DNS Limits Apex Options
 
-If DNS remains in Route53:
+If DNS remains in Route 53:
 
 * Azure Storage static websites cannot serve apex directly
 * Redirect strategies may be required
@@ -468,7 +407,7 @@ If DNS remains in Route53:
 
 ### CDN Invalidation Must Be Coordinated
 
-For SPAs that generate hashed asset filenames, CDN cache must be purged when cleaning up old assets. Otherwise stale index files may reference deleted resources.
+Publish new assets before the HTML that references them. Allow time for older pages to expire before removing their assets.
 
 ### Azure CLI is powerful
 
@@ -478,7 +417,7 @@ Understanding that upfront simplifies everything that follows. Our new sites wer
 
 ## Appendix
 
-Azure Angular deployment script, allowing optional CDN purge synchronously or asynchronously. Note that environment-specific variables are denoted with angle brackets (adjust for your environment).
+This example assumes a dedicated storage container and an Angular build that writes `index.html` directly to `dist/<realm>`. Adjust the paths and placeholders for your project. The optional `--cleanup-resources` flag deletes every blob missing from the local build.
 
 ```python
 #!/usr/bin/env python3
@@ -622,7 +561,6 @@ def cleanup_old_files(realm) -> None:
 def purge_cache(realm: str, asyncPurge: bool ) -> None:
     """
         Purge the Azure CDN cache
-        Since the other steps clean up old resources, it is important that customers are not pointed to non-existent resources
         This command will take several minutes to run, but can return immediately (and continue asynchronously) with the --no-wait flag
         For sensitive deploys in which it is essential to receive confirmation of cache purge, do not use the --no-wait flag
         In all other circumstances, asyncPurge set to true will speed the deployment process up
@@ -640,7 +578,8 @@ def purge_cache(realm: str, asyncPurge: bool ) -> None:
             f"{additional_args} "
         )
         run_command(purge_command)
-        print(f"{get_timestamp()} {colorize('Cache purge complete', 'green')}")
+        status = "Cache purge requested" if asyncPurge else "Cache purge complete"
+        print(f"{get_timestamp()} {colorize(status, 'green')}")
     except Exception as e:
         print(f"{get_timestamp()} {colorize('Error during cache purge', 'red')}: {str(e)}")
         sys.exit(1)
@@ -679,12 +618,12 @@ def deploy(realm: str, cleanup_resources: bool, purge_mode: str) -> None:
 
     # Build the Angular app
     print(f"{get_timestamp()} Building Angular app for realm '{realm}'...")
-    build_command = f"./node_modules/@angular/cli/bin/ng build --prod --output-path={build_dir} --configuration={realm}"
+    build_command = f"./node_modules/@angular/cli/bin/ng build --output-path={build_dir} --configuration={realm}"
     run_command(build_command)
 
     # Verify the build directory exists
-    if not os.path.exists(build_dir):
-        print(f"{get_timestamp()} Error: Build directory '{build_dir}' does not exist. Build failed.")
+    if not os.path.isfile(os.path.join(build_dir, "index.html")):
+        print(f"{get_timestamp()} Error: No index.html in {build_dir}. Check the Angular output path.")
         sys.exit(1)
 
     # Upload to Azure Blob Storage
@@ -718,7 +657,7 @@ def deploy(realm: str, cleanup_resources: bool, purge_mode: str) -> None:
 
     end_deploy_time = datetime.now()
 
-    # Invalidate the CDN so it points to the new resources rather than the old resources (which we've deleted)
+    # Optionally invalidate cached content
     if purge_mode == "sync" or purge_mode == "async":
         purge_cache(realm, asyncPurge=(purge_mode == "async"))
 
@@ -727,8 +666,9 @@ def deploy(realm: str, cleanup_resources: bool, purge_mode: str) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Deploy Angular app to Azure Blob Storage.")
-    parser.add_argument("--realm", required=False, help="Deployment realm ('stage', 'prod'). Default: 'stage'.")
-    parser.add_argument("--cleanup-resources", required=False, help="Cleanup old resources from previous deploy after current deployment succeeds", default=True)
+    parser.add_argument("--realm", choices=("stage", "prod"), default="stage")
+    parser.add_argument("--cleanup-resources", action="store_true",
+                        help="Delete all blobs absent from this build. Only use after older pages have expired.")
 
     cdn_group = parser.add_mutually_exclusive_group()
     cdn_group.add_argument("--no-cdn-purge", action="store_true", help="Do not purge CDN (default).")
@@ -751,21 +691,7 @@ if __name__ == "__main__":
     deploy(realm=args.realm, cleanup_resources=args.cleanup_resources, purge_mode=purge_mode)
 ```
 
-<div class="chapter-subscribe">
-  <h3>Enjoyed this guide?</h3>
-  <p>Occasional essays on engineering, AI, and building products — no spam, unsubscribe anytime</p>
-  <form
-    action="https://buttondown.com/api/emails/embed-subscribe/jasonwillems"
-    method="post"
-    class="subscribe-form"
-  >
-    <input type="hidden" name="metadata__source" value="{{ page.url }}" />
-    <div class="form-row">
-      <input type="email" name="email" aria-label="Email address" autocomplete="email" placeholder="your@email.com" required />
-      <button type="submit">Subscribe</button>
-    </div>
-  </form>
-</div>
+{% include post-subscribe.html context="chapter" %}
 
 <nav class="next-chapter-section" aria-label="Chapter navigation">
   <a href="/aws-azure-migration-guide/guides/chapter3-wordpress-bitnami-to-app-service/" class="chapter-pager-link prev">
