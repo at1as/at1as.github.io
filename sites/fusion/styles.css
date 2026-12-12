@@ -284,6 +284,7 @@ p + p {
   .hero .snapshot-dates { column-gap: 6px; }
 }
 .hero-figure {
+  container-type: inline-size;
   border-radius: 4px;
   background: #101c29;
   color: #b7c5ce;
@@ -298,13 +299,17 @@ p + p {
   gap: 8px;
   font-size: 10px;
   letter-spacing: 0.1em;
-  color: #8ea3b1;
+  color: #b2c6d3;
+  text-transform: uppercase;
 }
 .figure-top button {
-  padding: 4px 8px;
+  position: relative;
+  z-index: 1;
+  padding: 7px 10px;
+  min-height: 36px;
   border-color: #405866;
   color: #c7d6df;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0;
   white-space: nowrap;
 }
@@ -317,16 +322,83 @@ p + p {
   display: flex;
   align-items: center;
 }
-.hero-figure svg {
+.hero-figure img {
+  display: block;
   width: 100%;
   height: auto;
+  transition: transform .2s ease;
 }
 .hero-figure figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   border-top: 1px solid #314251;
   padding-top: 18px;
   font-size: 11px;
   line-height: 1.8;
   max-width: 100%;
+}
+.hero-key {
+  display: flex;
+  gap: 15px;
+  font-size: 12px;
+  color: #d8e4ea;
+}
+.hero-key span::before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: 15px;
+  height: 3px;
+  margin-right: 6px;
+  background: #ff9c68;
+}
+.hero-key span + span::before {
+  background: #7ddcff;
+}
+.tokamak-link {
+  font-size: 14px;
+  font-weight: 650;
+  color: #ffb182;
+  text-decoration: none;
+}
+/* The whole illustration opens the model. The diagram key is a separate target. */
+.tokamak-link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.hero-figure:has(.tokamak-link:focus-visible) {
+  outline: 3px solid #bd5127;
+  outline-offset: 4px;
+}
+.tokamak-link:is(:hover, :focus-visible) {
+  color: #ffcca9;
+  text-decoration: underline;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-figure:has(.tokamak-link:is(:hover, :focus-visible)) img {
+    transform: scale(1.035);
+  }
+}
+.hero-evidence {
+  width: fit-content;
+  color: #315949;
+  font-size: 13px;
+  font-weight: 550;
+}
+@container (max-width: 390px) {
+  .hero-figure figcaption {
+    flex-direction: column;
+    gap: 5px;
+  }
+  .figure-top { font-size: 11px; }
+  .hero-method { display: none; }
+  .figure-top button {
+    min-height: 42px;
+    padding: 6px 8px;
+  }
 }
 .section {
   padding-top: 100px;
@@ -2304,9 +2376,6 @@ body:has(dialog[open]) {
   .hero-figure {
     padding: 18px;
   }
-  .figure-top {
-    font-size: 7px;
-  }
   .section {
     padding-top: 60px;
     padding-bottom: 60px;
@@ -2949,22 +3018,39 @@ canvas:focus-visible {
 dialog:has(.expanded-overview) {
   width: min(1140px, 94vw);
 }
-.expanded-overview {
-  overflow-x: auto;
-}
 .expanded-overview svg {
-  min-width: 760px;
-  max-height: none;
+  max-height: 60vh;
 }
-.overview-scroll-hint {
+.expanded-overview img {
   display: none;
 }
+.overview-key {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 28px;
+  margin: 20px 0;
+}
+.overview-key dt {
+  font-weight: 650;
+}
+.overview-key dd {
+  margin: 2px 0 0;
+}
+#dialog-content button[data-goto-machine] {
+  margin-top: 14px;
+  background: #29473b;
+  color: #fffef9;
+  border-color: #29473b;
+}
+#dialog-content button[data-goto-machine]:hover { background: #1e382e; }
 @media (max-width: 850px) {
-  .overview-scroll-hint {
+  .expanded-overview svg { display: none; }
+  .expanded-overview img {
     display: block;
-    font-size: 12px;
-    color: #53676b;
+    width: 100%;
+    height: auto;
   }
+  .overview-key { grid-template-columns: 1fr; }
 }
 
 .quiet {
@@ -3752,9 +3838,12 @@ dialog:has(.comparison) { width: min(1280px, 96vw); }
 .hero h1 {
   font-size: clamp(46px, 5.4vw, 76px);
 }
+.hero h1 em { display: block; }
 .hero-deck {
   font-size: 18px;
   margin-top: 16px;
+  max-width: 46ch;
+  text-wrap: pretty;
 }
 .hero-actions {
   margin-top: 18px;
@@ -3765,16 +3854,29 @@ dialog:has(.comparison) { width: min(1280px, 96vw); }
 }
 .hero-text .snapshot {
   margin-top: 20px;
+  font-size: 11px;
 }
 .hero-figure {
   padding: 18px 20px 20px;
 }
 .hero-figure #hero-machine {
-  margin: 14px -10px 4px;
-  min-height: 230px;
+  margin: 6px -10px 4px;
+  min-height: 0;
 }
 .hero-figure figcaption {
   padding-top: 12px;
+}
+@media (max-width: 860px) {
+  .hero-actions { gap: 8px; }
+  .hero-actions a { padding-inline: 11px; font-size: 13px; }
+  .hero-text .snapshot { margin-top: 15px; }
+}
+@media (max-width: 700px) {
+  .hero { padding-top: 26px; gap: 20px; }
+  .hero .eyebrow { margin-bottom: 14px; }
+  .hero-deck { font-size: 17px; margin-top: 12px; }
+  .hero-actions { width: 100%; }
+  .hero .hero-figure { padding: 12px 16px 14px; }
 }
 
 main > .section:not(.machines-section):not(.sources-section) {

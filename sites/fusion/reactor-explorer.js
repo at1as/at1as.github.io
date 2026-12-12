@@ -1,7 +1,7 @@
 import * as THREE from "./assets/vendor/three.module.min.js?v=e2b5ee6b";
-import { buildReactor, applyReactorLayers } from "./reactor-geometry.js?v=e52dd526";
-import { getReactorContent } from "./reactor-content.js?v=161e24ff";
-import { renderMachine } from "./diagrams.js?v=c7a8b610";
+import { buildReactor, applyReactorLayers } from "./reactor-geometry.js?v=f1d36b82";
+import { getReactorContent } from "./reactor-content.js?v=39f8c5b3";
+import { renderMachine } from "./diagrams.js?v=6165f748";
 const esc = (v) =>
   String(v ?? "").replace(
     /[&<>"']/g,
@@ -17,6 +17,7 @@ export function createReactorExplorer(host, id, options = {}) {
   const content = getReactorContent(id, options),
     uid = `reactor-${++nextId}`;
   const sources = options.citations || (() => "");
+  const hasXrays = id === "indirect-laser" || id === "hybrid-laser";
   let selected = content.defaultPart,
     alive = true,
     model,
@@ -51,7 +52,7 @@ export function createReactorExplorer(host, id, options = {}) {
   host.innerHTML = `<div class="reactor-toolbar"><div><span class="reactor-eyebrow">COMPONENT VIEW</span><strong>${esc(options.title || content.title)}</strong></div><div class="reactor-views" aria-label="Camera view"><button data-camera="iso" class="active" aria-pressed="true">Perspective</button><button data-camera="top" aria-pressed="false">Top</button><button data-camera="front" aria-pressed="false">Front</button><button data-action="reset" title="Reset view and layers">Reset ↺</button></div></div>
   <div class="reactor-body"><div class="reactor-visual"><div class="reactor-stage"><div class="reactor-canvas"></div><div class="reactor-annotations" aria-label="Selectable machine components"></div><div class="reactor-hover" hidden></div><div class="reactor-navigation"><button data-action="zoom-in" aria-label="Zoom in">+</button><button data-action="zoom-out" aria-label="Zoom out">−</button><button data-action="rotate-left" aria-label="Rotate left">↶</button><button data-action="rotate-right" aria-label="Rotate right">↷</button></div></div>
   <div class="reactor-interaction-hint"><span>Drag to rotate · select a part</span><button data-action="motion" aria-pressed="false">Trace the paths ▷</button>
-  <div class="reactor-legend" aria-label="Diagram color key"><span>Field geometry</span><span class="plasma">Fuel / particles</span><span class="energy">Driver / energy flow</span>${id === "electrostatic" ? '<span class="electric">Electric field</span>' : ""}</div></div>
+  <div class="reactor-legend" aria-label="Diagram color key">${id.endsWith("-laser") ? "" : "<span>Magnetic field</span>"}<span class="plasma">Fuel / particles</span><span class="energy">Driver / energy flow</span>${hasXrays ? '<span class="xray">X-rays</span>' : ""}${id === "electrostatic" ? '<span class="electric">Electric field</span>' : ""}</div></div>
   <details class="reactor-display-options"${options.displayOptionsOpen === false ? "" : " open"}><summary>Display options</summary><div class="reactor-layer-controls"><label><input type="checkbox" data-layer="structure" checked> Hardware</label><label><input type="checkbox" data-layer="field" checked> Fields</label><label><input type="checkbox" data-layer="plasma" checked> Plasma / fuel</label><label><input type="checkbox" data-layer="flow" checked> Energy paths</label><label><input type="checkbox" data-action="labels" checked> Labels</label></div>
   <div class="reactor-explode"><label for="${uid}-explode">Separate the assembly</label><input id="${uid}-explode" type="range" min="0" max="100" value="0" aria-label="Separate the assembly"><output for="${uid}-explode">Assembled</output></div></details></div>
   <aside class="reactor-inspector" tabindex="0" aria-label="Component descriptions"><div class="reactor-inspector-heading"><span class="reactor-eyebrow">COMPONENTS</span><label><input type="checkbox" data-action="isolate"> Isolate</label></div><div class="reactor-parts" role="group" aria-label="Machine systems">${content.parts.map((p, i) => `<button data-part="${p.id}" aria-pressed="${p.id === selected}"><span>${String(i + 1).padStart(2, "0")}</span>${esc(p.name)}</button>`).join("")}</div><div class="reactor-part-detail" aria-live="polite"></div></aside></div>
@@ -71,6 +72,11 @@ export function createReactorExplorer(host, id, options = {}) {
     : "Assembled";
   function detail() {
     const p = content.parts.find((p) => p.id === selected);
+    const jump = q('[data-action="read"]');
+    if (jump) {
+      jump.hidden = !p;
+      jump.textContent = p ? `${p.name} ↓` : "";
+    }
     qa("[data-part]").forEach((b) => {
       b.classList.toggle("active", b.dataset.part === selected);
       b.setAttribute("aria-pressed", b.dataset.part === selected);
@@ -116,7 +122,9 @@ export function createReactorExplorer(host, id, options = {}) {
     for (const p of model.parts) {
       if (p.id !== selected && p.id !== hovered) continue;
       p.object.traverse((o) => {
-        if (!o.isMesh || Array.isArray(o.material)) return;
+        // Tracers own their opacity. Restoring an old clone would display
+        // a dot from the wrong stage when hovering over a paused sequence.
+        if (!o.isMesh || o.userData.tracer || Array.isArray(o.material)) return;
         const m = o.material.clone();
         originals.set(o, o.material);
         o.material = m;
@@ -124,16 +132,21 @@ export function createReactorExplorer(host, id, options = {}) {
           m.emissive.set(p.id === selected ? 0x487b8c : 0x214252);
           m.emissiveIntensity = p.id === selected ? 0.38 : 0.2;
         }
-        if (p.id === selected && m.opacity < 0.6) {
-          m.opacity = 0.6;
+        if (m.isMeshBasicMaterial) {
+          m.opacity = Math.max(m.opacity, p.id === selected ? 0.92 : 0.68);
           m.transparent = true;
         }
       });
     }
   }
+  function showLayers() {
+    Object.keys(layers).forEach((k) => (layers[k] = true));
+    qa("[data-layer]").forEach((i) => (i.checked = !i.disabled));
+  }
   function apply() {
     if (!model) return;
     applyReactorLayers(model, layers, isolate ? selected : null);
+    q('[data-action="show-layers"]').hidden = model.parts.some(p => p.object.visible);
     for (const p of model.parts) {
       p.object.position
         .copy(p.basePosition)
@@ -159,8 +172,14 @@ export function createReactorExplorer(host, id, options = {}) {
         if (input) input.checked = true;
       }
     detail();
-    // A new component starts at its heading even after reading a long prior note.
-    q(".reactor-inspector").scrollTop = 0;
+    const inspector = q(".reactor-inspector");
+    inspector.scrollTop = 0;
+    if (selected && inspector.scrollHeight > inspector.clientHeight) {
+      // Keep the explanation visible when the list fills the compact inspector.
+      const description = q(".reactor-part-detail > p:not(.reactor-part-role)");
+      const cutoff = description.getBoundingClientRect().bottom - inspector.getBoundingClientRect().bottom;
+      if (cutoff > 0) inspector.scrollTop = cutoff + 14;
+    }
     if (!renderer && q('[data-action="focus"]'))
       q('[data-action="focus"]').disabled = true;
     apply();
@@ -338,9 +357,13 @@ export function createReactorExplorer(host, id, options = {}) {
     zoom = 1;
     explosion = 0;
     isolate = false;
+    selected = null;
+    hovered = null;
+    q(".reactor-hover").hidden = true;
+    detail();
+    q(".reactor-inspector").scrollTop = 0;
     labels = true;
-    Object.keys(layers).forEach((k) => (layers[k] = true));
-    qa("[data-layer]").forEach((i) => (i.checked = !i.disabled));
+    showLayers();
     q('[data-action="labels"]').checked = true;
     q('[data-action="isolate"]').checked = false;
     q(".reactor-explode input").value = 0;
@@ -388,8 +411,21 @@ export function createReactorExplorer(host, id, options = {}) {
       case "reset":
         reset();
         break;
+      case "show-layers":
+        showLayers();
+        apply();
+        renderer.domElement.focus({ preventScroll: true });
+        break;
       case "focus":
         focusPart();
+        if (matchMedia("(max-width: 760px)").matches) {
+          stage.scrollIntoView({ block: "center" });
+          renderer.domElement.focus({ preventScroll: true });
+        }
+        break;
+      case "read":
+        q(".reactor-part-detail").scrollIntoView({ block: "center" });
+        q(".reactor-focus")?.focus({ preventScroll: true });
         break;
       case "zoom-in":
         zoom = Math.max(0.45, zoom * 0.82);
@@ -483,6 +519,8 @@ export function createReactorExplorer(host, id, options = {}) {
       `${content.title}, interactive concept model. Drag to rotate, arrow keys to orbit, plus or minus to zoom. Select a system with the component buttons.`,
     );
     canvasHost.append(canvas);
+    stage.insertAdjacentHTML("beforeend", '<span class="reactor-scale">Schematic · not to scale</span><button type="button" data-action="read" hidden></button>');
+    stage.insertAdjacentHTML("beforeend", '<div role="status"><button type="button" data-action="show-layers" hidden>Show hidden layers</button></div>');
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(37, 1, 0.1, 150);
     scene.add(new THREE.HemisphereLight(0xc2e4ff, 0x182a32, 2.5));
@@ -496,7 +534,11 @@ export function createReactorExplorer(host, id, options = {}) {
     fill.position.set(1, -2, 4);
     scene.add(fill);
     model = buildReactor(id, options);
+    model.update(0);
     const availableLayers = new Set(model.parts.flatMap((p) => p.layers));
+    // Carry over compatible choices without opening an empty view, e.g.
+    // when switching from a field-only tokamak to a laser design.
+    if (![...availableLayers].some(layer => layers[layer])) showLayers();
     qa("[data-layer]").forEach((input) => {
       input.disabled = !availableLayers.has(input.dataset.layer);
       input.checked = !input.disabled && layers[input.dataset.layer];
@@ -539,10 +581,7 @@ export function createReactorExplorer(host, id, options = {}) {
       raycaster.setFromCamera(pointer, camera);
       const objects = [];
       model.root.traverseVisible((mesh) => {
-        if (
-          mesh.isMesh &&
-          ["structure", "plasma"].includes(mesh.userData.layer)
-        )
+        if (mesh.isMesh && !mesh.userData.tracer)
           objects.push(mesh);
       });
       const hits = raycaster.intersectObjects(objects, false);
@@ -731,7 +770,7 @@ export function createReactorExplorer(host, id, options = {}) {
     canvasHost.innerHTML = renderMachine(id, 3, options);
     host.classList.add("reactor-fallback");
     q(".reactor-interaction-hint span").textContent =
-      "3D is unavailable here. Explore the schematic using the system buttons.";
+      "3D is unavailable. This is the family schematic. Select a component for details.";
     qa(
       '[data-camera],.reactor-navigation button,[data-action="motion"],.reactor-explode input,[data-layer],[data-action="isolate"],[data-action="focus"]',
     ).forEach((b) => (b.disabled = true));

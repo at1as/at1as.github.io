@@ -6,29 +6,29 @@ import {
   reactionEnergyMeV,
 } from "./reaction-physics.js?v=a1261bb9";
 import { renderPowerCycle } from "./reaction-power.js?v=04b1fd40";
-import { renderGainDiagram } from "./gain-diagram.js?v=5b693f0d";
+import { renderGainDiagram } from "./gain-diagram.js?v=ce6db03a";
 import {
   atlasFamilies, atlasFamilyId, atlasFamilyLabel, matchesApproach,
   readApproachFilters, claimSourceLabels, sourceTypeLabel,
 } from "./atlas-metadata.js?v=25096282";
 import { engineeringDiagram } from "./engineering-diagrams.js?v=e53e18f8";
 import { engineeringPanels } from "./engineering-content.js?v=eb0ec2bb";
-import { approaches, renderMachine } from "./diagrams.js?v=c7a8b610";
+import { approaches, renderMachine } from "./diagrams.js?v=6165f748";
 import { balance, defaults, readScenario, targetCost } from "./model.js?v=e68462d3";
 import { recordCopy, glossaryCopy } from "./reader-content.js?v=ccca2f42";
 import { comparisonClaims, comparisonAssessment } from "./comparison-content.js?v=561ff1ae";
 import { learningScenarios, matchingLesson, targetsPerDay } from "./learning-guide.js?v=04f66d83";
 import {
   sortAtlasRows, fundingSortValues, evidenceSortValues,
-  isMappedSite, isPlannedSite, mapSiteCounts, matchesFuel, selectedSites,
+  isMappedSite, isPlannedSite, mapSiteCounts, matchesFuel, selectedSites, matchesSearch, featuredClaim,
   readFundingState, fundingURLState, hasFundingFilters,
-} from "./atlas-exploration.js?v=e179bebc";
+} from "./atlas-exploration.js?v=f43de26e";
 import { clusterMapSites, initialMapView, mountMapViewport } from "./map-viewport.js?v=c8685510";
 import {
   getEntityReactorOptions,
   getInfrastructureContent,
   getReactorContent,
-} from "./reactor-content.js?v=161e24ff";
+} from "./reactor-content.js?v=39f8c5b3";
 const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (x) =>
@@ -77,7 +77,7 @@ let approach = params.get("approach") || "tokamak",
   );
 let lastFocus,
   showAllCards = false,
-  fastIgnition = params.get("variant") === "fast-ignition";
+  fastIgnition = approach === "direct-laser" && params.get("variant") === "fast-ignition";
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const categoryClass = (s) =>
   /target|plan/i.test(s)
@@ -192,7 +192,7 @@ function mountReactor(host, id, options = {}) {
     mount.observer?.disconnect();
     try {
       if (!reactorFactory) {
-        const module = await import("./reactor-explorer.js?v=c5231ab4");
+        const module = await import("./reactor-explorer.js?v=50d97885");
         reactorFactory = module.createReactorExplorer;
       }
       if (mount.cancelled || !host.isConnected) return;
@@ -483,7 +483,9 @@ function machine() {
     button.disabled = nextIndex < 0 || nextIndex >= select.options.length;
   });
   if (data) {
-    const entities = data.entities.filter((e) => machineId(e) === approach);
+    const entities = data.entities.filter((e) =>
+      machineId(e) === approach && (!fastIgnition || getEntityReactorOptions(e)?.fastIgnition),
+    );
     $("#machine-entities").innerHTML = entities.length
       ? `<span class="machine-footer-label">PURSUED BY</span><div class="entity-chips">${entities
           .map((e) => `<button type="button" data-entity="${e.id}">${esc(e.name)}</button>`)
@@ -502,9 +504,10 @@ function stopMachine() {
 function selectMachine(id) {
   stopMachine();
   approach = id;
+  if (id !== "direct-laser") fastIgnition = false;
   machineStage = 0;
   machine();
-  updateURL({ approach: id });
+  updateURL({ approach: id, variant: fastIgnition ? "fast-ignition" : "" });
 }
 $("#fast-ignition").onchange = (e) => {
   fastIgnition = e.target.checked;
@@ -541,7 +544,7 @@ const boundaryData = [
   {
     title: "Fuel gain",
     formula: "Fusion energy ÷ energy absorbed by the fuel",
-    text: "Draws the tightest box—around just the fuel capsule itself. Absorbing 1 MJ and releasing 2 MJ gives a fuel gain of 2.",
+    text: "This ratio counts energy coupled into the fuel. For example, absorbing 1 MJ and releasing 2 MJ gives a fuel gain of 2. The OMEGA example below uses a narrower definition based on the hot spot alone.",
     caveatLabel: "Outside this box",
     caveat: "Laser-driver electricity, energy lost hitting the target shell, turbine conversion losses, and all other plant power.",
   },
@@ -624,7 +627,14 @@ const sliderMeta = {
   capture: ["Fusion energy captured", 0, 100, 1, "%"],
   aux: ["Other plant electrical demand", 0, 500, 1, "MW"],
 };
+// A shared scenario should still reproduce the displayed inputs after a reset
+// or mode change. Keep ordinary visits free of calculator parameters.
+function syncSharedScenario() {
+  if (Object.keys(scenario).some(key => params.has(key)))
+    updateURL(Object.fromEntries(new URLSearchParams(scenario)));
+}
 function calcControls() {
+  syncSharedScenario();
   const mode = scenario.mode;
   $(".published-scenario").hidden = mode === "continuous";
   $("#calculator-guide").hidden = mode !== "continuous";
@@ -720,13 +730,14 @@ $("#calc-controls").oninput = (e) => {
   $("#output-" + k).textContent = `${fmt(+e.target.value)} ${unit}`;
   calc();
 };
+$("#calc-controls").onchange = syncSharedScenario;
 $("#calc-reset").onclick = () => {
   scenario = { ...defaults[scenario.mode] };
   calcControls();
 };
 $("#calc-share").onclick = async () => {
   const u = new URL(location.href);
-  Object.entries(scenario).forEach(([k, v]) => u.searchParams.set(k, v));
+  u.search = new URLSearchParams(scenario);
   u.hash = "gain";
   try {
     await navigator.clipboard.writeText(u.href);
@@ -830,7 +841,7 @@ function selectAtlasConfiguration(id) {
   refreshConfigurationFilter(selected?.id);
 }
 function selectedEntities() {
-  const q = $("#atlas-search").value.trim().toLowerCase(),
+  const q = $("#atlas-search").value.trim(),
     f = $("#filter-family").value,
     configuration = $("#filter-configuration").value,
     fuel = $("#filter-fuel").value,
@@ -839,16 +850,7 @@ function selectedEntities() {
     evidence = $("#filter-evidence").value;
   return data.entities.filter(
     (e) =>
-      (!q ||
-        [
-          e.name,
-          e.summary,
-          e.approach,
-          ...e.locations.map((l) => l.name + " " + l.place),
-        ]
-          .join(" ")
-          .toLowerCase()
-          .includes(q)) &&
+      matchesSearch(e, q) &&
       matchesApproach(e, f, configuration) &&
       matchesFuel(e, fuel) &&
       (!role || (e.roles || [e.role]).includes(role)) &&
@@ -887,9 +889,7 @@ function approachOverview() {
     .join("");
 }
 function entityCard(e) {
-  const claim =
-    e.claims.find((c) => !/target|agreement|organization/i.test(c.category)) ||
-    e.claims[0];
+  const claim = featuredClaim(e, $("#filter-evidence").value);
   return `<article class="entity-card"><div class="card-top"><span>${esc(atlasFamilyLabel(e.family))} · ${esc(e.role === "public" ? "public research" : e.role)}</span><label><input type="checkbox" data-compare="${e.id}" aria-label="Compare ${esc(e.name)}" ${comparison.has(e.id) ? "checked" : ""}> Compare</label></div><h3><button data-entity="${e.id}">${esc(e.name)}</button></h3><p>${esc(e.approach)}<br>${esc(e.locations[0]?.country || "Location not listed")}</p><div class="card-evidence">${claim ? evidenceLabels(claim) + `<p>${esc(claim.displayText || claim.text)}</p>${claim.date ? `<p class="detail-meta">${esc(claim.dateRole)}: ${esc(claim.date)}</p>` : ""}<div class="citation">${citations(claim.sourceIds)}</div>` : "<p>No result included</p>"}</div><div class="card-bottom"><span>${e.claims.length} records</span><button data-entity="${e.id}">Open field notes ↗</button></div></article>`;
 }
 function sortHeader(table, key, label, { disabled = false, sortLabel = label } = {}) {
@@ -924,11 +924,13 @@ function financingSummary(e) {
 }
 function evidenceTable(entities) {
   const state = tableSort.evidence;
+  const category = $("#filter-evidence").value;
   const rows = sortAtlasRows(entities, evidenceSortValues[state.key], state.direction);
   $("#atlas-content").innerHTML =
     `<div class="table-scroll" tabindex="0" role="region" aria-label="Evidence table"><table class="data-table"><thead><tr>${sortHeader("evidence", "organization", "Organization")}${sortHeader("evidence", "approach", "Approach / fuel", { sortLabel: "reactor approach" })}<th scope="col">Included evidence</th><th scope="col">Announced target</th><th scope="col">Financing snapshot</th></tr></thead><tbody>${rows
         .map((e) => {
-          const c = e.claims.find((c) => !/target/i.test(c.category)),
+          const c = category && category !== "Announced target" ? featuredClaim(e, category)
+              : e.claims.find((c) => !/target/i.test(c.category)),
             t = e.claims.find((c) => /target/i.test(c.category));
           return `<tr><td><button data-entity="${e.id}">${esc(e.name)}</button><p>${esc(e.locations[0]?.place || "Unknown")}</p></td><td>${esc(e.approach)}${fuelSummary(e)}</td><td>${c ? evidenceLabels(c) + `<p>${esc(c.displayText || c.text)}</p>${c.date ? `<p class="detail-meta">${esc(c.dateRole)}: ${esc(c.date)}</p>` : ""}` + citations(c.sourceIds) : "None included"}</td><td>${t ? evidenceLabels(t) + `<p>${esc(t.displayText || t.text)}</p>${t.date ? `<p class="detail-meta">${esc(t.dateRole)}: ${esc(t.date)}</p>` : ""}` + citations(t.sourceIds) : "None listed"}</td><td>${financingSummary(e)}</td></tr>`;
         })
@@ -1015,6 +1017,9 @@ function renderFundingRows(rows) {
     ? "Amounts sort by their stated figures, including estimates and bounds, with qualifiers attached"
     : "Choose an original currency to sort amounts";
   const filtered = rows.filter(row => (!currency || row.currency === currency) && (!type || row.type === type));
+  const organizations = new Set(filtered.map(row => row.entity.id)).size;
+  $("#result-count").textContent =
+    `${filtered.length} financing ${filtered.length === 1 ? "record" : "records"} · ${organizations} ${organizations === 1 ? "organization" : "organizations"} · 22 Oct 2026 snapshot`;
   if (!filtered.length) {
     $("#fund-table").innerHTML = '<p class="empty">No financing observations match these filters</p>';
     return;
@@ -1147,15 +1152,31 @@ function entityDetail(id) {
   if (!e) return;
   const m = machineId(e);
   const configuration = approaches.find((a) => a.id === m);
+  const options = getEntityReactorOptions(e);
   updateURL({ entity: e.id });
   modal(
     "ORGANIZATION FIELD NOTES",
-    `<div class="detail-meta">${esc(human(e.role))} · snapshot 22 Oct 2026</div><h2>${esc(e.name)}</h2>${configuration ? `<p class="entity-reactor-type"><span>Reactor type</span><strong>${esc(configuration.name)}</strong></p>` : ""}<p>${esc(e.displaySummary || e.summary)}</p>${m ? '<section class="company-reactor"><div class="reactor-slot" id="entity-reactor"></div></section>' : infrastructure(e)}${configuration ? `<h3>Configuration: ${esc(configuration.name)}</h3><p>${esc(configuration.description)}</p>` : ""}<h3>How it works</h3><p>${esc(e.mechanism)}</p>${m ? `<button data-goto-machine="${m}" data-fast="${m === "direct-laser" && (/fast/.test(e.variant) || e.canonicalId === "hb11")}">Explore this mechanism ↗</button>` : ""}${fuelDetails(e)}<h3>Evidence ledger</h3>${e.claims.map((c) => `<div class="ledger">${evidenceLabels(c)}<p>${esc(c.displayText || c.text)}</p>${c.date ? `<p class="detail-meta">${esc(c.dateRole)}: ${esc(c.date)}</p>` : ""}${citations(c.sourceIds)}</div>`).join("")}<h3>Locations</h3>${e.locations.map((s) => `<div class="ledger"><h4>${esc(s.name)}</h4><p>${esc(human(s.role))} · ${esc(s.status)}<br>${esc(s.place || "Site not selected")}</p>${citations(s.sourceIds)}</div>`).join("")}<h3>Financing</h3>${financingSummary(e)}${e.funding.map((f) => `<div class="ledger"><b>${esc(f.amountLabel)} · ${esc(financingType(f))}</b><p>${esc(f.date || "Undated")} · ${esc(f.displayScope || f.scope)}</p>${citations(f.sourceIds)}</div>`).join("")}<h3>Assessment · what remains</h3>${e.assessment.map((a) => `<div class="ledger"><p>${esc(a.displayText || a.text)}</p>${citations(a.sourceIds)}</div>`).join("")}<p class="quiet">Company announcements are attributed, and future targets are listed separately from measured results</p>`,
+    `<div class="detail-meta">${esc(human(e.role))} · snapshot 22 Oct 2026</div>
+    <h2>${esc(e.name)}</h2>
+    ${configuration ? `<p class="entity-reactor-type"><span>Reactor type</span><strong>${esc(configuration.name)}</strong></p>` : ""}
+    <p>${esc(e.displaySummary || e.summary)}</p>
+    ${m ? '<section class="company-reactor"><div class="reactor-slot" id="entity-reactor"></div></section>' : infrastructure(e)}
+    ${configuration ? `<h3>${esc(configuration.name)}</h3><p>${esc(configuration.description)}</p>` : ""}
+    ${e.mechanism ? `<h3>How it works</h3><p>${esc(e.mechanism)}</p>` : ""}
+    ${configuration ? `<button data-goto-machine="${m}" data-fast="${!!options?.fastIgnition}">Explore the reactor family in 3D →</button>` : ""}
+    ${fuelDetails(e)}
+    <h3>Evidence ledger</h3>
+    ${e.claims.map((c) => `<div class="ledger">${evidenceLabels(c)}<p>${esc(c.displayText || c.text)}</p>${c.date ? `<p class="detail-meta">${esc(c.dateRole)}: ${esc(c.date)}</p>` : ""}${citations(c.sourceIds)}</div>`).join("")}
+    <h3>Locations</h3>
+    ${e.locations.map((s) => `<div class="ledger"><h4>${esc(s.name)}</h4><p>${esc(human(s.role))} · ${esc(s.status)}<br>${esc(s.place || "Site not selected")}</p>${citations(s.sourceIds)}</div>`).join("")}
+    <h3>Financing</h3>
+    ${financingSummary(e)}
+    ${e.funding.map((f) => `<div class="ledger"><b>${esc(f.amountLabel)} · ${esc(financingType(f))}</b><p>${esc(f.date || "Undated")} · ${esc(f.displayScope || f.scope)}</p>${citations(f.sourceIds)}</div>`).join("")}
+    ${e.assessment.length ? "<h3>Assessment · what remains</h3>" : ""}
+    ${e.assessment.map((a) => `<div class="ledger"><p>${esc(a.displayText || a.text)}</p>${citations(a.sourceIds)}</div>`).join("")}
+    ${e.role !== "public" ? '<p class="quiet">Company announcements are attributed, and future targets are listed separately from measured results.</p>' : ""}`,
   );
-  if (m) {
-    const options = getEntityReactorOptions(e);
-    mountReactor($("#entity-reactor"), options?.id || m, options || {});
-  }
+  if (m) mountReactor($("#entity-reactor"), options?.id || m, options || {});
 }
 function comparisonRecord(claim) {
   return `<div class="comparison-record">${evidenceLabels(claim)}<p>${esc(claim.displayText || claim.text)}</p>${claim.date ? `<p class="comparison-date">${esc(claim.dateRole)}: ${esc(claim.date)}</p>` : ""}<details class="comparison-sources"><summary>Sources</summary>${citations(claim.sourceIds)}</details></div>`;
@@ -1351,8 +1372,31 @@ function fuelDetail() {
   );
 }
 document.addEventListener("click", (e) => {
-  const b = e.target.closest("button,[data-cluster]");
+  const b = e.target.closest("button,[data-cluster],a[data-goto-machine],.hero-explore");
   if (!b) return;
+  if (b.dataset.gotoMachine || b.matches(".hero-explore")) {
+    // Preserve ordinary link behavior for a new tab or window.
+    if (b.tagName === "A" && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) return;
+    e.preventDefault();
+    const picker = $("#approach-select");
+    if ($("#detail-dialog").open) {
+      lastFocus = picker;
+      $("#detail-dialog").close();
+    }
+    // Only the illustration and profile links specify a particular machine.
+    if (b.dataset.gotoMachine) {
+      fastIgnition = b.dataset.fast === "true";
+      selectMachine(b.dataset.gotoMachine);
+    }
+    setMachineMode("cutaway");
+    // A repeat visit may already have #machines in the URL. Always position
+    // the actual controls and model below the sticky chapter bar.
+    if (location.hash !== "#machines") history.pushState(null, "", "#machines");
+    picker.focus({ preventScroll: true });
+    const top = scrollY + $(".machine-picker").getBoundingClientRect().top;
+    window.scrollTo({ top: top - $(".site-header").getBoundingClientRect().bottom - 12, behavior: "instant" });
+    return;
+  }
   if (b.dataset.lesson) {
     scenario = { ...learningScenarios[b.dataset.lesson] };
     calcControls();
@@ -1442,7 +1486,20 @@ document.addEventListener("click", (e) => {
   if (b.dataset.open === "hero-diagram") {
     modal(
       "TOKAMAK CUTAWAY",
-      `<h2>Magnetic confinement</h2><p class="overview-scroll-hint">Scroll sideways to inspect the whole diagram.</p><div class="expanded-cycle expanded-overview" tabindex="0" role="region" aria-label="Enlarged tokamak diagram; scroll horizontally on small screens">${renderMachine("tokamak", 3, { fieldOverview: true })}</div><p>External coils and a current flowing through the plasma together create the helical magnetic field. External heating supplies energy to the plasma; the divertor below it receives heat and particles from its edge.</p>`,
+      `<h2>How a tokamak holds plasma</h2>
+      <div class="expanded-cycle expanded-overview">
+        ${renderMachine("tokamak", 3, { fieldOverview: true })}
+        <img src="./assets/tokamak.svg?v=185504f1" width="640" height="404" alt="Cutaway of a tokamak with a ring of orange plasma around a vertical copper solenoid."/>
+      </div>
+      <p>The vessel and some coils are omitted to show the plasma. The dimensions and field lines are illustrative.</p>
+      <dl class="overview-key">
+        <div><dt>Orange ring · Plasma</dt><dd>External heating gives the fuel enough energy for some nuclei to fuse.</dd></div>
+        <div><dt>Blue lines · Magnetic field</dt><dd>Charged particles spiral along twisting field lines, helping keep the hot plasma away from the walls.</dd></div>
+        <div><dt>Outer loops · Toroidal field coils</dt><dd>These magnets produce a field that runs the long way around the ring.</dd></div>
+        <div><dt>Copper column · Central solenoid</dt><dd>A changing magnetic field induces current in the plasma. That current adds the twist to the field.</dd></div>
+        <div><dt>Green ring · Divertor</dt><dd>Heat and particles leaving the plasma edge reach specially cooled targets below it.</dd></div>
+      </dl>
+      <button data-goto-machine="tokamak">Open the tokamak in 3D →</button>`,
     );
   }
   if (b.dataset.open === "glossary" && data) glossaryDetail();
@@ -1467,13 +1524,6 @@ document.addEventListener("click", (e) => {
   if (b.id === "clear-compare") {
     comparison.clear();
     atlas();
-  }
-  if (b.dataset.gotoMachine) {
-    fastIgnition = b.dataset.fast === "true";
-    updateURL({ variant: fastIgnition ? "fast-ignition" : "" });
-    $("#detail-dialog").close();
-    selectMachine(b.dataset.gotoMachine);
-    location.hash = "machines";
   }
   if (b.dataset.cluster !== undefined) selectCluster(+b.dataset.cluster);
   if (b.dataset.site) {
@@ -1555,11 +1605,10 @@ async function init() {
   boundaries();
   const options = groupedDesignOptions(approaches);
   $("#approach-select").innerHTML = options;
-  $("#hero-machine").innerHTML = renderMachine("tokamak", 3, { fieldOverview: true });
   machine();
   calcControls();
   try {
-    const response = await fetch("./data.json?v=78c838d0", { cache: "no-cache" });
+    const response = await fetch("./data.json?v=e9ff1244", { cache: "no-cache" });
     if (!response.ok) throw Error("Dataset failed to load");
     data = await response.json();
     sourceMap = new Map(data.sources.map((s) => [s.id, s]));
@@ -1662,7 +1711,7 @@ async function init() {
   } catch (e) {
     console.error(e);
     $("#atlas-content").innerHTML =
-      '<p>The dataset could not load. Reload this page, or <a href="./fusion_atlas.json?v=73f5d478">download the canonical dataset</a>.</p>';
+      '<p>The dataset could not load. Reload this page, or <a href="./fusion_atlas.json?v=37f2fb1b">download the canonical dataset</a>.</p>';
   } finally {
     anchorListeners.abort();
   }

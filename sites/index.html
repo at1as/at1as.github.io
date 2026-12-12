@@ -16,11 +16,12 @@ sites:
     featured: true
   - title: The Paths to Fusion Power
     url: /sites/fusion/
-    description: Explore fusion machines, follow their energy budgets, and inspect the evidence between an experiment and a power plant.
+    description: What stands between a fusion breakthrough and a working power plant? Rotate 15 reactor designs in 3D and test the energy balance.
     category: Interactive science
     preview: fusion
-    image: /sites/fusion/share-card.png
-    action: Explore the fusion atlas
+    image: /sites/fusion/project-card.png
+    image_height: 675
+    action: Explore Fusion Atlas
     featured: true
   - title: The Kurzweil Scorecard
     url: /sites/kurzweil/
@@ -85,7 +86,7 @@ sites:
         <a class="site-project site-project--{{ project.preview }}" href="{{ project.url | relative_url }}">
           <div class="site-project-preview" aria-hidden="true">
             {% if project.image %}
-            <img src="{{ project.image | relative_url }}" width="1200" height="630" alt="">
+            <img src="{{ project.image | relative_url }}" width="1200" height="{{ project.image_height | default: 630 }}" alt="">
             {% else %}
             {% include site-preview.html preview=project.preview %}
             {% endif %}

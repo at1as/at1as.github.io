@@ -1,5 +1,5 @@
 import { torusPoint, torusPointVisible } from "./schematic-torus.js?v=e08899c9";
-import { renderTokamakOverview } from "./tokamak-overview.js?v=b244ff03";
+import { renderTokamakOverview } from "./tokamak-overview.js?v=9d36d223";
 /** Original editable fusion mechanism drawings. Schematic geometry, never to scale. */
 export const approaches = [
   {
@@ -8,7 +8,7 @@ export const approaches = [
     family: "magnetic",
     tagline: "A magnetic bottle, bent into a ring.",
     description:
-      "External coils and a current flowing through the plasma together produce a twisting magnetic field. High-temperature superconductors are a magnet technology, not a separate confinement family.",
+      "External coils and a current in the plasma create a twisting magnetic field that keeps the hot plasma away from the walls.",
     stages: [
       {
         title: "Energize the coils",
@@ -344,19 +344,19 @@ export const approaches = [
     family: "inertial",
     tagline: "Separate the squeeze from the spark.",
     description:
-      "First Light’s FLARE develops a D–T fuel system with electrical multi-shell compression and a distinct rapid ignition stage. Major driver and reactor systems involve partners; this is not its old projectile concept.",
+      "First Light’s proposed FLARE system uses magnetic pressure to compress a cylinder of D–T fuel. A separate laser pulse would then heat part of the compressed fuel to start fusion.",
     stages: [
       {
         title: "Prepare the fuel module",
-        text: "The fuel system contains a multi-shell target.",
+        text: "A dense shell surrounds a cylinder of cold fuel. A metal liner surrounds the shell and connects to the electrical driver.",
       },
       {
         title: "Compress electrically",
-        text: "An electrical driver compresses the multi-shell target before ignition.",
+        text: "Current flowing along the liner creates a magnetic field around it. Magnetic pressure pushes the liner and shell inward, compressing the fuel.",
       },
       {
         title: "Apply separate ignition",
-        text: "A distinct rapid ignition stage is intended to start the burn in the compressed fuel. The stages are separate; no MagLIF premagnetization is implied.",
+        text: "At peak compression, a short laser pulse would enter through one end of the cylinder and heat a small region of fuel to start the burn.",
       },
       {
         title: "Integrate the plant cycle",
@@ -466,12 +466,12 @@ const samples = (fn, count = 96, start = 0, end = Math.PI * 2) =>
   Array.from({ length: count + 1 }, (_, i) =>
     fn(start + ((end - start) * i) / count),
   );
-function arrow(x, y, x2, y2, color = C.energy, width = 2) {
+function arrow(x, y, x2, y2, color = C.energy, width = 2, cls = "") {
   const angle = Math.atan2(y2 - y, x2 - x),
     size = 7;
   return path(
     `M${x} ${y}L${x2} ${y2}M${n(x2 - Math.cos(angle - 0.48) * size)} ${n(y2 - Math.sin(angle - 0.48) * size)}L${x2} ${y2}L${n(x2 - Math.cos(angle + 0.48) * size)} ${n(y2 - Math.sin(angle + 0.48) * size)}`,
-    "",
+    cls,
     `fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"`,
   );
 }
@@ -543,7 +543,7 @@ function torus(kind, s) {
     const [x, y, z] = torusPoint(t, p, shape, expansion);
     return [cx + x, cy + z * 0.45 - y * 0.88];
   };
-  let out = ellipse(cx, 364, 203, 18, "machine-shadow");
+  let out = ellipse(cx, spherical || stellarator ? 389 : 364, 203, 18, "machine-shadow");
   out += path(
     `M${cx - R - r - 13} 258L${cx - R - r - 13} 337L${cx - R - r + 12} 356M${cx + R + r + 13} 258L${cx + R + r + 13} 337L${cx + R + r - 12} 356`,
     "machine-support",
@@ -576,22 +576,13 @@ function torus(kind, s) {
   }
   const rearCoils = [],
     frontCoils = [];
+  const coilPoint = (t, p) =>
+    project(t + (stellarator ? 0.12 * Math.sin(p * 2 + t) : 0), p, 1.45);
   for (let i = 0; i < 10; i++) {
     // Leave one foreground coil out of the cutaway to expose the field winding.
-    if (!stellarator && s > 0 && i === 2) continue;
+    if (s > 0 && i === 2) continue;
     const t = ((i + 0.25) * Math.PI) / 5;
-    const d =
-      pointsPath(
-        samples(
-          (p) =>
-            project(
-              t + (stellarator ? 0.12 * Math.sin(p * 2 + t) : 0),
-              p,
-              1.45,
-            ),
-          42,
-        ),
-      ) + "Z";
+    const d = pointsPath(samples(p => coilPoint(t, p), 42)) + "Z";
     (Math.sin(t) < 0 ? rearCoils : frontCoils).push(
       path(d, "machine-torus-coil") + path(d, "machine-torus-coil-edge"),
     );
@@ -650,24 +641,23 @@ function torus(kind, s) {
       }
       out += path(d, "machine-torus-field");
     }
-    if (!stellarator) out += arrow(244, 258, 276, 275, C.plasma, 3);
+    if (!stellarator)
+      out += arrow(...project(0.82 * Math.PI, 0, 0).map(n),
+        ...project(0.74 * Math.PI, 0, 0).map(n), C.plasma, 3);
   }
   out += frontCoils.join("");
-  const coilAnchor = project((5.25 * Math.PI) / 5, 0.8, 1.45);
+  const coilAnchor = coilPoint((5.25 * Math.PI) / 5, 0.8);
   out += leader(
     `M${n(coilAnchor[0])} ${n(coilAnchor[1])}L141 138H72`,
     72,
     127,
     stellarator ? "Shaped coils" : "External coils",
   );
-  out += leader(
-    `M${cx + R - 10} 265L585 283H691`,
-    584,
-    309,
-    "Plasma",
-    "machine-label-plasma",
-  );
-  const fieldAnchor = s > 0 ? project(0.4, 0.6, 1.025) : [cx + R - 17, 196];
+  if (s > 0) {
+    const [x, y] = project(0.68, 0, 0.5);
+    out += leader(`M${n(x)} ${n(y)}L585 283H691`, 584, 309, "Plasma", "machine-label-plasma");
+  }
+  const fieldAnchor = s > 0 ? project(0.4, 0.6, 1.025) : project(1.84 * Math.PI, 0, 1.3);
   out += leader(
     `M${n(fieldAnchor[0])} ${n(fieldAnchor[1])}L585 145H712`,
     712,
@@ -686,34 +676,43 @@ function torus(kind, s) {
     );
   if (!stellarator)
     out += leader(
-      `M${cx} 112V80H250`,
+      `M${cx} 112V60H250`,
       182,
-      77,
+      53,
       spherical ? "Narrow center column" : "Central solenoid",
     );
   else
     out += text(
       381,
-      85,
+      49,
       "External shaping supplies the twist",
       "machine-small",
       'text-anchor="middle"',
     );
   if (s >= 2) {
     out +=
-      arrow(101, 270, 199, 243, C.energy, 3) +
+      arrow(101, 270, ...project(0.95 * Math.PI, 0, 0.7).map(n), C.energy, 3, "machine-heating-arrow") +
       text(63, 291, "Heating", "machine-label-energy");
   }
   if (s >= 3) {
-    out += path(
-      "M305 333L329 355H420L444 333L437 330L417 348H332L312 330Z",
-      "machine-divertor",
-    );
-    out += arrow(343, 319, 343, 347, C.energy, 1.8);
-    out += arrow(404, 319, 404, 347, C.energy, 1.8);
-    out +=
-      arrow(374, 355, 374, 391, C.energy, 2) +
-      text(392, 394, "Divertor / exhaust", "machine-label-energy");
+    // Follow the projected lower edge of each plasma cross-section. Show
+    // the near section of the target, with a gap between stellarator modules.
+    const lowerEdge = (offset, scale) => {
+      const t = Math.PI / 2 + offset;
+      const p = Math.atan2(-0.88 * h, 0.45 * r * Math.sin(t));
+      return project(t, p, scale);
+    };
+    const sections = stellarator ? [[-0.3, -0.04], [0.04, 0.3]] : [[-0.32, 0.32]];
+    for (const [start, end] of sections) {
+      const upper = samples(t => lowerEdge(t, 1.3), 20, start, end);
+      const lower = samples(t => lowerEdge(t, 1.42), 20, end, start);
+      out += path(pointsPath([...upper, ...lower]) + "Z", "machine-divertor");
+    }
+    for (const offset of [-0.2, 0.2])
+      out += arrow(...lowerEdge(offset, 1).map(n), ...lowerEdge(offset, 1.3).map(n),
+        C.energy, 1.8, "machine-exhaust-arrow");
+    const [x, y] = lowerEdge(-0.28, 1.42);
+    out += leader(`M${n(x)} ${n(y)}L475 393H634`, 490, 386, "Divertor / exhaust", "machine-label-energy");
   } else
     out += text(
       372,
@@ -722,7 +721,7 @@ function torus(kind, s) {
         ? "Shaped coils create the magnetic field"
         : spherical
           ? "Tight central hole · elongated plasma"
-          : "External coils + plasma current",
+          : s > 0 ? "External coils + plasma current" : "Coils surround the vacuum chamber",
       "machine-small",
       'text-anchor="middle"',
     );
@@ -1117,6 +1116,7 @@ function laser(kind, s, fastIgnition = false) {
       ? [-150, -30, 30, 150]
       : [-155, -115, -65, -25, 25, 65, 115, 155];
   const showHohlraum = indirect || (hybrid && s < 2);
+  const fast = fastIgnition && !indirect && !hybrid;
   if (showHohlraum) {
     out +=
       rect(290, 161, 180, 138, "machine-hohlraum", 13) +
@@ -1138,7 +1138,7 @@ function laser(kind, s, fastIgnition = false) {
       3,
       `transform="rotate(${deg} ${n(x)} ${n(y)})"`,
     );
-    if (s >= 1) {
+    if (s === 1 || (s === 2 && !fast)) {
       const tx = showHohlraum
         ? cx + Math.sign(Math.cos(a)) * 31
         : cx + Math.cos(a) * capsuleRadius;
@@ -1152,7 +1152,7 @@ function laser(kind, s, fastIgnition = false) {
       if (showHohlraum) out += circle(tx, ty, 5, "machine-particle");
     }
   });
-  if (showHohlraum && s >= (hybrid ? 1 : 2)) {
+  if (showHohlraum && s === (hybrid ? 1 : 2)) {
     [-1, 1].forEach((side) =>
       [-44, 0, 44].forEach(
         (dx) =>
@@ -1178,12 +1178,12 @@ function laser(kind, s, fastIgnition = false) {
     circle(cx, cy, capsuleRadius, "machine-capsule") +
     circle(cx, cy, targetRadius, "machine-plasma-fill") +
     particles(cx, cy, targetRadius * 0.75, targetRadius * 0.75, 13);
-  if (s === 2 && !showHohlraum) out += burst(cx, cy, 64, 8);
+  if (s === 2 && !showHohlraum && !fast) out += burst(cx, cy, 64, 8);
   if (s === 3)
     out += burst(cx, cy, 106, 14) + circle(cx, cy, 9, "machine-fusion-core");
-  if (fastIgnition && s >= 2 && !indirect && !hybrid)
+  if (fast && s === 2)
     out +=
-      arrow(599, 232, 405, 232, C.energy, 4) +
+      arrow(599, cy, cx + 6, cy, C.energy, 4) +
       text(548, 267, "Ignition pulse", "machine-label-energy");
   out += leader(
     "M398 221L493 135H663",
@@ -1213,58 +1213,45 @@ function laser(kind, s, fastIgnition = false) {
 function hybridIgnition(s) {
   const cx = 390,
     cy = 241,
-    scale = s >= 1 ? 0.64 : 1;
+    half = s >= 1 ? 40 : 77;
   let out =
     rect(237, 114, 307, 254, "machine-chamber", 24) +
     text(
       390,
       94,
-      "Fuel-system module",
+      "Cylindrical fuel package",
       "machine-label",
       'text-anchor="middle"',
     );
-  [97, 76, 55].forEach(
-    (r, i) =>
-      (out += circle(
-        cx,
-        cy,
-        r * scale,
-        i === 1 ? "machine-coil" : "machine-shell",
-        'stroke-width="6"',
-      )),
-  );
-  out +=
-    circle(cx, cy, 29 * scale, "machine-plasma-fill") +
-    particles(cx, cy, 21 * scale, 21 * scale, 12);
+  // Longitudinal section. Compression is radial and ignition access axial.
+  out += rect(cx - 95, cy - half, 190, half * 2, "machine-liner", 3) +
+    rect(cx - 95, cy - half + 9, 190, half * 2 - 18, "machine-shell", 2) +
+    rect(cx - 95, cy - half + 18, 190, half * 2 - 36, "machine-plasma-fill", 2) +
+    particles(cx, cy, 83, half - 22, 18);
   out +=
     rect(75, 198, 104, 86, "machine-hardware", 6) +
     text(127, 223, "Electrical", "machine-small", 'text-anchor="middle"') +
     text(127, 243, "compression", "machine-small", 'text-anchor="middle"') +
     text(127, 263, "driver", "machine-small", 'text-anchor="middle"');
   out += line(180, 241, 237, 241, "machine-energy");
-  if (s >= 1)
-    [-1, 1].forEach(
-      (d) => (out += arrow(cx + 109 * d, cy, cx + 75 * d, cy, C.energy, 3)),
-    );
+  if (s === 1)
+    for (const d of [-1, 1])
+      for (const dx of [-55, 0, 55])
+        out += arrow(cx + dx, cy + 91 * d, cx + dx, cy + (half + 4) * d, C.energy, 3);
   out +=
     rect(587, 204, 104, 72, "machine-hardware", 6) +
-    text(639, 234, "Separate", "machine-small", 'text-anchor="middle"') +
-    text(639, 255, "ignition", "machine-small", 'text-anchor="middle"');
-  if (s >= 2) out += arrow(586, 241, 415, 241, C.plasma, 3.5);
+    text(639, 234, "Ignition", "machine-small", 'text-anchor="middle"') +
+    text(639, 255, "laser", "machine-small", 'text-anchor="middle"');
+  if (s === 2) out += arrow(586, 241, 430, 241, C.energy, 3.5);
   else out += line(545, 241, 586, 241, "machine-ghost");
   if (s === 3)
     out +=
       burst(cx, cy, 109) +
       arrow(cx, 370, cx, 398, C.energy, 3) +
       text(411, 402, "Proposed heat capture", "machine-label-energy");
-  else out += leader("M373 312L277 370H99", 81, 395, "Multi-shell target");
-  out += text(
-    641,
-    318,
-    "Partner interface",
-    "machine-small",
-    'text-anchor="middle"',
-  );
+  else out += leader(`M308 ${cy + half}L260 370H99`, 81, 395, "Metal liner");
+  if (s === 2)
+    out += text(639, 305, "At peak compression", "machine-small", 'text-anchor="middle"');
   return out;
 }
 
@@ -1421,9 +1408,28 @@ export function renderMachine(id, stage = 0, opts = {}) {
       drawing = electrostatic(s);
       break;
   }
+  const toroidal = ["tokamak", "spherical", "stellarator"].includes(approach.id);
+  const hasField = drawing.includes('class="machine-field') || drawing.includes('class="machine-torus-field"');
+  const hasPlasma = !toroidal || s > 0;
+  const hasEnergy = !toroidal || s >= 2;
+  const colorNotes = [
+    hasField && "Blue lines show the magnetic field.",
+    hasPlasma && "Orange indicates plasma or particles.",
+    hasEnergy && (toroidal ? "Mint shows energy flow." : "Mint indicates driver or electrical energy."),
+    approach.id === "electrostatic" && "Purple arrows show the electric field toward the cathode.",
+  ].filter(Boolean).join(" ");
+  const key = (x, cls, label) =>
+    line(x, 454, x + 21, 454, cls) + text(x + 29, 458, label, "machine-small");
+  const legend = [
+    hasField ? key(30, "machine-field", "Field") : "",
+    !hasPlasma ? key(30, "machine-torus-coil", "Coils")
+      : key(123, "machine-legend-plasma", toroidal ? "Plasma" : "Plasma / particles"),
+    !hasEnergy ? "" : key(toroidal ? 222 : 296, "machine-energy",
+      toroidal ? (s === 3 ? "Heating / exhaust" : "Heating") : "Driver / energy"),
+  ].join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" class="machine-svg" viewBox="0 0 760 470" role="img" aria-label="${esc(approach.name + ": " + approach.stages[s].title)}">
     <title>${esc(approach.name + " — " + approach.stages[s].title)}</title>
-    <desc>${esc(approach.stages[s].text)} Blue lines are magnetic fields, orange indicates plasma or particle energy, and mint indicates electrical or driver energy.${approach.id === "electrostatic" ? " Purple arrows show the electric field toward the cathode." : ""}</desc>
+    <desc>${esc(approach.stages[s].text)} ${colorNotes}</desc>
     <style>
       .machine-svg{display:block;width:100%;height:auto;background:${C.ink};font-family:Arial,Helvetica,sans-serif}
       .machine-svg path,.machine-svg ellipse,.machine-svg rect{vector-effect:non-scaling-stroke}
@@ -1475,9 +1481,7 @@ export function renderMachine(id, stage = 0, opts = {}) {
     <path d="M24 24h16M24 24v16M736 24h-16M736 24v16M24 420h16M24 420v-16M736 420h-16M736 420v-16" class="machine-casing"/>
     ${drawing}
     <path d="M28 437H732" class="machine-casing"/>
-    ${line(30, 454, 51, 454, "machine-field")}${text(59, 458, "Field", "machine-small")}
-    ${line(123, 454, 144, 454, "machine-legend-plasma")}${text(151, 458, ["tokamak", "spherical", "stellarator"].includes(approach.id) ? "Plasma" : "Plasma / particles", "machine-small")}
-    ${line(["tokamak", "spherical", "stellarator"].includes(approach.id) ? 222 : 296, 454, ["tokamak", "spherical", "stellarator"].includes(approach.id) ? 243 : 317, 454, "machine-energy")}${text(["tokamak", "spherical", "stellarator"].includes(approach.id) ? 251 : 325, 458, "Driver / energy", "machine-small")}
+    ${legend}
     ${approach.id === "electrostatic" ? line(490, 454, 511, 454, "", `stroke="${C.electric}" stroke-width="2"`) + text(519, 458, "Electric field", "machine-small") : ""}
   </svg>`;
 }

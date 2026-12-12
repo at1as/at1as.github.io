@@ -909,6 +909,48 @@ dialog:has(.company-reactor) {
 .reactor-legend .energy:before {
   background: #a0e4cd;
 }
+.reactor-legend .xray:before {
+  background: #ffda93;
+}
+.reactor-scale {
+  position: absolute;
+  top: 10px;
+  left: 14px;
+  color: #b9cbd4;
+  font-size: 11px;
+  pointer-events: none;
+}
+.reactor-stage [data-action="read"] {
+  display: none;
+}
+.reactor-stage [data-action="show-layers"] {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: 90%;
+  min-height: 44px;
+  background: #152936;
+  color: #ffe0bd;
+  font-size: 12px;
+}
+@media (max-width: 760px) {
+  .reactor-stage [data-action="read"]:not([hidden]) {
+    display: block;
+    position: absolute;
+    top: 6px;
+    left: 8px;
+    max-width: calc(100% - 16px);
+    background: #152936;
+    color: #ffe0bd;
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+  .reactor-stage:has([data-action="read"]:not([hidden])) .reactor-scale {
+    display: none;
+  }
+}
 @media (max-width: 760px) {
   .reactor-parts {
     grid-template-columns: 1fr 1fr;

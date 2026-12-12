@@ -9,6 +9,7 @@ import {
 import { balance, defaults, readScenario, targetCost } from "./model.js";
 import { approaches, renderMachine } from "./diagrams.js";
 import { torusPoint, torusPointVisible } from "./schematic-torus.js";
+import { coil, divertor, field } from "./tokamak-overview.js";
 import { renderGainDiagram } from "./gain-diagram.js";
 import { efficiencyExamples } from "./engineering-diagrams.js";
 import { engineeringPanels } from "./engineering-content.js";
@@ -163,6 +164,62 @@ assert.equal(
 );
 assert.ok(balance({ ...defaults.continuous, mode: "unknown" }).error);
 assert.equal(approaches.length, 15);
+// All the illustrated TF coils share a cross-section. The full winding
+// must clear the divertor, even where it is obscured by the plasma.
+for (let i = 0; i < 720; i++) {
+  const [r, y] = coil(0, Math.PI * i / 360);
+  const dr = Math.max(0, divertor.inner - r, r - divertor.outer);
+  const dy = Math.max(0, divertor.bottom - y, y - divertor.top);
+  assert.ok(Math.hypot(dr, dy) > 8.5, "Landing diagram coil intersects the divertor");
+}
+for (const phase of [0.52, 0.52 + Math.PI / 2]) {
+  const distance = t => Math.hypot(...field(t, phase).map((v, i) => v - field(0, phase)[i]));
+  assert.ok(distance(2 * Math.PI) > 1 && distance(4 * Math.PI) < 1e-6,
+    "Landing diagram field must close after two turns");
+}
+for (const [file, height] of [["project-card.png", 675], ["share-card.png", 630]]) {
+  const png = readFileSync(new URL(file, import.meta.url));
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, height]);
+}
+const fastFrames = [0, 1, 2, 3].map(stage =>
+  renderMachine("direct-laser", stage, { fastIgnition: true }),
+);
+assert.deepEqual(fastFrames.map(f => f.includes('class="machine-laser"')), [false, true, false, false]);
+assert.deepEqual(fastFrames.map(f => f.includes("Ignition pulse")), [false, false, true, false]);
+assert.ok(!fastFrames.some(f => f.includes(">Field</text>")));
+assert.ok(!renderMachine("direct-laser", 2).includes("Ignition pulse"));
+for (const [id, shape] of [
+  ["tokamak", heroTorus],
+  ["spherical", { R: 98, r: 53, h: 88, stellarator: false }],
+  ["stellarator", { ...heroTorus, stellarator: true }],
+]) {
+  const empty = renderMachine(id, 0);
+  assert.ok(!empty.includes(">Plasma</text>") && !empty.includes(">Field</text>"),
+    `${id}: startup diagram labels systems before they appear`);
+  for (const stage of [1, 2, 3]) {
+    const frame = renderMachine(id, stage);
+    assert.ok(frame.includes(">Field</text>") && frame.includes(">Plasma</text>"));
+    if (stage < 2) continue;
+    // The heating arrow must reach the projected plasma between adjacent coils.
+    const tip = frame.match(/<path d="M[\d.]+ [\d.]+L([\d.]+) ([\d.]+)M[^"]+" class="machine-heating-arrow"/);
+    assert.ok(tip);
+    const t = 0.95 * Math.PI;
+    const [x, y] = torusPoint(t, 0, shape, 0);
+    const radius = (tip[1] - 372) / Math.cos(t);
+    const height = (230 + 0.45 * radius * Math.sin(t) - tip[2]) / 0.88;
+    assert.ok(Math.hypot((radius - x / Math.cos(t)) / shape.r, (height - y) / shape.h) < 1,
+      `${id}: heating arrow misses its target`);
+    if (stage < 3) continue;
+    const targets = [...frame.matchAll(/<path d="([^"]+)" class="machine-divertor"/g)];
+    assert.equal(targets.length, shape.stellarator ? 2 : 1);
+    const vertices = targets.flatMap(m => [...m[1].matchAll(/[ML]([\d.]+) ([\d.]+)/g)]);
+    const exhaust = [...frame.matchAll(/<path d="M[\d.]+ ([\d.]+)L([\d.]+) ([\d.]+)M[^"]+" class="machine-exhaust-arrow"/g)];
+    assert.equal(exhaust.length, 2);
+    for (const [, startY, x2, y2] of exhaust)
+      assert.ok(+y2 > +startY && vertices.some(([, px, py]) => Math.hypot(px - x2, py - y2) < 2),
+        `${id}: exhaust must travel down from the plasma edge to a divertor target`);
+  }
+}
 for (const design of ["beam-frc", "pulsed-frc"]) {
   const section = renderMachine(design, 2);
   const axis = design === "beam-frc" ? 236 : 237;
@@ -180,6 +237,8 @@ for (const a of approaches) {
   for (const f of frames) {
     assert.ok(f.includes('viewBox="0 0 760 470"'));
     assert.ok(!/NaN|undefined/.test(f));
+    assert.equal(f.includes("Blue lines show the magnetic field."), f.includes(">Field</text>"));
+    if (a.id.endsWith("-laser")) assert.ok(!f.includes("Blue lines"));
   }
 }
 console.log(

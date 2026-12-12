@@ -44,6 +44,7 @@ export function buildReactor(id, options = {}) {
     const material = new THREE.MeshBasicMaterial({
       color: PALETTE[key],
       transparent: opacity < 1,
+      toneMapped: false,
       opacity,
       depthWrite: opacity >= 1,
     });
@@ -64,7 +65,7 @@ export function buildReactor(id, options = {}) {
     plasma: luminous("plasma", 0.38),
     hot: luminous("core", 0.8),
     laser: luminous("energy", 0.68),
-    xray: luminous("core", 0.48),
+    xray: luminous("core", 0.86),
     ghost: mat("steel", {
       transparent: true,
       opacity: 0.14,
@@ -196,6 +197,7 @@ export function buildReactor(id, options = {}) {
     offset = 0,
     material = M.energy,
     radius = 0.045,
+    phase = null,
   ) {
     // Fade at the ends of open paths instead of visibly teleporting a tracer.
     // Each tracer owns its material so fading cannot dim the underlying path.
@@ -211,18 +213,19 @@ export function buildReactor(id, options = {}) {
       fn,
       speed,
       offset,
+      phase,
       closed,
       opacity: material.opacity,
     });
     o.position.copy(fn(offset));
   }
-  function flow(group, a, b, material = M.energy, count = 3) {
+  function flow(group, a, b, material = M.energy, count = 3, phase = null) {
     const av = V(...a),
       bv = V(...b),
       fn = (t) => av.clone().lerp(bv, t);
     rod(group, av, bv, 0.016, material, 0.016, 6);
     for (let i = 0; i < count; i++)
-      tracer(group, fn, 0.16, i / count, material);
+      tracer(group, fn, 0.16, i / count, material, 0.045, phase);
   }
   function bolts(group, center, radius, axis = "x", count = 10) {
     for (let i = 0; i < count; i++) {
@@ -274,24 +277,35 @@ export function buildReactor(id, options = {}) {
       ball(group, q.x, q.y, q.z, 0.025, M.dark);
     }
   }
-  function feet(group, span = 2.4, floor = -2.1, depth = 1.5) {
+  function feet(group, span = 2.4, floor = -2.1, depth = 1.5, openBase = false) {
     for (const x of [-span, span])
       for (const z of [-depth, depth]) {
         box(group, x, floor + 0.45, z, 0.19, 0.9, 0.19, M.steel);
         box(group, x, floor, z, 0.65, 0.13, 0.5, M.dark);
       }
-    box(
-      group,
-      0,
-      floor + 0.12,
-      0,
-      span * 2 + 0.4,
-      0.12,
-      depth * 2 + 0.4,
-      M.dark,
-    );
+    if (openBase) {
+      for (const z of [-depth, depth])
+        box(group, 0, floor + 0.12, z, span * 2 + 0.4, 0.12, 0.35, M.dark);
+    } else box(group, 0, floor + 0.12, 0, span * 2 + 0.4, 0.12, depth * 2 + 0.4, M.dark);
   }
-  function axialVessel(group, length = 6, radius = 1.25) {
+  // Keep the openings tied to the incident paths, even on a rotated shell.
+  // Use a mesh finer than the aperture radius on walls that need ports.
+  function openBeamPorts(shell, beamPaths, radius) {
+    shell.updateMatrix();
+    const wall = shell.geometry;
+    const indices = wall.index.array, positions = wall.attributes.position;
+    const keep = [], center = V(), vertex = V(), nearest = V();
+    for (let i = 0; i < indices.length; i += 3) {
+      center.set(0, 0, 0);
+      for (let j = i; j < i + 3; j++)
+        center.add(vertex.fromBufferAttribute(positions, indices[j]));
+      center.divideScalar(3).applyMatrix4(shell.matrix);
+      if (!beamPaths.some(line => line.closestPointToPoint(center, true, nearest).distanceTo(center) < radius))
+        keep.push(indices[i], indices[i + 1], indices[i + 2]);
+    }
+    wall.setIndex(keep);
+  }
+  function axialVessel(group, length = 6, radius = 1.25, beamPaths = []) {
     const shell = mesh(
       group,
       new THREE.CylinderGeometry(
@@ -299,7 +313,7 @@ export function buildReactor(id, options = {}) {
         radius,
         length,
         56,
-        1,
+        beamPaths.length ? 96 : 1,
         true,
         Math.PI / 2,
         Math.PI,
@@ -307,6 +321,7 @@ export function buildReactor(id, options = {}) {
       M.wall,
     );
     shell.rotation.z = Math.PI / 2;
+    if (beamPaths.length) openBeamPorts(shell, beamPaths, 0.15);
     for (const x of [-length / 2, length / 2]) {
       ring(group, [x, 0, 0], radius, 0.12, M.silver, "x");
       bolts(group, [x, 0, 0], radius, "x", 12);
@@ -323,28 +338,27 @@ export function buildReactor(id, options = {}) {
     feet(group, length * 0.32, -1.9, 0.85);
     port(group, [0, -0.6, -radius + 0.1], [0, -0.6, -radius - 0.6], 0.22);
   }
-  function chamber(group, radius = 2.6) {
+  function chamber(group, radius = 2.6, beamPaths = null) {
     // The rear spherical sector leaves the target and diagnostic paths exposed.
-    mesh(
-      group,
-      new THREE.SphereGeometry(
-        radius,
-        32,
-        20,
-        Math.PI + 0.14,
-        Math.PI - 0.28,
-        0.2,
-        Math.PI - 0.4,
-      ),
-      M.wall,
+    const wall = new THREE.SphereGeometry(
+      radius, beamPaths ? 96 : 32, beamPaths ? 56 : 20,
+      Math.PI + 0.14, Math.PI - 0.28, 0.2, Math.PI - 0.4,
     );
+    const shell = mesh(group, wall, M.wall);
+    if (beamPaths) {
+      openBeamPorts(shell, beamPaths, 0.22);
+      for (const y of [-1.9, 1.9])
+        ring(group, [0, y, 0], Math.sqrt(radius ** 2 - y ** 2), 0.07, M.silver);
+      feet(group, 1.4, -2.8, 1.25, true);
+      return;
+    }
     ring(group, [0, 0, 0], radius, 0.09, M.silver, "y");
     ring(group, [0, 0, 0], radius, 0.065, M.steel, "z", Math.PI, Math.PI);
     feet(group, 1.6, -2.85, 1.25);
     port(group, [-1.6, 0.4, -1.9], [-2.2, 0.4, -2.55], 0.24);
     port(group, [1.5, -0.5, -1.85], [2.15, -0.5, -2.5], 0.24);
   }
-  function capsule(group, radius = 0.43, multishell = false) {
+  function capsule(group, radius) {
     // Open sectors expose nested shells; they are enlarged relative to the machine.
     mesh(
       group,
@@ -356,20 +370,29 @@ export function buildReactor(id, options = {}) {
       new THREE.SphereGeometry(radius * 0.79, 28, 18, 2.8, TAU - 2),
       M.silver,
     );
-    if (multishell)
-      mesh(
-        group,
-        new THREE.SphereGeometry(radius * 1.3, 32, 18, 3.2, TAU - 2.2),
-        M.blanket,
-      );
+  }
+  // A port through a solid plate, with an open bore on the machine axis.
+  function annulus(group, y, inner, outer, thickness, material, axis = "y") {
+    const face = new THREE.Shape();
+    face.absarc(0, 0, outer, 0, TAU, false);
+    const bore = new THREE.Path();
+    bore.absarc(0, 0, inner, 0, TAU, true);
+    face.holes.push(bore);
+    const plate = mesh(group, new THREE.ExtrudeGeometry(face, {
+      depth: thickness, bevelEnabled: false, curveSegments: 24,
+    }).center(), material);
+    plate.position[axis] = y;
+    if (axis === "x") plate.rotation.y = Math.PI / 2;
+    else plate.rotation.x = -Math.PI / 2;
   }
   function plasmaCore(group, radius = 0.25) {
     ball(group, 0, 0, 0, radius, M.plasma);
     ball(group, 0, 0, 0, radius * 0.48, M.hot);
   }
-  function blanketTiles(group, radius = 2.45) {
+  function blanketTiles(group, radius = 2.45, { beamPort, openEquator } = {}) {
     for (let row = 0; row < 3; row++)
       for (let j = 0; j < 8; j++) {
+        if (row === 1 && (openEquator || j === beamPort)) continue;
         const a = Math.PI * 0.95 + j * Math.PI * 0.14;
         const y = (row - 1) * 0.78,
           r = Math.sqrt(radius * radius - y * y);
@@ -379,7 +402,7 @@ export function buildReactor(id, options = {}) {
           y,
           Math.sin(a) * r,
           0.6,
-          0.7,
+          0.6,
           0.16,
           M.blanket,
         );
@@ -391,7 +414,7 @@ export function buildReactor(id, options = {}) {
       const q = x + (i - (count - 1) / 2) * 0.48;
       box(group, q, y, z, 0.37, 0.64, 0.5, M.dark);
       box(group, q, y, z + 0.255, 0.28, 0.48, 0.025, M.silver);
-      box(group, q, y + 0.18, z + 0.28, 0.2, 0.035, 0.02, M.energy);
+      box(group, q, y + 0.18, z + 0.28, 0.2, 0.035, 0.02, M.magnet);
       for (const dx of [-0.11, 0.11])
         rod(
           group,
@@ -450,7 +473,7 @@ export function buildReactor(id, options = {}) {
 
   function toroidal(stellarator = false, spherical = false) {
     const highField = options.variant === "high_field_tokamak";
-    const R = spherical ? 1.45 : 2.05,
+    const R = spherical ? 1.45 : stellarator ? 2.55 : 2.05,
       a = spherical ? 0.95 : 0.66,
       elongation = spherical ? 1.65 : 1.35;
     const shape = (phi, theta, scale = 1) => {
@@ -459,18 +482,22 @@ export function buildReactor(id, options = {}) {
         const twist = phi * 2;
         rr =
           R +
-          0.16 * Math.cos(phi * 3) +
+          0.12 * Math.cos(phi * 4) +
           scale *
             (a * Math.cos(theta) * Math.cos(twist) -
-              0.88 * Math.sin(theta) * Math.sin(twist));
+              0.81 * Math.sin(theta) * Math.sin(twist));
         yy =
-          0.17 * Math.sin(phi * 3) +
+          0.13 * Math.sin(phi * 4) +
           scale *
             (a * Math.cos(theta) * Math.sin(twist) +
-              0.88 * Math.sin(theta) * Math.cos(twist));
+              0.81 * Math.sin(theta) * Math.cos(twist));
       } else {
-        rr = R + scale * a * Math.cos(theta + 0.25 * Math.sin(theta));
-        if (spherical) rr = Math.max(0.34, rr);
+        const radial = Math.cos(theta + 0.25 * Math.sin(theta));
+        rr = R + scale * a * radial;
+        // Grow successive layers less on the narrow inboard side. Clamping
+        // every shell to the same minimum radius puts metal through metal.
+        if (spherical && scale > 1)
+          rr += (scale - 1) * (a - 0.26) * (1 - radial) / 2;
         yy = scale * a * elongation * Math.sin(theta);
       }
       return V(rr * Math.cos(phi), yy, rr * Math.sin(phi));
@@ -492,8 +519,10 @@ export function buildReactor(id, options = {}) {
         ball(vessel, q.x, q.y, q.z, 0.04, M.silver);
       }
     }
-    feet(vessel, 1.9, spherical ? -3.4 : -2.25, 1.6);
-    for (const phi of [Math.PI * 1.1, Math.PI * 1.5, Math.PI * 1.87]) {
+    feet(vessel, 1.9, spherical ? -3.65 : -2.42, 1.6);
+    const count = highField ? 16 : 12;
+    for (const fraction of [0.55, 0.75, 0.91]) {
+      const phi = (Math.floor(fraction * count) + 0.5) * TAU / count;
       const rr = R + a * 1.5;
       port(
         vessel,
@@ -502,7 +531,7 @@ export function buildReactor(id, options = {}) {
         0.24,
       );
     }
-    if (!options.experimental) {
+    if (!options.experimental || options.entityId === "iter") {
       const blanket = part("blanket", [-1.6, 0.35, -1.5], [-0.6, 0.25, -0.2]);
       tubeSurface(
         blanket,
@@ -538,9 +567,9 @@ export function buildReactor(id, options = {}) {
           0.035,
           M.silver,
           190,
-        );
+        ).userData.trim = true;
       }
-      for (const y of [-1.45, 1.45])
+      for (const y of [-2, 2])
         ring(coils, [0, y, 0], R + 0.1, 0.12, M.magnet);
     } else if (stellarator && options.variant === "patterned_hts_stellarator") {
       // Patterned cylindrical sections form a toroidal array. Mitered ends
@@ -569,7 +598,7 @@ export function buildReactor(id, options = {}) {
           1,
         );
         for (const end of [-0.88, 0.88])
-          curve(coils, (t) => point(end, t * TAU), 0.035, M.steel, 64);
+          curve(coils, (t) => point(end, t * TAU), 0.035, M.steel, 64).userData.trim = true;
         for (let j = 0; j < 6; j++) {
           const level = (j - 2.5) * 0.25;
           const pattern = (t) =>
@@ -582,49 +611,53 @@ export function buildReactor(id, options = {}) {
         }
       }
     } else if (stellarator && options.variant === "planar_coil_stellarator") {
-      // Small, individually planar coils tile a surrounding winding surface.
-      // Counts and current patterns are illustrative, not a Thea device layout.
+      // Thea uses two distinct planar coil sets. Large encircling coils
+      // supply the main field and smaller tiles shape it locally.
+      for (let i = 0; i < 12; i++) {
+        const phi = i * TAU / 12;
+        curve(coils, (t) => {
+          const r = R + 1.88 * Math.cos(TAU * t);
+          return V(r * Math.cos(phi), 1.88 * Math.sin(TAU * t), r * Math.sin(phi));
+        }, 0.085, M.magnet, 64);
+      }
       for (let i = 0; i < 24; i++)
-        for (let j = 0; j < 6; j++) {
-          const phi = (i / 24) * TAU,
-            theta = (j / 6) * TAU;
-          const center = shape(phi, theta, 1.92);
-          const u = shape(phi + 0.001, theta, 1.92)
-            .sub(center)
-            .normalize();
-          const v = shape(phi, theta + 0.001, 1.92)
-            .sub(center)
-            .normalize();
-          v.addScaledVector(u, -v.dot(u)).normalize();
+        for (let j = 0; j < 10; j++) {
+          const phi = ((i + 0.5) / 24) * TAU,
+            theta = (j / 10) * TAU;
+          const radial = V(Math.cos(phi), 0, Math.sin(phi));
+          const r = R + 1.59 * Math.cos(theta);
+          const center = radial.clone().multiplyScalar(r);
+          center.y = 1.59 * Math.sin(theta);
+          const u = V(-Math.sin(phi), 0, Math.cos(phi));
+          const v = radial.multiplyScalar(-Math.sin(theta));
+          v.y = Math.cos(theta);
+          const size = Math.min(0.23, 0.095 * r);
           curve(
             coils,
             (t) =>
               center
                 .clone()
-                .addScaledVector(u, 0.22 * Math.cos(t * TAU))
-                .addScaledVector(v, 0.22 * Math.sin(t * TAU)),
-            0.045,
-            M.magnet,
-            20,
+                .addScaledVector(u, size * Math.cos(t * TAU))
+                .addScaledVector(v, size * Math.sin(t * TAU)),
+            0.026,
+            M.silver,
+            24,
           );
-          const bolt = center.clone().addScaledVector(u, 0.28);
-          ball(coils, bolt.x, bolt.y, bolt.z, 0.038, M.silver);
         }
     } else {
-      const count = highField ? 16 : 12;
       for (let i = 0; i < count; i++) {
         const phi = (i / count) * TAU;
         const coilPath = (t) => {
           const theta = t * TAU;
           if (!stellarator) return shape(phi, theta, 1.98);
           const p = shape(phi, theta, 1.9),
-            warp = 0.28 * Math.sin(theta * 2 + phi * 3);
+            warp = 0.19 * Math.hypot(p.x, p.z) / R * Math.sin(theta * 2 + phi * 4);
           return p.add(V(-Math.sin(phi) * warp, 0, Math.cos(phi) * warp));
         };
         curve(
           coils,
           coilPath,
-          highField ? 0.145 : spherical ? 0.07 : 0.115,
+          highField ? 0.12 : spherical ? 0.049 : stellarator ? 0.095 : 0.115,
           M.magnet,
           48,
         );
@@ -643,19 +676,19 @@ export function buildReactor(id, options = {}) {
           0.018,
           M.silver,
           40,
-        );
+        ).userData.trim = true;
       }
     }
     if (!stellarator) {
       const solenoid = part("solenoid", [0, 1.25, 0], [0, 1.5, 0]);
-      const radius = spherical ? 0.22 : 0.48;
+      const radius = spherical ? 0.105 : 0.48;
       rod(solenoid, [0, -1.5, 0], [0, 1.6, 0], radius, M.dark);
       for (let i = 0; i < 20; i++)
         ring(
           solenoid,
           [0, -1.45 + i * 0.152, 0],
           radius + 0.02,
-          0.045,
+          spherical ? 0.028 : 0.045,
           M.copper,
         );
       for (const y of [-1.6, 1.7])
@@ -666,8 +699,9 @@ export function buildReactor(id, options = {}) {
           radius * 1.25,
           M.silver,
         );
-      for (const y of [-1.55, 1.55])
-        ring(coils, [0, y, 0], R + 0.25, 0.075, M.copper);
+      const height = a * elongation * 1.98 + 0.29;
+      for (const y of [-height, height])
+        ring(coils, [0, y, 0], R, 0.075, M.copper);
     }
     const plasma = part("plasma", [R, 0.1, 0.7], [0, 0.7, 0.6], "plasma");
     tubeSurface(plasma, (p, t) => shape(p, t), M.plasma, 112, 28);
@@ -684,40 +718,45 @@ export function buildReactor(id, options = {}) {
       curve(field, fn, 0.016, M.field, 170);
       tracer(field, fn, 0.055, j / 5, M.field, 0.034);
     }
-    const heating = part("heating", [2.8, 0.2, 1.7], [0.9, 0.3, 0.9], "flow");
-    const point = V(R * 0.8, 0.15, R * 0.6),
-      end = V(3.35, 0.65, 2.25);
+    // Place the heating port between adjacent coils or winding panels.
+    const patterned = options.variant === "patterned_hts_stellarator";
+    const angle = patterned || options.variant === "helical_stellarator"
+      ? Math.PI / 8 : Math.PI / count;
+    const radial = V(Math.cos(angle), 0, Math.sin(angle));
+    const point = radial.clone().multiplyScalar(R).setY(0.15);
+    const end = radial.clone().multiplyScalar(R + 2.15).setY(0.46);
+    const heating = part("heating", end.toArray(), [0.9, 0.3, 0.9], "flow");
     port(
       heating,
       point.clone().lerp(end, 0.6).toArray(),
       end.toArray(),
-      0.25,
+      patterned ? 0.11 : 0.25,
       M.magnet,
     );
     flow(heating, end.toArray(), point.toArray(), M.energy);
-    box(heating, 3.32, 0.65, 2.25, 0.48, 0.62, 0.64, M.dark);
-    const exhaustY = spherical ? -2.05 : -1.35;
-    const exhaust = part("exhaust", [1.3, exhaustY, 1], [0, -1.1, 0.5], "flow");
-    for (const r of [R - 0.3, R + 0.35])
-      ring(
-        exhaust,
-        [0, exhaustY, 0],
-        r,
-        0.095,
-        M.copper,
-        "y",
-        Math.PI * 1.28,
-        -0.15,
-      );
-    for (let i = 0; i < 9; i++) {
-      const phi = (i / 9) * Math.PI * 1.2;
-      flow(
-        exhaust,
-        [R * Math.cos(phi), spherical ? -1.5 : -0.7, R * Math.sin(phi)],
-        [(R + 0.1) * Math.cos(phi), exhaustY, (R + 0.1) * Math.sin(phi)],
-        M.energy,
-        1,
-      );
+    box(heating, ...end.toArray(), 0.48, 0.62, 0.64, M.dark).rotation.y = -angle;
+    // The divertor receives edge losses. Keep each path attached to a
+    // target inside the blanket, including in the twisted cross-sections.
+    const exhaust = part("exhaust", [1.3, spherical ? -1.9 : -1, 1], [0, -1.1, 0.5], "flow");
+    const targetPoint = (phi, side, edge = false) => {
+      const bottom = stellarator
+        ? Math.atan2(-0.81 * Math.cos(2 * phi), -a * Math.sin(2 * phi))
+        : -Math.PI / 2;
+      return shape(phi, bottom + side * (edge ? 0.12 : 0.31), edge ? 1 : 1.22);
+    };
+    for (const side of [-1, 1]) {
+      const sections = stellarator ? 4 : 1;
+      for (let i = 0; i < sections; i++) {
+        const start = stellarator ? i * TAU / sections : -0.15;
+        const span = stellarator ? 1.08 : Math.PI * 1.28;
+        const at = (t) => start + t * span;
+        curve(exhaust, (t) => targetPoint(at(t), side), 0.052, M.copper, stellarator ? 32 : 96);
+        const paths = stellarator ? 2 : 8;
+        for (let j = 0; j < paths; j++) {
+          const phi = at((j + 0.5) / paths);
+          flow(exhaust, targetPoint(phi, side, true).toArray(), targetPoint(phi, side).toArray(), M.energy, 1);
+        }
+      }
     }
   }
 
@@ -725,8 +764,8 @@ export function buildReactor(id, options = {}) {
     const vessel = part("vessel", [0, -0.9, -0.7], [0, -0.65, -0.55]);
     axialVessel(vessel, 6.1, 1.23);
     const coils = part("coils", [2.7, 0.95, 0], [0, 0.8, -0.35]);
-    for (const x of [-2.75, -2.5, -2.25, 2.25, 2.5, 2.75])
-      ring(coils, [x, 0, 0], 0.94, 0.16, M.magnet, "x");
+    for (const x of [-2.8, -2.5, -2.2, 2.2, 2.5, 2.8])
+      ring(coils, [x, 0, 0], 0.94, 0.135, M.magnet, "x");
     for (const x of [-1.6, -0.8, 0, 0.8, 1.6])
       ring(coils, [x, 0, 0], 1.34, 0.065, M.magnet, "x");
     const plasma = part("plasma", [0, 0.5, 0.1], [0, 0.6, 0.7], "plasma");
@@ -750,6 +789,7 @@ export function buildReactor(id, options = {}) {
       port(heating, [x, 0.9, 0.9], [x + 0.4, 1.55, 1.75], 0.22, M.magnet);
       flow(heating, [x + 0.4, 1.55, 1.75], [x, 0, 0]);
     }
+    if (options.experimental) return;
     const collector = part("collector", [3.9, 0.6, 0], [1, 0, 0], "flow");
     for (const sign of [-1, 1])
       for (let i = 0; i < 4; i++)
@@ -826,7 +866,15 @@ export function buildReactor(id, options = {}) {
     const length = pulsed ? 8 : 6.8;
     frcField(pulsed, length);
     const vessel = part("vessel", [0, -0.9, -0.6], [0, -0.6, -0.55]);
-    axialVessel(vessel, length, 1.04);
+    // The neutral beams enter through coil gaps with the same sense of
+    // rotation. The pulsed variant forms plasma at the ends instead.
+    const beams = pulsed ? [] : [[-0.918, 1], [0.918, -1], [0.306, 1]].map(
+      ([gap, sign]) => new THREE.Line3(
+        V(gap - sign * 0.35, sign * 1.55, sign * 1.65),
+        V(gap + sign * 0.25, sign * 0.1, sign * 0.3),
+      ),
+    );
+    axialVessel(vessel, length, 1.04, beams);
     const coils = part("coils", [1.2, 1, 0], [0, 1, -0.3]);
     for (let i = 0; i < (pulsed ? 15 : 11); i++) {
       const x = -length * 0.45 + (i / (pulsed ? 14 : 10)) * length * 0.9;
@@ -864,7 +912,7 @@ export function buildReactor(id, options = {}) {
         for (const dx of [-0.3, 0, 0.3])
           ring(injector, [sign * 3.15 + dx, 0, 0], 0.7, 0.065, M.copper, "x");
         ball(injector, sign * 3.1, 0, 0, 0.3, M.plasma, [2, 1, 1]);
-        flow(injector, [sign * 3, 0, 0], [sign * 0.7, 0, 0], M.hot, 3);
+        flow(injector, [sign * 3, 0, 0], [sign * 0.7, 0, 0], M.hot, 3, 0);
       }
       const capacitors = part("capacitors", [0, -1.4, 2], [0, -0.2, 1.4]);
       banks(capacitors, 0, -1.3, 2, 7);
@@ -882,26 +930,13 @@ export function buildReactor(id, options = {}) {
             1.1 + 0.9 * t,
           );
         curve(collector, fn, 0.045, M.copper, 40);
-        tracer(collector, fn, 0.16, sign < 0 ? 0.5 : 0, M.energy, 0.065);
+        tracer(collector, fn, 0.16, 0, M.energy, 0.065, 1);
       }
     } else {
-      for (const [x, sign] of [
-        [-1.3, 1],
-        [1.3, -1],
-        [0, 1],
-      ]) {
-        const from = [x - sign * 0.6, 1.55, sign * 1.65],
-          to = [x + sign * 0.6, 0.1, sign * 0.35];
-        port(
-          injector,
-          V(...from)
-            .lerp(V(...to), 0.25)
-            .toArray(),
-          from,
-          0.27,
-          M.magnet,
-        );
-        flow(injector, from, to, M.energy, 3);
+      for (const beam of beams) {
+        const from = beam.start.toArray();
+        port(injector, beam.at(0.25, V()).toArray(), from, 0.27, M.magnet);
+        flow(injector, from, beam.end.toArray(), M.energy, 3);
       }
       const exhaust = part("exhaust", [3.7, 0, 0], [1.1, 0, 0], "flow");
       for (const sign of [-1, 1]) {
@@ -917,9 +952,9 @@ export function buildReactor(id, options = {}) {
       // On the inner leg the axial field points opposite to the outer leg.
       const loop = (t) => {
         const angle = t * TAU;
-        const r = 0.3 + 0.2 * Math.cos(angle);
+        const r = 0.28 + 0.18 * Math.cos(angle);
         return V(
-          (pulsed ? 1.05 : 1.55) * Math.sin(angle),
+          (pulsed ? 0.91 : 1.38) * Math.sin(angle),
           r * Math.cos(phi),
           r * Math.sin(phi),
         );
@@ -940,7 +975,8 @@ export function buildReactor(id, options = {}) {
     axialVessel(vessel, 5.4, 1.05);
     const electrodes = part("electrodes", [-2, 0.55, 0], [-0.9, 0.3, 0]);
     for (const sign of [-1, 1]) {
-      rod(electrodes, [sign * 2.15, 0, 0], [sign * 2.5, 0, 0], 0.64, M.copper);
+      if (sign > 0) annulus(electrodes, 2.29, 0.105, 0.64, 0.42, M.copper, "x");
+      else rod(electrodes, [-2.08, 0, 0], [-2.5, 0, 0], 0.64, M.copper);
       ring(electrodes, [sign * 2.12, 0, 0], 0.66, 0.09, M.silver, "x");
       bolts(electrodes, [sign * 2.05, 0, 0], 0.52);
     }
@@ -974,18 +1010,19 @@ export function buildReactor(id, options = {}) {
     }
     const capacitors = part("capacitors", [-0.5, -1.1, 1.8], [0, -0.1, 1.2]);
     banks(capacitors, 0, -1.15, 1.85, 6);
+    // Terminate in electrode material below the axial exhaust opening.
     for (const sign of [-1, 1])
       curve(
         capacitors,
-        (t) => V(sign * (1.1 + 1.1 * t), -1.1 + 1.1 * t, 1.85 * (1 - t)),
+        (t) => V(sign * (1.1 + 1.1 * t), -1.1 + 0.78 * t, 1.85 * (1 - t)),
         0.05,
         M.copper,
         32,
       );
     const exhaust = part("exhaust", [3.2, 0.1, 0], [1, 0.1, 0], "flow");
     ring(exhaust, [3, 0, 0], 0.78, 0.1, M.steel, "x");
-    for (const y of [-0.18, 0, 0.18])
-      flow(exhaust, [2.15, y, 0], [3.7, y * 2.4, 0], M.energy, 2);
+    for (const y of [-0.045, 0, 0.045])
+      flow(exhaust, [2.08, y, 0], [3.7, y * 3, 0], M.energy, 2);
   }
   function magnetizedTarget() {
     const lm26 = options.entityId === "general_fusion";
@@ -1005,7 +1042,7 @@ export function buildReactor(id, options = {}) {
             1.65,
             TAU - 1.8,
           )
-        : new THREE.SphereGeometry(1.34, 36, 24, 3, TAU - 1.8),
+        : new THREE.SphereGeometry(1.34, 36, 24, 3, TAU - 1.8, 0.24, Math.PI - 0.24),
       M.copper,
     );
     const plasma = part("plasma", [0, 0.2, 0.2], [0, 0.6, 0.8], "plasma");
@@ -1041,10 +1078,11 @@ export function buildReactor(id, options = {}) {
           plasma,
           (t) => {
             const a = t * TAU,
-              r = 0.4 + 0.1 * Math.cos(a * 2);
+              phase = a * 2 + j * TAU / 3,
+              r = 0.4 + 0.1 * Math.cos(phase);
             return V(
               r * Math.cos(a),
-              0.21 * Math.sin(a * 2 + j),
+              0.16 * Math.sin(phase),
               r * Math.sin(a),
             );
           },
@@ -1070,10 +1108,10 @@ export function buildReactor(id, options = {}) {
         );
         const fn = (t) => path.getPoint(t);
         curve(injector, fn, 0.015, M.hot, 48);
-        tracer(injector, fn, 0.12, j / 4, M.hot, 0.035);
+        tracer(injector, fn, 0.12, 0, M.hot, 0.035, 0);
       }
-    } else flow(injector, [0, 1.5, 0], [0, 0.3, 0], M.hot);
-    const drivers = part("drivers", [2.7, 0, 0.3], [1.1, 0.1, 0.2], "flow");
+    } else flow(injector, [0, 1.5, 0], [0, 0.3, 0], M.hot, 3, 0);
+    const drivers = part("drivers", [lm26 ? 1.65 : 2.7, 0, 0.3], [1.1, 0.1, 0.2], "flow");
     if (lm26) {
       drivers.userData.driverType = "theta-pinch";
       for (const y of [-0.8, -0.4, 0, 0.4, 0.8])
@@ -1085,6 +1123,7 @@ export function buildReactor(id, options = {}) {
           [1.58 * Math.cos(a), 0, 1.58 * Math.sin(a)],
           [1.36 * Math.cos(a), 0, 1.36 * Math.sin(a)],
           M.energy,
+          1,
           1,
         );
       }
@@ -1103,7 +1142,7 @@ export function buildReactor(id, options = {}) {
         );
         rod(
           drivers,
-          [c * 1.4, 0, s * 1.4],
+          [c * 1.33, 0, s * 1.33],
           [c * 2.45, 0, s * 2.45],
           0.09,
           M.silver,
@@ -1111,15 +1150,16 @@ export function buildReactor(id, options = {}) {
         flow(
           drivers,
           [c * 2.25, 0.25, s * 2.25],
-          [c * 1.4, 0.25, s * 1.4],
+          [c * 1.31, 0.25, s * 1.31],
           M.energy,
+          1,
           1,
         );
       }
     }
     if (!options.experimental) {
       const blanket = part("blanket", [-1.3, -0.8, -1.2], [-0.4, -0.6, -0.3]);
-      blanketTiles(blanket, 2.25);
+      blanketTiles(blanket, 2.25, { openEquator: true });
     }
   }
 
@@ -1127,10 +1167,11 @@ export function buildReactor(id, options = {}) {
     const indirect = mode !== "direct-laser",
       hybrid = mode === "hybrid-laser";
     const vessel = part("vessel", [-1.8, 0.2, -1.7], [-0.65, -0.5, -0.6]);
-    chamber(vessel, 2.65);
+    const beamPaths = [];
     if (!options.experimental) {
       const blanket = part("blanket", [-1.3, -0.9, -1.3], [-0.55, -0.5, -0.2]);
-      blanketTiles(blanket, 2.47);
+      // Leave clear equatorial ports for the direct beam paths.
+      blanketTiles(blanket, 2.47, { beamPort: hybrid ? 0 : indirect ? -1 : 4 });
     }
     const target = part("target", [0.3, 0.15, 0.3], [0.55, 0.35, 0.7]);
     capsule(target, 0.37);
@@ -1163,8 +1204,8 @@ export function buildReactor(id, options = {}) {
           // Beam enters the nearer end opening and terminates at the opposing cavity wall.
           const impact = [
             -sign * 0.38,
-            -Math.cos(a) * 0.75,
-            -Math.sin(a) * 0.75,
+            -Math.cos(a) * 0.8,
+            -Math.sin(a) * 0.8,
           ];
           const start = V(...from),
             direction = V(...impact)
@@ -1177,7 +1218,8 @@ export function buildReactor(id, options = {}) {
             0.18,
             M.magnet,
           );
-          flow(drivers, from, impact, M.laser, 2);
+          beamPaths.push(new THREE.Line3(start, V(...impact)));
+          flow(drivers, from, impact, M.laser, 2, 0);
           ball(hohlraum, ...impact, 0.065, M.hot);
           // The next link is X-ray drive, visually distinct from the incident laser.
           flow(
@@ -1185,9 +1227,10 @@ export function buildReactor(id, options = {}) {
             impact,
             V(...impact)
               .normalize()
-              .multiplyScalar(0.38)
+              .multiplyScalar(0.37)
               .toArray(),
             M.xray,
+            1,
             1,
           );
         }
@@ -1195,16 +1238,18 @@ export function buildReactor(id, options = {}) {
         // Later direct drive is a separate path, offset to keep the sequence legible.
         for (const sign of [-1, 1]) {
           const from = [sign * 3.7, 0.25, 0.22];
+          beamPaths.push(new THREE.Line3(V(...from), V()));
           port(drivers, [sign * 4.1, 0.25, 0.22], from, 0.25, M.copper);
           flow(
             drivers,
             from,
             V(...from)
               .normalize()
-              .multiplyScalar(0.38)
+              .multiplyScalar(0.37)
               .toArray(),
             M.laser,
             3,
+            2,
           );
         }
       }
@@ -1222,9 +1267,12 @@ export function buildReactor(id, options = {}) {
         [-1, -0.8, 0.8],
         [1, 0.8, -0.8],
         [-1, -0.8, -0.8],
+        [-1, 0.8, 0.8],
+        [1, -0.8, 0.8],
       ];
       for (const values of directions) {
         const d = V(...values).normalize();
+        beamPaths.push(new THREE.Line3(d.clone().multiplyScalar(2.9), V()));
         port(
           drivers,
           d.clone().multiplyScalar(3.45).toArray(),
@@ -1235,9 +1283,10 @@ export function buildReactor(id, options = {}) {
         flow(
           drivers,
           d.clone().multiplyScalar(2.9).toArray(),
-          d.clone().multiplyScalar(0.38).toArray(),
+          d.clone().multiplyScalar(0.37).toArray(),
           M.laser,
           2,
+          options.fastIgnition ? 0 : null,
         );
       }
       if (options.fastIgnition) {
@@ -1249,6 +1298,7 @@ export function buildReactor(id, options = {}) {
         );
         const from = V(2.9, 0.55, 1.5),
           dir = from.clone().normalize();
+        beamPaths.push(new THREE.Line3(from, V()));
         port(
           ignition,
           from.clone().addScaledVector(dir, 0.7).toArray(),
@@ -1256,9 +1306,10 @@ export function buildReactor(id, options = {}) {
           0.3,
           M.copper,
         );
-        flow(ignition, from.toArray(), [0, 0, 0], M.hot, 4);
+        flow(ignition, from.toArray(), [0, 0, 0], M.energy, 4, 1);
       }
     }
+    chamber(vessel, 2.65, beamPaths);
     if (!options.experimental) {
       const injector = part(
         "injector",
@@ -1296,113 +1347,80 @@ export function buildReactor(id, options = {}) {
       }
     }
     const drivers = part("drivers", [1.9, 0, 1], [0.6, 0.5, 0.5], "flow");
+    const maglif = ["sandia_z", "fuse"].includes(options.entityId);
+    const discharge = maglif ? 1 : flare ? 0 : null;
+    // Two separate buses meet the modules and the ends of the cylindrical
+    // load. Show current in opposite directions on the feed and return.
     for (let j = 0; j < 10; j++) {
-      const a = (j / 10) * TAU,
-        c = Math.cos(a),
-        s = Math.sin(a);
-      if (flare) {
-        rod(
-          drivers,
-          [c * 0.55, -0.15, s * 0.55],
-          [c * 2.95, -0.15, s * 2.95],
-          0.095,
-          M.copper,
-        );
-        flow(
-          drivers,
-          [c * 2.95, 0, s * 2.95],
-          [c * 0.5, 0, s * 0.5],
-          M.energy,
-          2,
-        );
-      } else {
-        // Feed and return conductors meet the two ends of the cylindrical load.
-        for (const sign of [-1, 1]) {
-          const inner = [c * 0.4, sign * 0.69, s * 0.4];
-          const outer = [c * 2.95, sign * 0.69, s * 2.95];
-          rod(drivers, inner, outer, 0.045, M.copper);
-          const start = sign > 0 ? outer : inner;
-          const end = sign > 0 ? inner : outer;
-          flow(
-            drivers,
-            start.map((v, i) => (i === 1 ? v + 0.06 : v)),
-            end.map((v, i) => (i === 1 ? v + 0.06 : v)),
-            M.energy,
-            1,
-          );
-        }
+      const a = (j / 10) * TAU, c = Math.cos(a), s = Math.sin(a);
+      const terminal = [c * 3.2, 0, s * 3.2];
+      rod(drivers, terminal, [c * 3.2, 0.69, s * 3.2], 0.055, M.copper);
+      for (const sign of [-1, 1]) {
+        const inner = [c * 0.39, sign * 0.69, s * 0.39];
+        const outer = [c * 3.2, sign * 0.69, s * 3.2];
+        rod(drivers, inner, outer, 0.045, M.copper);
+        const start = sign > 0 ? outer : inner;
+        const end = sign > 0 ? inner : outer;
+        flow(drivers, start.map((v, i) => i === 1 ? v + 0.06 : v),
+          end.map((v, i) => i === 1 ? v + 0.06 : v), M.energy, 1, discharge);
       }
     }
-    if (!flare) {
-      for (let j = 0; j < 4; j++) {
-        const a = (j / 4) * TAU;
-        flow(
-          drivers,
-          [0.37 * Math.cos(a), 0.62, 0.37 * Math.sin(a)],
-          [0.37 * Math.cos(a), -0.62, 0.37 * Math.sin(a)],
-          M.energy,
-          1,
-        );
-      }
-      const field = part("field", [0.65, 0.35, 0.2], [0.6, 0.8, 0.1], "field");
-      for (const y of [-0.4, 0, 0.4]) {
-        const loop = (t) =>
-          V(0.65 * Math.cos(t * TAU), y, 0.65 * Math.sin(t * TAU));
-        curve(field, loop, 0.015, M.field, 64);
-        tracer(field, loop, 0.13, y + 0.4, M.field, 0.032);
-      }
+    for (let j = 0; j < 4; j++) {
+      const a = j * TAU / 4;
+      flow(drivers, [0.37 * Math.cos(a), 0.62, 0.37 * Math.sin(a)],
+        [0.37 * Math.cos(a), -0.62, 0.37 * Math.sin(a)], M.energy, 1, discharge);
     }
-    const target = part("target", [0.35, 0.2, 0.3], [0.5, 0.4, 0.6]);
-    if (flare) capsule(target, 0.45, true);
-    else {
-      rod(target, [0, -0.62, 0], [0, 0.62, 0], 0.16, M.plasma, 0.16, 20);
-      for (const y of [-0.65, 0.65])
-        rod(target, [0, y - 0.04, 0], [0, y + 0.04, 0], 0.43, M.silver);
+    const field = part("field", [0.65, 0.35, 0.2], [0.6, 0.8, 0.1], "field");
+    for (const y of [-0.4, 0, 0.4]) {
+      const loop = (t) => V(0.65 * Math.cos(t * TAU), y, 0.65 * Math.sin(t * TAU));
+      curve(field, loop, 0.015, M.field, 64);
+      tracer(field, loop, 0.13, y + 0.4, M.field, 0.032);
     }
+
+    const target = part("target", [0.26, 0.2, 0.1], [0.5, 0.4, 0.6]);
     const plasma = part("plasma", [0, 0.05, 0.1], [0, 0.8, 0.8], "plasma");
-    if (flare) plasmaCore(plasma, 0.27);
-    else ball(plasma, 0, 0, 0, 0.13, M.hot, [1, 4, 1]);
-    if (flare) {
-      const ignition = part("ignition", [0.25, 2.8, 0.2], [0, 1.4, 0], "flow");
-      // A distinct interface denotes the proposed ignition subsystem; its driver technology is not asserted.
-      box(ignition, 0, 2.65, 0, 0.65, 0.8, 0.65, M.copper);
-      ring(ignition, [0, 2.17, 0], 0.33, 0.065, M.silver);
-      flow(ignition, [0, 2.15, 0], [0, 0.23, 0], M.hot, 4);
-    } else {
-      const liner = part("liner", [0.35, 0.4, 0], [0.65, 0.3, -0.2]);
-      mesh(
-        liner,
-        new THREE.CylinderGeometry(
-          0.35,
-          0.35,
-          1.25,
-          32,
-          1,
-          true,
-          Math.PI / 2,
-          Math.PI * 1.5,
-        ),
-        M.copper,
-      );
+    const liner = part("liner", [0.35, 0.4, 0], [0.65, 0.3, -0.2]);
+    // Match the cylinder's cutaway to its end rims. Three.js measures
+    // cylinder azimuth from +z, whereas ring() measures it from +x.
+    const sleeve = (group, radius, material) => {
+      mesh(group, new THREE.CylinderGeometry(
+        radius, radius, 1.25, 48, 1, true, Math.PI / 2, Math.PI * 1.5,
+      ), material);
       for (const y of [-0.62, 0.62])
-        ring(
-          liner,
-          [0, y, 0],
-          0.35,
-          0.035,
-          M.silver,
-          "y",
-          Math.PI * 1.5,
-          Math.PI / 2,
-        );
-      if (["sandia_z", "fuse"].includes(options.entityId)) {
-        const coils = part("coils", [1, 0.2, 0], [0.5, 0.7, -0.4]);
-        for (const y of [-0.85, 0.85])
-          ring(coils, [0, y, 0], 0.95, 0.09, M.magnet);
-        const heating = part("heating", [0, 2.8, 0], [0, 1.2, 0], "flow");
-        port(heating, [0, 2.3, 0], [0, 3.0, 0], 0.2, M.magnet);
-        flow(heating, [0, 2.3, 0], [0, 0.3, 0], M.hot, 2);
+        ring(group, [0, y, 0], radius, 0.023, M.silver, "y", Math.PI * 1.5, Math.PI / 2);
+    };
+    sleeve(liner, 0.35, M.copper);
+    if (flare) sleeve(target, 0.245, M.blanket);
+    rod(target, [0, -0.62, 0], [0, 0.62, 0], 0.16, M.plasma, 0.16, 24);
+    ball(plasma, 0, 0, 0, 0.13, M.hot, [1, 4, 1]);
+    for (const y of [-0.65, 0.65]) {
+      if (y > 0 && (maglif || flare)) annulus(target, y, 0.135, 0.43, 0.08, M.silver);
+      else rod(target, [0, y - 0.04, 0], [0, y + 0.04, 0], 0.43, M.silver);
+    }
+
+    if (flare) {
+      const ignition = part("ignition", [0, 2.65, 0], [0, 1.4, 0], "flow");
+      port(ignition, [0, 2.15, 0], [0, 3, 0], 0.24, M.copper);
+      flow(ignition, [0, 2.15, 0], [0, 0.23, 0], M.energy, 4, 1);
+    }
+    if (maglif) {
+      const coils = part("coils", [0.95, 0.93, 0], [0.5, 0.7, -0.4]);
+      for (const y of [-0.96, 0.96])
+        ring(coils, [0, y, 0], 0.95, 0.09, M.magnet);
+      // The applied field threads the fuel axially. The current's pinch
+      // field circles the liner and remains independently selectable.
+      for (let j = 0; j < 4; j++) {
+        const phi = TAU * j / 4;
+        const axial = (t) => {
+          const r = 0.095 + 0.18 * Math.pow(2 * t - 1, 6);
+          return V(r * Math.cos(phi), 2.8 * (t - 0.5), r * Math.sin(phi));
+        };
+        curve(coils, axial, 0.009, M.field, 48);
+        tracer(coils, axial, 0.16, j / 4, M.field, 0.022);
       }
+      const heating = part("heating", [0, 2.8, 0], [0, 1.2, 0], "flow");
+      port(heating, [0, 2.3, 0], [0, 3.0, 0], 0.2, M.magnet);
+      flow(heating, [0, 2.3, 0], [0, 0.3, 0], M.energy, 2, 0);
     }
   }
   function electrostatic() {
@@ -1582,13 +1600,18 @@ export function buildReactor(id, options = {}) {
     p.layers = [...usedLayers];
   }
 
+  // Keep the whole route visible for inspection. Moving markers distinguish
+  // successive energy transfers, with illustrative timing in each phase.
+  const phaseCount = 1 + Math.max(0, ...tracers.map(t => t.phase ?? 0));
   return {
     root,
     parts,
     update(timeSeconds) {
       for (const item of tracers) {
-        const fraction =
-          (((timeSeconds * item.speed + item.offset) % 1) + 1) % 1;
+        const progress = item.phase === null
+          ? (timeSeconds * item.speed + item.offset) % 1
+          : ((timeSeconds / 2.5) % phaseCount - item.phase) * 1.75 - item.offset;
+        const fraction = THREE.MathUtils.clamp(progress, 0, 1);
         item.object.position.copy(item.fn(fraction));
         item.object.material.opacity =
           item.opacity *

@@ -8,7 +8,7 @@ const views = [
     inputLabel: "Energy absorbed by fuel", outputLabel: "Fusion energy released",
     formulaMode: "ratio", resultLabel: "Fuel gain",
     included: ["fuel"],
-    note: "Fuel gain draws the box around the tiny fuel capsule alone. Laser electricity, target losses, conversion losses, and the rest of the plant sit outside.",
+    note: "Fuel gain counts the energy absorbed by the fuel inside the capsule. The capsule shell, laser electricity, conversion losses and other plant loads sit outside this boundary.",
   },
   {
     kind: "laser", title: "Laser-fusion plant concept",

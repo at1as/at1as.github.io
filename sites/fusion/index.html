@@ -26,7 +26,7 @@
     />
     <meta
       property="og:image"
-      content="https://www.jasonwillems.com/sites/fusion/share-card.png?v=20261123"
+      content="https://www.jasonwillems.com/sites/fusion/share-card.png?v=20261211"
     />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
@@ -52,7 +52,7 @@
     />
     <meta
       name="twitter:image"
-      content="https://www.jasonwillems.com/sites/fusion/share-card.png?v=20261123"
+      content="https://www.jasonwillems.com/sites/fusion/share-card.png?v=20261211"
     />
     <script type="application/ld+json">
       {
@@ -65,7 +65,7 @@
             "name": "The paths to fusion power — Fusion Atlas",
             "description": "Explore how fusion machines work, what experiments have demonstrated, and the engineering between a fusion reaction and electricity on the grid.",
             "inLanguage": "en",
-            "dateModified": "2026-11-23",
+            "dateModified": "2026-12-11",
             "author": {
               "@type": "Person",
               "name": "Jason Willems",
@@ -73,7 +73,7 @@
             },
             "primaryImageOfPage": {
               "@type": "ImageObject",
-              "url": "https://www.jasonwillems.com/sites/fusion/share-card.png?v=20261123",
+              "url": "https://www.jasonwillems.com/sites/fusion/share-card.png?v=20261211",
               "width": 1200,
               "height": 630
             },
@@ -94,9 +94,9 @@
     <script id="analytics-config" type="application/json">{"measurementId":"G-Q5N6H3PVG2","hostname":"www.jasonwillems.com"}</script>
     <script src="./analytics.js?v=44b6982c" defer></script>
     <link rel="icon" href="./assets/icon.svg?v=246fcd8f" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css?v=82ec66b6" />
-    <link rel="stylesheet" href="./reactor-explorer.css?v=981c77f2" />
-    <script type="module" src="./app.js?v=4a847f3b"></script>
+    <link rel="stylesheet" href="./styles.css?v=6c130c4e" />
+    <link rel="stylesheet" href="./reactor-explorer.css?v=6cfec9d1" />
+    <script type="module" src="./app.js?v=f149b26a"></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -115,33 +115,37 @@
       <section class="hero wrap">
         <div class="hero-text">
           <p class="eyebrow">
-            <span class="live-dot"></span> AN INTERACTIVE GUIDE TO FUSION ENERGY
+            <span class="live-dot"></span> AN INTERACTIVE GUIDE TO FUSION
           </p>
           <h1>The paths to <em>fusion power.</em></h1>
           <p class="hero-deck">
-            Reactor designs, experimental results, and the engineering of fusion
-            power
+            Why is it so hard to turn fusion into electricity?
+            Follow the energy from the fuel to the grid.
           </p>
           <div class="hero-actions">
-            <a class="hero-learn" href="#learn">Learn the Basics</a>
-            <a class="hero-explore" href="#machines">Explore the Machines</a>
+            <a class="hero-explore" href="#machines">Explore 15 designs in 3D</a>
+            <a class="hero-learn" href="#learn">Learn the basics</a>
           </div>
           <div class="snapshot">
             <div class="snapshot-dates">
-              <span>Page updated <strong><time datetime="2026-11-23">23 Nov 2026</time></strong></span>
+              <span>Page updated <strong><time datetime="2026-12-11">11 Dec 2026</time></strong></span>
               <span>Research cutoff <strong><time datetime="2026-10-22">22 Oct 2026</time></strong></span>
             </div>
-            <span>42 organizations · 15 reactor configurations</span>
+            <a class="hero-evidence" href="#landscape">Compare evidence from 42 organizations <span aria-hidden="true">→</span></a>
           </div>
         </div>
         <figure class="hero-figure">
           <div class="figure-top">
-            <span>TOKAMAK · MAGNETIC CONFINEMENT</span>
-            <button data-open="hero-diagram" aria-label="Enlarge the tokamak cutaway">Enlarge ↗</button>
+            <span>Tokamak<span class="hero-method"> · Magnetic confinement</span></span>
+            <button type="button" data-open="hero-diagram" aria-haspopup="dialog">Diagram key <span aria-hidden="true">↗</span></button>
           </div>
-          <div id="hero-machine"></div>
+          <div id="hero-machine">
+            <img src="./assets/tokamak.svg?v=185504f1" width="640" height="404" fetchpriority="high"
+              alt="Tokamak cutaway with blue magnetic field lines twisting around a ring of hot orange plasma. The front coils and vessel are omitted." />
+          </div>
           <figcaption>
-            Magnetic fields confine a ring-shaped plasma in a tokamak
+            <span class="hero-key"><span>Plasma</span><span>Magnetic field</span></span>
+            <a class="tokamak-link" href="?approach=tokamak#machines" data-goto-machine="tokamak">Open the tokamak in 3D <span aria-hidden="true">→</span></a>
           </figcaption>
         </figure>
       </section>
@@ -1123,7 +1127,7 @@
             </summary>
             <div class="sources-content">
               <p class="sources-snapshot snapshot-dates">
-                <span>Page updated <strong><time datetime="2026-11-23">23 Nov 2026</time></strong></span>
+                <span>Page updated <strong><time datetime="2026-12-11">11 Dec 2026</time></strong></span>
                 <span>Research cutoff <strong><time datetime="2026-10-22">22 Oct 2026</time></strong></span>
               </p>
               <p>Targeted corrections were applied on 12 Nov and 23 Nov 2026 for fuel metadata, financing citations, CFS’s October CHIPS Act letter of intent, and OMEGA direct-drive milestones. Other evidence stays at the 22 Oct 2026 cutoff.</p>
@@ -1143,6 +1147,14 @@
               </p>
               <h3>Scope and limitations</h3>
               <p>
+                The 11 Dec model review revised the machine illustrations and
+                component notes. Each cutaway illustrates a confinement or
+                compression method. Profiles can share the same geometry.
+                Small targets are enlarged, and a single view can combine
+                multiple stages. The paths show direction and sequence.
+                They do not predict field strength, particle motion or gain.
+              </p>
+              <p>
                 This atlas covers 42 organizations and 15 reactor
                 configurations, selected for architectural variety and disclosed
                 milestones rather than as an exhaustive census. Profiles link
@@ -1155,7 +1167,7 @@
                 currencies, dates, revisions, and conditions.
               </p>
               <div class="sources-downloads">
-                <a href="./fusion_atlas.json?v=73f5d478" download
+                <a href="./fusion_atlas.json?v=37f2fb1b" download
                   >Download the dataset ↓</a
                 >
                 <a href="./research-report.md?v=d56b5e6d" download
@@ -1190,7 +1202,7 @@
         Built by <a href="https://www.jasonwillems.com">Jason Willems</a> ·
         <a href="/sites/">More visual explorations ↗</a>
       </p>
-      <span>Page updated 23 Nov 2026 · Research cutoff 22 Oct 2026</span>
+      <span>Page updated 11 Dec 2026 · Research cutoff 22 Oct 2026</span>
     </footer>
     <dialog id="detail-dialog" aria-labelledby="detail-title">
       <div class="dialog-toolbar">
