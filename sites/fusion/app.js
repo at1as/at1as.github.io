@@ -1,34 +1,32 @@
 import {
   nuclearMassU,
   massBeforeU,
-  massAfterU,
   massDifferenceU,
-  reactionEnergyMeV,
 } from "./reaction-physics.js?v=a1261bb9";
-import { renderPowerCycle } from "./reaction-power.js?v=04b1fd40";
-import { renderGainDiagram } from "./gain-diagram.js?v=5b693f0d";
+import { fuelPairDrawing, renderReaction } from "./reaction-diagrams.js?v=c5c7d91b";
+import { renderGainDiagram } from "./gain-diagram.js?v=530ca638";
 import {
   atlasFamilies, atlasFamilyId, atlasFamilyLabel, matchesApproach,
   readApproachFilters, claimSourceLabels, sourceTypeLabel,
 } from "./atlas-metadata.js?v=25096282";
-import { engineeringDiagram } from "./engineering-diagrams.js?v=e53e18f8";
-import { engineeringPanels } from "./engineering-content.js?v=eb0ec2bb";
-import { approaches, renderMachine } from "./diagrams.js?v=c7a8b610";
+import { engineeringDiagram } from "./engineering-diagrams.js?v=2cdefa92";
+import { engineeringPanels } from "./engineering-content.js?v=58f3c44b";
+import { approaches, renderMachine } from "./diagrams.js?v=6165f748";
 import { balance, defaults, readScenario, targetCost } from "./model.js?v=e68462d3";
-import { recordCopy, glossaryCopy } from "./reader-content.js?v=ccca2f42";
+import { fuelCopy, recordCopy, glossaryCopy } from "./reader-content.js?v=29da6b12";
 import { comparisonClaims, comparisonAssessment } from "./comparison-content.js?v=561ff1ae";
 import { learningScenarios, matchingLesson, targetsPerDay } from "./learning-guide.js?v=04f66d83";
 import {
   sortAtlasRows, fundingSortValues, evidenceSortValues,
-  isMappedSite, isPlannedSite, mapSiteCounts, matchesFuel, selectedSites,
+  isMappedSite, isPlannedSite, mapSiteCounts, matchesFuel, selectedSites, matchesSearch, featuredClaim,
   readFundingState, fundingURLState, hasFundingFilters,
-} from "./atlas-exploration.js?v=e179bebc";
+} from "./atlas-exploration.js?v=f43de26e";
 import { clusterMapSites, initialMapView, mountMapViewport } from "./map-viewport.js?v=c8685510";
 import {
   getEntityReactorOptions,
   getInfrastructureContent,
   getReactorContent,
-} from "./reactor-content.js?v=161e24ff";
+} from "./reactor-content.js?v=39f8c5b3";
 const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (x) =>
@@ -77,7 +75,7 @@ let approach = params.get("approach") || "tokamak",
   );
 let lastFocus,
   showAllCards = false,
-  fastIgnition = params.get("variant") === "fast-ignition";
+  fastIgnition = approach === "direct-laser" && params.get("variant") === "fast-ignition";
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const categoryClass = (s) =>
   /target|plan/i.test(s)
@@ -192,7 +190,7 @@ function mountReactor(host, id, options = {}) {
     mount.observer?.disconnect();
     try {
       if (!reactorFactory) {
-        const module = await import("./reactor-explorer.js?v=c5231ab4");
+        const module = await import("./reactor-explorer.js?v=50d97885");
         reactorFactory = module.createReactorExplorer;
       }
       if (mount.cancelled || !host.isConnected) return;
@@ -288,69 +286,33 @@ $("#detail-dialog").addEventListener("click", (e) => {
 const reactionSteps = [
   [
     "Start with the fuel",
-    "Deuterium and tritium are isotopes of hydrogen: both have one proton, but deuterium has one neutron and tritium has two. Deuterium occurs naturally in water, including seawater, and can be extracted from it. Tritium is scarce in nature, so a D–T power plant needs to produce it from lithium.",
+    "Deuterium and tritium are isotopes of hydrogen. Both have one proton. The extra neutron makes tritium heavier. We can extract deuterium from seawater, but tritium is scarce. A D–T power plant would need to make its own.",
   ],
   [
-    "Create the conditions",
-    "High temperature makes fusion more likely when nuclei collide. Higher density means more nuclei in the same volume, increasing the collision rate. Energy confinement describes how well the fuel retains its heat. If heat escapes too quickly, the fuel cools and fusion slows.",
+    "Heat and confine the fuel",
+    "Heat gives nuclei a better chance of fusing when they collide. Packing more nuclei into the same volume makes collisions more frequent. If the plasma loses heat too quickly, it cools and fusion slows.",
   ],
   [
     "Release energy",
-    "At extreme temperatures, deuterium and tritium nuclei can fuse, forming a helium-4 nucleus and releasing a neutron. Together, these products have less mass than the starting nuclei. The difference becomes their kinetic energy: E = Δmc². Masses are in atomic mass units (u); energies are in million electronvolts (MeV).",
+    "Deuterium and tritium fuse into a helium-4 nucleus and a free neutron. Both sides have two protons and three neutrons, but the products have less combined rest mass. The difference becomes kinetic energy (E = Δmc²). Mass is in atomic mass units (u) and energy in megaelectronvolts (MeV).",
   ],
   [
     "Capture the energy",
-    "The charged helium nucleus transfers its energy to the plasma. The uncharged neutron escapes into the surrounding blanket, where its energy becomes heat. Neutrons also react with lithium in the blanket to produce tritium, which is recovered and fed back into the reactor as fuel for further fusion reactions.",
+    "The charged helium nucleus heats the plasma. The neutron carries about 80% of the energy out into the surrounding blanket. There it deposits heat and can react with lithium to produce tritium, which the plant recovers as fuel.",
   ],
   [
     "Turn heat into electricity",
-    "A coolant carries heat from the blanket to a heat exchanger. In this steam cycle, that heat boils water in a separate circuit. The steam spins a turbine connected to an electrical generator. Heat that is not converted to electricity leaves through the cooling system.",
+    "A coolant carries heat from the blanket to a boiler. This heat exchanger turns water in a separate circuit into steam. The steam spins a turbine connected to a generator. The cooling system removes the heat left over after the steam expands.",
   ],
   [
-    "Power the reactor and its systems",
-    "Some electricity runs the same plant: heating or compressing the fuel, pumping coolant, and processing fuel. Subtract this internal demand from the generator’s output to find the net electricity available to the grid. The energy-accounting section below explores this balance.",
+    "Subtract the plant’s own demand",
+    "The plant draws electricity to heat or compress the fuel, pump coolant and process tritium. Only the surplus reaches the grid. If those systems need more than the generator produces, the plant has to draw power from the grid.",
   ],
 ];
-const circle = (x, y, r, fill, stroke = "none") =>
-  `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}"/>`;
-const nucleonNumber = (x, y, number) =>
-  `<text x="${x}" y="${y}" dy=".35em" text-anchor="middle" fill="#fff8ef" font-size="12" font-weight="500">${number}</text>`;
-function nucleus(x, y, count, name, numbers = []) {
-  const offsets =
-    count === 2
-      ? [
-          [-9, 0],
-          [9, 0],
-        ]
-      : count === 3
-        ? [
-            [-10, 6],
-            [10, 6],
-            [0, -11],
-          ]
-        : [
-            [-10, -10],
-            [10, -10],
-            [-10, 10],
-            [10, 10],
-          ];
-  return `<g>${offsets.map(([dx, dy], i) => circle(x + dx, y + dy, 14, i < (count === 4 ? 2 : 1) ? "#ba5e3e" : "#6a8e9c", "#f9faf5")).join("")}${offsets.map(([dx, dy], i) => numbers[i] === undefined ? "" : nucleonNumber(x + dx, y + dy, numbers[i])).join("")}<text x="${x}" y="${y + 62}" text-anchor="middle" fill="#203c40" font-size="28">${name}</text></g>`;
-}
 function reaction() {
   const s = reactionStage;
-  $("#reaction-scale-note").hidden = s > 0;
-  let content = "";
-  if (s < 2) {
-    content = `${s === 1 ? '<rect x="100" y="48" width="430" height="185" rx="90" fill="#eee1d0" stroke="#b78d6d" stroke-dasharray="6 6"/>' : ""}${nucleus(225, 130, 2, "Deuterium")}${nucleus(405, 130, 3, "Tritium")}<text x="315" y="138" text-anchor="middle" fill="#63776a" font-size="30">+</text><text x="315" y="265" text-anchor="middle" fill="#47634f" font-size="20">${s === 0 ? "Orange: proton · blue: neutron" : "Heat and confine the fuel"}</text>`;
-  } else if (s === 2) {
-    content = `${nucleus(90, 108, 2, "Deuterium", [1, 1])}${nucleus(235, 108, 3, "Tritium", [2, 2, 3])}<text x="160" y="116" fill="#63776a" font-size="25">+</text><path d="M285 108H347m-10-8 10 8-10 8" fill="none" stroke="#718772" stroke-width="3"/>${nucleus(410, 108, 4, "Helium-4", [1, 2, 1, 2])}<text x="482" y="116" text-anchor="middle" fill="#63776a" font-size="25">+</text>${circle(555, 108, 14, "#6a8e9c")}${nucleonNumber(555, 108, 3)}<text x="555" y="170" text-anchor="middle" fill="#203c40" font-size="28">Neutron</text><text x="410" y="50" text-anchor="middle" fill="#a84e2e" font-size="28">3.5 MeV</text><text x="555" y="50" text-anchor="middle" fill="#a84e2e" font-size="28">14.1 MeV</text><text x="162" y="210" text-anchor="middle" fill="#47634f" font-size="22">Before: ${massBeforeU.toFixed(6)} u</text><text x="482" y="210" text-anchor="middle" fill="#47634f" font-size="22">After: ${massAfterU.toFixed(6)} u</text><rect x="62" y="237" width="506" height="50" rx="5" fill="#e8ede2"/><text x="315" y="269" text-anchor="middle" fill="#294d40" font-size="23">Δm = ${massDifferenceU.toFixed(6)} u → ${reactionEnergyMeV.toFixed(1)} MeV</text>`;
-  } else if (s === 3) {
-    content = `<defs><marker id="helium-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1 7 4 1 7" fill="none" stroke="#b75e37" stroke-width="1.5"/></marker><marker id="neutron-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1 7 4 1 7" fill="none" stroke="#467588" stroke-width="1.5"/></marker></defs><ellipse cx="190" cy="148" rx="125" ry="91" fill="#eee1d0" stroke="#b78d6d" stroke-width="2"/><text x="190" y="213" text-anchor="middle" font-size="26" fill="#77472e">Plasma</text><circle cx="220" cy="150" r="5" fill="#faf8ef" stroke="#8a7666" stroke-width="2"/><text x="220" y="179" text-anchor="middle" font-size="16" fill="#775f4c">Fusion</text><path d="M210 145L135 96" fill="none" stroke="#b75e37" stroke-width="3" marker-end="url(#helium-arrow)"/>${circle(164, 113, 6, "#ba5e3e", "#fff8ef")}${circle(174, 113, 6, "#ba5e3e", "#fff8ef")}${circle(164, 123, 6, "#6a8e9c", "#fff8ef")}${circle(174, 123, 6, "#6a8e9c", "#fff8ef")}<text x="128" y="44" text-anchor="middle" font-size="24" fill="#a35834">Helium-4</text><text x="190" y="273" text-anchor="middle" font-size="21" fill="#a35834">Helium heats the fuel</text><path d="M232 150H492" fill="none" stroke="#467588" stroke-width="3" marker-end="url(#neutron-arrow)"/><circle cx="367" cy="150" r="9" fill="#6a8e9c" stroke="#fff8ef" stroke-width="2"/><text x="367" y="123" text-anchor="middle" font-size="24" fill="#416777">Neutron</text><rect x="497" y="62" width="111" height="177" rx="14" fill="#e2e9da" stroke="#6c866e" stroke-width="2"/><text x="552" y="33" text-anchor="middle" font-size="22" fill="#47634f">Blanket</text><text x="552" y="127" text-anchor="middle" font-size="23" fill="#47634f">Heat</text><path d="M514 150H591" stroke="#b3c2ab"/><text x="552" y="188" text-anchor="middle" font-size="23" fill="#47634f">Tritium</text><text x="552" y="216" text-anchor="middle" font-size="15" fill="#47634f">from lithium</text>`;
-  } else {
-    content = renderPowerCycle(s === 5);
-  }
-  $("#reaction-scene").innerHTML =
-    `<svg viewBox="0 0 630 300" role="img" aria-label="${esc(reactionSteps[s][1] + (s === 2 ? ` Deuterium: 1 proton and 1 neutron. Tritium: 1 proton and 2 neutrons. Products: helium-4 with 2 protons and 2 neutrons, plus 1 free neutron. Before: ${massBeforeU.toFixed(6)} u. After: ${massAfterU.toFixed(6)} u. Mass difference: ${massDifferenceU.toFixed(6)} u, equivalent to ${reactionEnergyMeV.toFixed(1)} MeV.` : ""))}">${content}</svg>`;
+  $("#reaction-scale-note").textContent = s < 4 ? "Not to scale" : "Energy flow";
+  $("#reaction-scene").innerHTML = renderReaction(s);
   $("#reaction-caption").innerHTML =
     `<h3>${reactionSteps[s][0]}</h3><p>${reactionSteps[s][1]}</p>`;
   if (s === 2)
@@ -375,6 +337,10 @@ function stopReaction() {
   $("#reaction-play").textContent = "Play ▷";
   $("#reaction-scene").classList.remove("playing");
 }
+// Keep the calculation on screen while someone reads it during playback.
+$("#reaction-caption").addEventListener("toggle", (event) => {
+  if (event.target.open) stopReaction();
+}, true);
 $("#reaction-back").onclick = () => {
   stopReaction();
   reactionStage = Math.max(0, reactionStage - 1);
@@ -450,6 +416,7 @@ function machine() {
     mountReactor($("#reactor-explorer"), a.id, { fastIgnition });
   }
   $("#machine-description").textContent = a.description;
+  $("#machine-mode-count").textContent = `${a.stages.length} stages`;
   $("#machine-stage-count").textContent =
     `Stage ${machineStage + 1} of ${a.stages.length}`;
   $("#machine-stage-title").textContent = `STAGE 0${machineStage + 1}`;
@@ -483,7 +450,9 @@ function machine() {
     button.disabled = nextIndex < 0 || nextIndex >= select.options.length;
   });
   if (data) {
-    const entities = data.entities.filter((e) => machineId(e) === approach);
+    const entities = data.entities.filter((e) =>
+      machineId(e) === approach && (!fastIgnition || getEntityReactorOptions(e)?.fastIgnition),
+    );
     $("#machine-entities").innerHTML = entities.length
       ? `<span class="machine-footer-label">PURSUED BY</span><div class="entity-chips">${entities
           .map((e) => `<button type="button" data-entity="${e.id}">${esc(e.name)}</button>`)
@@ -502,9 +471,10 @@ function stopMachine() {
 function selectMachine(id) {
   stopMachine();
   approach = id;
+  if (id !== "direct-laser") fastIgnition = false;
   machineStage = 0;
   machine();
-  updateURL({ approach: id });
+  updateURL({ approach: id, variant: fastIgnition ? "fast-ignition" : "" });
 }
 $("#fast-ignition").onchange = (e) => {
   fastIgnition = e.target.checked;
@@ -541,7 +511,7 @@ const boundaryData = [
   {
     title: "Fuel gain",
     formula: "Fusion energy ÷ energy absorbed by the fuel",
-    text: "Draws the tightest box—around just the fuel capsule itself. Absorbing 1 MJ and releasing 2 MJ gives a fuel gain of 2.",
+    text: "This ratio counts energy coupled into the fuel. For example, absorbing 1 MJ and releasing 2 MJ gives a fuel gain of 2. The OMEGA example below uses a narrower definition based on the hot spot alone.",
     caveatLabel: "Outside this box",
     caveat: "Laser-driver electricity, energy lost hitting the target shell, turbine conversion losses, and all other plant power.",
   },
@@ -624,7 +594,14 @@ const sliderMeta = {
   capture: ["Fusion energy captured", 0, 100, 1, "%"],
   aux: ["Other plant electrical demand", 0, 500, 1, "MW"],
 };
+// A shared scenario should still reproduce the displayed inputs after a reset
+// or mode change. Keep ordinary visits free of calculator parameters.
+function syncSharedScenario() {
+  if (Object.keys(scenario).some(key => params.has(key)))
+    updateURL(Object.fromEntries(new URLSearchParams(scenario)));
+}
 function calcControls() {
+  syncSharedScenario();
   const mode = scenario.mode;
   $(".published-scenario").hidden = mode === "continuous";
   $("#calculator-guide").hidden = mode !== "continuous";
@@ -682,7 +659,7 @@ function calc() {
   $("#calc-lesson-note").hidden = !lesson;
   $("#calc-lesson-note").textContent = lesson === "loss"
     ? "Q = 10, but at 25% heating efficiency the heating system draws 200 MW to deliver 50 MW to the plasma. Gross generation is 200 MW, so another 50 MW of plant demand leaves a 50 MW electrical deficit."
-    : lesson === "surplus" ? "The fusion power is still 500 MW and Q is still 10. At 50% heating efficiency, heating draws 100 MW instead of 200 MW, leaving 50 MW for the grid after other plant demand." : "";
+    : lesson === "surplus" ? "At Q = 10 and 50% heating efficiency, the heaters draw 100 MW to deliver 50 MW to the plasma. Of the 200 MW generated, another 50 MW runs the rest of the plant, leaving 50 MW for the grid." : "";
   if ($("#target-throughput")) $("#target-throughput").textContent = `${fmt(targetsPerDay(p.rate))} targets per 24 hours of continuous firing at this rate`;
   const max = Math.max(r.fusion, r.gross, r.driver, r.aux, 1);
   $("#power-flow").innerHTML = [
@@ -720,13 +697,14 @@ $("#calc-controls").oninput = (e) => {
   $("#output-" + k).textContent = `${fmt(+e.target.value)} ${unit}`;
   calc();
 };
+$("#calc-controls").onchange = syncSharedScenario;
 $("#calc-reset").onclick = () => {
   scenario = { ...defaults[scenario.mode] };
   calcControls();
 };
 $("#calc-share").onclick = async () => {
   const u = new URL(location.href);
-  Object.entries(scenario).forEach(([k, v]) => u.searchParams.set(k, v));
+  u.search = new URLSearchParams(scenario);
   u.hash = "gain";
   try {
     await navigator.clipboard.writeText(u.href);
@@ -773,30 +751,26 @@ function records() {
   if (mode === "nif") {
     const min = Date.parse("2022-01-01"),
       max = Date.parse("2027-01-01");
-    const x = (d) => 55 + ((Date.parse(d) - min) / (max - min)) * 570,
-      y = (v) => 230 - v * 40;
+    // Percentage x positions keep the time scale continuous. Vertical positions,
+    // type and markers stay in CSS pixels even on a narrow phone.
+    const x = (date) => `${((Date.parse(date) - min) / (max - min)) * 100}%`;
+    const y = (gain) => 234 - gain * 44;
     svg = [0, 1, 2, 3, 4, 5]
-      .map(
-        (v) =>
-          `<line x1="55" y1="${y(v)}" x2="625" y2="${y(v)}" stroke="#d4dbcf" ${v === 1 ? 'stroke-dasharray="4 4"' : ""}/><text x="35" y="${y(v) + 4}" fill="#708171" font-size="11">${v}</text>`,
-      )
+      .map((v) => `<line x2="100%" y1="${y(v)}" y2="${y(v)}" ${v === 1 ? 'stroke="#44695a" stroke-dasharray="5 4"' : 'stroke="#d4dbcf"'}/>
+        <text x="-10" y="${y(v) + 4}" text-anchor="end">${v}</text>`)
       .join("");
+    svg += `<text x="100%" y="${y(1) + 20}" text-anchor="end" fill="#365e49">Target gain = 1</text>`;
     svg += [2022, 2023, 2024, 2025, 2026, 2027]
-      .map(
-        (v) =>
-          `<text x="${x(v + "-01-01")}" y="251" text-anchor="middle" fill="#708171" font-size="10">${v}</text>`,
-      )
+      .map((v) => `<text x="${x(v + "-01-01")}" y="255" text-anchor="middle">${v}</text>`)
       .join("");
     svg += rows
-      .map(
-        (r) =>
-          `<circle cx="${x(r.date)}" cy="${y(r.value)}" r="5" fill="#b9633d"/><text x="${x(r.date)}" y="${y(r.value) - 13}" fill="#9a4e31" text-anchor="middle" font-size="12">${esc((r.reported_display || String(r.value)).replace("approximately ", "≈"))}</text>`,
-      )
+      .map((r) => `<circle cx="${x(r.date)}" cy="${y(r.value)}" r="4.5" fill="#b45b34"/>
+        <text x="${x(r.date)}" y="${y(r.value) - 11}" fill="#904428" font-weight="650" text-anchor="middle">${esc((r.reported_display || String(r.value)).replace("approximately ", "≈"))}</text>`)
       .join("");
-    svg +=
-      '<text x="60" y="23" font-size="11" fill="#5d7565">TARGET GAIN · SELECTED PUBLISHED SHOTS</text>';
     $("#record-chart").innerHTML =
-      `<p class="record-context">The National Ignition Facility (NIF) at Lawrence Livermore National Laboratory in California uses powerful lasers to compress tiny fuel targets in fusion experiments.</p><svg viewBox="0 0 650 270" role="img" aria-label="Selected NIF target gain shots from December 2022 to June 2026; all data in the table below">${svg}</svg><p class="quiet">Selected published shots, not every attempt. An inconsistent October 2025 LLNL entry is excluded from this series.</p>`;
+      `<p class="record-context">The National Ignition Facility (NIF) at Lawrence Livermore National Laboratory in California uses powerful lasers to compress tiny fuel targets. A target gain of 1 means fusion released as much energy as the lasers delivered to the target.</p>
+       <svg height="264" role="img" aria-label="Selected NIF target gains from December 2022 to June 2026. Values and sources are in the table below." font-size="12" fill="#51665b">${svg}</svg>
+       <p class="quiet">Selected published shots only. An inconsistent October 2025 LLNL entry is excluded from this series.</p>`;
   } else
     $("#record-chart").innerHTML =
       mode === "duration"
@@ -830,7 +804,7 @@ function selectAtlasConfiguration(id) {
   refreshConfigurationFilter(selected?.id);
 }
 function selectedEntities() {
-  const q = $("#atlas-search").value.trim().toLowerCase(),
+  const q = $("#atlas-search").value.trim(),
     f = $("#filter-family").value,
     configuration = $("#filter-configuration").value,
     fuel = $("#filter-fuel").value,
@@ -839,16 +813,7 @@ function selectedEntities() {
     evidence = $("#filter-evidence").value;
   return data.entities.filter(
     (e) =>
-      (!q ||
-        [
-          e.name,
-          e.summary,
-          e.approach,
-          ...e.locations.map((l) => l.name + " " + l.place),
-        ]
-          .join(" ")
-          .toLowerCase()
-          .includes(q)) &&
+      matchesSearch(e, q) &&
       matchesApproach(e, f, configuration) &&
       matchesFuel(e, fuel) &&
       (!role || (e.roles || [e.role]).includes(role)) &&
@@ -887,9 +852,7 @@ function approachOverview() {
     .join("");
 }
 function entityCard(e) {
-  const claim =
-    e.claims.find((c) => !/target|agreement|organization/i.test(c.category)) ||
-    e.claims[0];
+  const claim = featuredClaim(e, $("#filter-evidence").value);
   return `<article class="entity-card"><div class="card-top"><span>${esc(atlasFamilyLabel(e.family))} · ${esc(e.role === "public" ? "public research" : e.role)}</span><label><input type="checkbox" data-compare="${e.id}" aria-label="Compare ${esc(e.name)}" ${comparison.has(e.id) ? "checked" : ""}> Compare</label></div><h3><button data-entity="${e.id}">${esc(e.name)}</button></h3><p>${esc(e.approach)}<br>${esc(e.locations[0]?.country || "Location not listed")}</p><div class="card-evidence">${claim ? evidenceLabels(claim) + `<p>${esc(claim.displayText || claim.text)}</p>${claim.date ? `<p class="detail-meta">${esc(claim.dateRole)}: ${esc(claim.date)}</p>` : ""}<div class="citation">${citations(claim.sourceIds)}</div>` : "<p>No result included</p>"}</div><div class="card-bottom"><span>${e.claims.length} records</span><button data-entity="${e.id}">Open field notes ↗</button></div></article>`;
 }
 function sortHeader(table, key, label, { disabled = false, sortLabel = label } = {}) {
@@ -924,11 +887,13 @@ function financingSummary(e) {
 }
 function evidenceTable(entities) {
   const state = tableSort.evidence;
+  const category = $("#filter-evidence").value;
   const rows = sortAtlasRows(entities, evidenceSortValues[state.key], state.direction);
   $("#atlas-content").innerHTML =
     `<div class="table-scroll" tabindex="0" role="region" aria-label="Evidence table"><table class="data-table"><thead><tr>${sortHeader("evidence", "organization", "Organization")}${sortHeader("evidence", "approach", "Approach / fuel", { sortLabel: "reactor approach" })}<th scope="col">Included evidence</th><th scope="col">Announced target</th><th scope="col">Financing snapshot</th></tr></thead><tbody>${rows
         .map((e) => {
-          const c = e.claims.find((c) => !/target/i.test(c.category)),
+          const c = category && category !== "Announced target" ? featuredClaim(e, category)
+              : e.claims.find((c) => !/target/i.test(c.category)),
             t = e.claims.find((c) => /target/i.test(c.category));
           return `<tr><td><button data-entity="${e.id}">${esc(e.name)}</button><p>${esc(e.locations[0]?.place || "Unknown")}</p></td><td>${esc(e.approach)}${fuelSummary(e)}</td><td>${c ? evidenceLabels(c) + `<p>${esc(c.displayText || c.text)}</p>${c.date ? `<p class="detail-meta">${esc(c.dateRole)}: ${esc(c.date)}</p>` : ""}` + citations(c.sourceIds) : "None included"}</td><td>${t ? evidenceLabels(t) + `<p>${esc(t.displayText || t.text)}</p>${t.date ? `<p class="detail-meta">${esc(t.dateRole)}: ${esc(t.date)}</p>` : ""}` + citations(t.sourceIds) : "None listed"}</td><td>${financingSummary(e)}</td></tr>`;
         })
@@ -1015,6 +980,9 @@ function renderFundingRows(rows) {
     ? "Amounts sort by their stated figures, including estimates and bounds, with qualifiers attached"
     : "Choose an original currency to sort amounts";
   const filtered = rows.filter(row => (!currency || row.currency === currency) && (!type || row.type === type));
+  const organizations = new Set(filtered.map(row => row.entity.id)).size;
+  $("#result-count").textContent =
+    `${filtered.length} financing ${filtered.length === 1 ? "record" : "records"} · ${organizations} ${organizations === 1 ? "organization" : "organizations"} · 22 Oct 2026 snapshot`;
   if (!filtered.length) {
     $("#fund-table").innerHTML = '<p class="empty">No financing observations match these filters</p>';
     return;
@@ -1147,15 +1115,31 @@ function entityDetail(id) {
   if (!e) return;
   const m = machineId(e);
   const configuration = approaches.find((a) => a.id === m);
+  const options = getEntityReactorOptions(e);
   updateURL({ entity: e.id });
   modal(
     "ORGANIZATION FIELD NOTES",
-    `<div class="detail-meta">${esc(human(e.role))} · snapshot 22 Oct 2026</div><h2>${esc(e.name)}</h2>${configuration ? `<p class="entity-reactor-type"><span>Reactor type</span><strong>${esc(configuration.name)}</strong></p>` : ""}<p>${esc(e.displaySummary || e.summary)}</p>${m ? '<section class="company-reactor"><div class="reactor-slot" id="entity-reactor"></div></section>' : infrastructure(e)}${configuration ? `<h3>Configuration: ${esc(configuration.name)}</h3><p>${esc(configuration.description)}</p>` : ""}<h3>How it works</h3><p>${esc(e.mechanism)}</p>${m ? `<button data-goto-machine="${m}" data-fast="${m === "direct-laser" && (/fast/.test(e.variant) || e.canonicalId === "hb11")}">Explore this mechanism ↗</button>` : ""}${fuelDetails(e)}<h3>Evidence ledger</h3>${e.claims.map((c) => `<div class="ledger">${evidenceLabels(c)}<p>${esc(c.displayText || c.text)}</p>${c.date ? `<p class="detail-meta">${esc(c.dateRole)}: ${esc(c.date)}</p>` : ""}${citations(c.sourceIds)}</div>`).join("")}<h3>Locations</h3>${e.locations.map((s) => `<div class="ledger"><h4>${esc(s.name)}</h4><p>${esc(human(s.role))} · ${esc(s.status)}<br>${esc(s.place || "Site not selected")}</p>${citations(s.sourceIds)}</div>`).join("")}<h3>Financing</h3>${financingSummary(e)}${e.funding.map((f) => `<div class="ledger"><b>${esc(f.amountLabel)} · ${esc(financingType(f))}</b><p>${esc(f.date || "Undated")} · ${esc(f.displayScope || f.scope)}</p>${citations(f.sourceIds)}</div>`).join("")}<h3>Assessment · what remains</h3>${e.assessment.map((a) => `<div class="ledger"><p>${esc(a.displayText || a.text)}</p>${citations(a.sourceIds)}</div>`).join("")}<p class="quiet">Company announcements are attributed, and future targets are listed separately from measured results</p>`,
+    `<div class="detail-meta">${esc(human(e.role))} · snapshot 22 Oct 2026</div>
+    <h2>${esc(e.name)}</h2>
+    ${configuration ? `<p class="entity-reactor-type"><span>Reactor type</span><strong>${esc(configuration.name)}</strong></p>` : ""}
+    <p>${esc(e.displaySummary || e.summary)}</p>
+    ${m ? '<section class="company-reactor"><div class="reactor-slot" id="entity-reactor"></div></section>' : infrastructure(e)}
+    ${configuration ? `<h3>${esc(configuration.name)}</h3><p>${esc(configuration.description)}</p>` : ""}
+    ${e.mechanism ? `<h3>How it works</h3><p>${esc(e.mechanism)}</p>` : ""}
+    ${configuration ? `<button data-goto-machine="${m}" data-fast="${!!options?.fastIgnition}">Explore the reactor family in 3D →</button>` : ""}
+    ${fuelDetails(e)}
+    <h3>Evidence ledger</h3>
+    ${e.claims.map((c) => `<div class="ledger">${evidenceLabels(c)}<p>${esc(c.displayText || c.text)}</p>${c.date ? `<p class="detail-meta">${esc(c.dateRole)}: ${esc(c.date)}</p>` : ""}${citations(c.sourceIds)}</div>`).join("")}
+    <h3>Locations</h3>
+    ${e.locations.map((s) => `<div class="ledger"><h4>${esc(s.name)}</h4><p>${esc(human(s.role))} · ${esc(s.status)}<br>${esc(s.place || "Site not selected")}</p>${citations(s.sourceIds)}</div>`).join("")}
+    <h3>Financing</h3>
+    ${financingSummary(e)}
+    ${e.funding.map((f) => `<div class="ledger"><b>${esc(f.amountLabel)} · ${esc(financingType(f))}</b><p>${esc(f.date || "Undated")} · ${esc(f.displayScope || f.scope)}</p>${citations(f.sourceIds)}</div>`).join("")}
+    ${e.assessment.length ? "<h3>Assessment · what remains</h3>" : ""}
+    ${e.assessment.map((a) => `<div class="ledger"><p>${esc(a.displayText || a.text)}</p>${citations(a.sourceIds)}</div>`).join("")}
+    ${e.role !== "public" ? '<p class="quiet">Company announcements are attributed, and future targets are listed separately from measured results.</p>' : ""}`,
   );
-  if (m) {
-    const options = getEntityReactorOptions(e);
-    mountReactor($("#entity-reactor"), options?.id || m, options || {});
-  }
+  if (m) mountReactor($("#entity-reactor"), options?.id || m, options || {});
 }
 function comparisonRecord(claim) {
   return `<div class="comparison-record">${evidenceLabels(claim)}<p>${esc(claim.displayText || claim.text)}</p>${claim.date ? `<p class="comparison-date">${esc(claim.dateRole)}: ${esc(claim.date)}</p>` : ""}<details class="comparison-sources"><summary>Sources</summary>${citations(claim.sourceIds)}</details></div>`;
@@ -1263,7 +1247,7 @@ function riskQuestions() {
     const sourceIds = [...new Set([...story.sourceIds, ...checks.flatMap(r => r.sourceIds)])];
     const toggleId = `risk-toggle-${t.id}`;
     const panelId = `risk-panel-${t.id}`;
-    return `<h3 class="risk-heading" style="--risk-column:${(i % 2) + 1}"><button class="risk-toggle" id="${toggleId}" data-risk-toggle="${t.id}" aria-expanded="false" aria-controls="${panelId}"><span class="number">${String(i + 1).padStart(2, "0")}</span><span>${esc(t.label)}</span></button></h3>
+    return `<h3 class="risk-heading"><button class="risk-toggle" id="${toggleId}" data-risk-toggle="${t.id}" aria-expanded="false" aria-controls="${panelId}"><span class="number">${String(i + 1).padStart(2, "0")}</span><span>${esc(t.label)}</span></button></h3>
       <section class="risk-panel" id="${panelId}" aria-labelledby="${toggleId}" hidden>
         <div class="engineering-story engineering-${story.layout}">
           <div class="engineering-copy"><h4>${esc(story.title)}</h4><p class="engineering-lead">${esc(story.lead)}</p>${story.paragraphs.map(p => `<p>${esc(p)}</p>`).join("")}${story.note ? `<p class="engineering-point">${esc(story.note)}</p>` : ""}</div>
@@ -1273,26 +1257,15 @@ function riskQuestions() {
         <details class="risk-references"><summary>Sources · ${sourceIds.length}</summary><div class="citation">${citations(sourceIds)}</div></details>
       </section>`;
   });
-  $("#risk-questions").innerHTML = topics
-    .reduce((rows, topic, i) => {
-      if (i % 2 === 0) rows.push([]);
-      rows.at(-1).push(topic);
-      return rows;
-    }, [])
-    .map((row) => `<div class="risk-group">${row.join("")}</div>`)
-    .join("");
+  $("#risk-questions").innerHTML = topics.join("");
 }
 function toggleRisk(button) {
   const opening = button.getAttribute("aria-expanded") !== "true";
-  const top = button.getBoundingClientRect().top;
   $$(".risk-toggle").forEach((b) => {
     const active = b === button && opening;
     b.setAttribute("aria-expanded", String(active));
     document.getElementById(b.getAttribute("aria-controls")).hidden = !active;
   });
-  // Keep the activated heading in place when a panel above it closes.
-  const shift = button.getBoundingClientRect().top - top;
-  if (Math.abs(shift) > 1) window.scrollBy({ top: shift, behavior: "instant" });
   markChapter();
 }
 
@@ -1339,20 +1312,58 @@ function glossaryDetail() {
   );
 }
 function fuelDetail() {
-  const fuelNames = {
-    "D-T": "deuterium–tritium",
-    "D-D": "deuterium–deuterium",
-    "D-He3": "deuterium–helium-3",
-    "p-B11": "proton–boron-11",
-  };
+  const columns = ["Fuel pair", "Main products", "Why use it?", "Main challenge"];
+  const rows = data.fuels.map(fuel => {
+    const copy = fuelCopy[fuel.name];
+    const products = copy.products.map(esc).join(' <em>or</em> ');
+    const cells = [products, esc(copy.benefit), esc(copy.challenge)];
+    return `<tr>
+      <th scope="row"><div class="fuel-identity">${fuelPairDrawing(fuel.name)}
+        <div><strong>${esc(copy.symbol)}</strong>${esc(copy.name)}</div>
+      </div></th>
+      ${cells.map((cell, i) => `<td><span class="fuel-field" aria-hidden="true">${columns[i+1]}</span>${cell}</td>`).join("")}
+    </tr>`;
+  });
   modal(
     "FUEL CHOICES",
-    `<h2>Fusion fuels</h2><div class="fuel-grid">${data.fuels.map((f) => `<article><h3>${esc(f.name)}${fuelNames[f.name] ? ` <span class="fuel-name">(${esc(fuelNames[f.name])})</span>` : ""}</h3><p><strong>${esc(f.label)}</strong></p><p>${esc(f.benefits)}</p><p><strong>The difficulty:</strong> ${esc(f.challenges)}</p>${citations(f.sourceIds)}</article>`).join("")}</div>`,
+    `<div class="fuel-comparison">
+      <div class="fuel-heading"><h2>Fusion fuels</h2>
+        <div class="fuel-key"><span>Proton</span><span>Neutron</span></div>
+      </div>
+      <table aria-label="Four fusion fuels and their main reaction products">
+        <thead><tr>${columns.map(name => `<th scope="col">${name}</th>`).join("")}</tr></thead>
+        <tbody>${rows.join("")}</tbody>
+      </table>
+      <div class="fuel-sources"><strong>Sources</strong>${citations(data.fuels.flatMap(f => f.sourceIds))}</div>
+    </div>`,
   );
 }
 document.addEventListener("click", (e) => {
-  const b = e.target.closest("button,[data-cluster]");
+  const b = e.target.closest("button,[data-cluster],a[data-goto-machine],.hero-explore");
   if (!b) return;
+  if (b.dataset.gotoMachine || b.matches(".hero-explore")) {
+    // Preserve ordinary link behavior for a new tab or window.
+    if (b.tagName === "A" && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) return;
+    e.preventDefault();
+    const picker = $("#approach-select");
+    if ($("#detail-dialog").open) {
+      lastFocus = picker;
+      $("#detail-dialog").close();
+    }
+    // Only the illustration and profile links specify a particular machine.
+    if (b.dataset.gotoMachine) {
+      fastIgnition = b.dataset.fast === "true";
+      selectMachine(b.dataset.gotoMachine);
+    }
+    setMachineMode("cutaway");
+    // A repeat visit may already have #machines in the URL. Always position
+    // the actual controls and model below the sticky chapter bar.
+    if (location.hash !== "#machines") history.pushState(null, "", "#machines");
+    picker.focus({ preventScroll: true });
+    const top = scrollY + $(".machine-picker").getBoundingClientRect().top;
+    window.scrollTo({ top: top - $(".site-header").getBoundingClientRect().bottom - 12, behavior: "instant" });
+    return;
+  }
   if (b.dataset.lesson) {
     scenario = { ...learningScenarios[b.dataset.lesson] };
     calcControls();
@@ -1442,7 +1453,20 @@ document.addEventListener("click", (e) => {
   if (b.dataset.open === "hero-diagram") {
     modal(
       "TOKAMAK CUTAWAY",
-      `<h2>Magnetic confinement</h2><p class="overview-scroll-hint">Scroll sideways to inspect the whole diagram.</p><div class="expanded-cycle expanded-overview" tabindex="0" role="region" aria-label="Enlarged tokamak diagram; scroll horizontally on small screens">${renderMachine("tokamak", 3, { fieldOverview: true })}</div><p>External coils and a current flowing through the plasma together create the helical magnetic field. External heating supplies energy to the plasma; the divertor below it receives heat and particles from its edge.</p>`,
+      `<h2>How a tokamak holds plasma</h2>
+      <div class="expanded-cycle expanded-overview">
+        ${renderMachine("tokamak", 3, { fieldOverview: true })}
+        <img src="./assets/tokamak.svg?v=185504f1" width="640" height="404" alt="Cutaway of a tokamak with a ring of orange plasma around a vertical copper solenoid."/>
+      </div>
+      <p>The vessel and some coils are omitted to show the plasma. The dimensions and field lines are illustrative.</p>
+      <dl class="overview-key">
+        <div><dt>Orange ring · Plasma</dt><dd>External heating gives the fuel enough energy for some nuclei to fuse.</dd></div>
+        <div><dt>Blue lines · Magnetic field</dt><dd>Charged particles spiral along twisting field lines, helping keep the hot plasma away from the walls.</dd></div>
+        <div><dt>Outer loops · Toroidal field coils</dt><dd>These magnets produce a field that runs the long way around the ring.</dd></div>
+        <div><dt>Copper column · Central solenoid</dt><dd>A changing magnetic field induces current in the plasma. That current adds the twist to the field.</dd></div>
+        <div><dt>Green ring · Divertor</dt><dd>Heat and particles leaving the plasma edge reach specially cooled targets below it.</dd></div>
+      </dl>
+      <button data-goto-machine="tokamak">Open the tokamak in 3D →</button>`,
     );
   }
   if (b.dataset.open === "glossary" && data) glossaryDetail();
@@ -1467,13 +1491,6 @@ document.addEventListener("click", (e) => {
   if (b.id === "clear-compare") {
     comparison.clear();
     atlas();
-  }
-  if (b.dataset.gotoMachine) {
-    fastIgnition = b.dataset.fast === "true";
-    updateURL({ variant: fastIgnition ? "fast-ignition" : "" });
-    $("#detail-dialog").close();
-    selectMachine(b.dataset.gotoMachine);
-    location.hash = "machines";
   }
   if (b.dataset.cluster !== undefined) selectCluster(+b.dataset.cluster);
   if (b.dataset.site) {
@@ -1555,11 +1572,10 @@ async function init() {
   boundaries();
   const options = groupedDesignOptions(approaches);
   $("#approach-select").innerHTML = options;
-  $("#hero-machine").innerHTML = renderMachine("tokamak", 3, { fieldOverview: true });
   machine();
   calcControls();
   try {
-    const response = await fetch("./data.json?v=78c838d0", { cache: "no-cache" });
+    const response = await fetch("./data.json?v=e9ff1244", { cache: "no-cache" });
     if (!response.ok) throw Error("Dataset failed to load");
     data = await response.json();
     sourceMap = new Map(data.sources.map((s) => [s.id, s]));
@@ -1662,7 +1678,7 @@ async function init() {
   } catch (e) {
     console.error(e);
     $("#atlas-content").innerHTML =
-      '<p>The dataset could not load. Reload this page, or <a href="./fusion_atlas.json?v=73f5d478">download the canonical dataset</a>.</p>';
+      '<p>The dataset could not load. Reload this page, or <a href="./fusion_atlas.json?v=37f2fb1b">download the canonical dataset</a>.</p>';
   } finally {
     anchorListeners.abort();
   }

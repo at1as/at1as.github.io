@@ -30,6 +30,25 @@ export const evidenceSortValues = {
   approach: row => row.approach,
 };
 
+// Keep the highlighted record in sync with the evidence category the
+// reader chose. An organization can have several kinds of evidence.
+export function featuredClaim(entity, category = "") {
+  if (category) return entity.claims.find(c => c.category === category);
+  return entity.claims.find(c => !/target|agreement|organization/i.test(c.category)) ||
+    entity.claims[0];
+}
+
+export function matchesSearch(entity, query) {
+  const normalize = value => value.toLowerCase().normalize("NFD")
+    .replace(/\p{M}/gu, "").replace(/[‐‑‒–—−-]/g, " ").replace(/\s+/g, " ").trim();
+  const term = normalize(query);
+  if (!term) return true;
+  const fields = [entity.name, entity.canonicalId, entity.displaySummary, entity.summary,
+    entity.approach, entity.mechanism, ...entity.locations.flatMap(l => [l.name, l.place, l.country])];
+  return normalize(fields.join(" ")).includes(term) ||
+    entity.canonicalId === term.replaceAll(" ", "");
+}
+
 export const isMappedSite = site => Number.isFinite(site.latitude) && Number.isFinite(site.longitude);
 export const isPlannedSite = site => /planned|construction/i.test(site.status || "");
 

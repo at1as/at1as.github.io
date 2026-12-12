@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { Box3, Vector3 } from "./assets/vendor/three.module.min.js";
+import { Box3, Vector3, Raycaster, DoubleSide } from "./assets/vendor/three.module.min.js";
 import { readFileSync } from "node:fs";
 import { buildReactor, applyReactorLayers } from "./reactor-geometry.js";
 import { loopFieldDirection } from "./reactor-fields.js";
@@ -14,6 +14,7 @@ const sources = new Set(data.sources.map((s) => s.id));
 let cases = 0,
   models = 0,
   infrastructure = 0;
+const checkedWindings = new Set();
 function validate(id, options = {}) {
   const model = buildReactor(id, options),
     content = getReactorContent(id, options);
@@ -31,7 +32,9 @@ function validate(id, options = {}) {
   );
   if (options.experimental)
     assert.ok(
-      !ids.has("blanket"),
+      options.entityId === "iter"
+        ? content.parts.find(p => p.id === "blanket")?.name === "Shielding blanket"
+        : !ids.has("blanket"),
       `${id}: research device must not get a plant blanket`,
     );
   // Hiding hardware must also remove solid equipment in mixed systems such as
@@ -135,6 +138,21 @@ function validate(id, options = {}) {
     }
   });
   const group = (partId) => model.parts.find((p) => p.id === partId)?.object;
+  const meshes = (partId) => group(partId)?.children || [];
+  const rays = (partId) => meshes(partId)
+    .filter(m => m.geometry.type === "CylinderGeometry" && m.userData.layer === "flow")
+    .map(m => [-1, 1].map(sign => new Vector3(0, sign * m.geometry.parameters.height / 2, 0)
+      .applyMatrix4(m.matrixWorld)));
+  function intersects([start, end], objects) {
+    const ray = new Raycaster(start, end.clone().sub(start).normalize(), 0, start.distanceTo(end));
+    return objects.some(mesh => {
+      const previous = mesh.material.side;
+      mesh.material.side = DoubleSide;
+      const crossed = ray.intersectObject(mesh, false).length > 0;
+      mesh.material.side = previous;
+      return crossed;
+    });
+  }
   const paths = (partId) =>
     group(partId)
       ?.children.filter((m) => m.geometry.type === "TubeGeometry")
@@ -143,6 +161,36 @@ function validate(id, options = {}) {
     assert.ok(paths("coils").length);
     for (const path of paths("coils"))
       assert.ok(path.closed, `${id}: open magnet winding`);
+    const layout = id + (options.variant || "");
+    if (!checkedWindings.has(layout)) {
+      checkedWindings.add(layout);
+      // Exclude decorative winding seams and panel edges.
+      const windings = meshes("coils")
+        .filter(m => m.geometry.type === "TubeGeometry" && !m.userData.trim)
+        .map(m => ({
+          bounds: new Box3().setFromObject(m),
+          points: m.geometry.parameters.path.getPoints(120),
+          radius: m.geometry.parameters.radius,
+        }));
+      for (const [i, a] of windings.entries()) {
+        for (const b of windings.slice(i + 1)) {
+          if (!a.bounds.intersectsBox(b.bounds)) continue;
+          const spacing = (a.radius + b.radius) ** 2;
+          assert.ok(!a.points.some(p => b.points.some(q => p.distanceToSquared(q) < spacing)),
+            `${layout}: overlapping coil windings`);
+        }
+      }
+    }
+    const targets = meshes("exhaust").filter(m => m.geometry.type === "TubeGeometry");
+    for (const ray of rays("heating"))
+      assert.ok(!intersects(ray, meshes("coils")), `${id}: heating beam blocked by winding`);
+    assert.ok(rays("exhaust").length);
+    for (const segment of rays("exhaust"))
+      assert.ok(intersects(segment, targets), `${id}: exhaust misses divertor`);
+    if (options.variant === "planar_coil_stellarator") {
+      const sizes = paths("coils").map(p => new Box3().setFromPoints(p.points).getSize(new Vector3()).length());
+      assert.ok(sizes.some(s => s > 3) && sizes.some(s => s < 1), "Thea needs encircling and shaping coils");
+    }
   }
   if (id === "tokamak" || id === "spherical") {
     const lines = paths("field");
@@ -150,6 +198,16 @@ function validate(id, options = {}) {
       `${id}: the illustrated two-turn field should meet itself`);
   }
   if (id === "spherical") {
+    const minRadius = mesh => {
+      const p = mesh.geometry.attributes.position;
+      let radius = Infinity;
+      for (let i = 0; i < p.count; i++)
+        radius = Math.min(radius, Math.hypot(p.getX(i), p.getZ(i)));
+      return radius;
+    };
+    const wall = minRadius(meshes("vessel")[0]);
+    assert.ok(minRadius(meshes("coils")[0]) + 0.1 < wall, "Spherical center stack overlaps wall");
+    if (ids.has("blanket")) assert.ok(wall < minRadius(meshes("blanket")[0]));
     const plasmaBounds = new Box3().setFromObject(group("plasma"));
     const divertorBounds = new Box3();
     for (const mesh of group("exhaust").children.filter(
@@ -183,6 +241,12 @@ function validate(id, options = {}) {
     });
   }
   if (id === "beam-frc" || id === "pulsed-frc") {
+    const core = meshes("plasma")[0];
+    const injectors = rays("injector");
+    assert.ok(injectors.length, `${id}: missing injection paths`);
+    for (const ray of injectors)
+      assert.ok(!intersects(ray, [...meshes("coils"), ...meshes("vessel")]),
+        `${id}: injector blocked by coil or vessel`);
     const fieldPaths = paths("field");
     assert.ok(
       fieldPaths.some((p) => p.closed) && fieldPaths.some((p) => !p.closed),
@@ -194,11 +258,72 @@ function validate(id, options = {}) {
         `${id}: axial field must reverse between outer and inner legs`,
       );
       for (const p of path.getPoints(100))
-        assert.ok(
-          Math.hypot(p.y, p.z) > 0.08,
-          `${id}: closed flux surface collapses onto axis`,
-        );
+        assert.ok(Math.hypot(p.y, p.z) > 0.08 &&
+          p.clone().divide(core.scale).length() < core.geometry.parameters.radius,
+          `${id}: closed flux must remain inside the plasma and clear of the axis`);
     }
+  }
+  if (id === "mirror" && options.experimental)
+    assert.ok(!ids.has("collector"), "WHAM should omit the proposed power collector");
+  if (id === "z-pinch") {
+    assert.ok(rays("exhaust").length, "Z-pinch needs an exhaust path");
+    for (const ray of rays("exhaust"))
+      assert.ok(!intersects(ray, [...meshes("electrodes"), ...meshes("capacitors")]),
+        "Z-pinch exhaust blocked by electrode or power lead");
+  }
+  if (id === "magnetized-target" && group("drivers").userData.driverType === "mechanical") {
+    for (const ray of rays("drivers"))
+      assert.ok(!intersects(ray, meshes("blanket")), "Mechanical driver blocked by blanket tile");
+    for (const ray of rays("injector"))
+      assert.ok(!intersects(ray, meshes("liner")), "Plasma injection path blocked by liner");
+    const loops = paths("plasma");
+    for (const [i, a] of loops.entries())
+      for (const b of loops.slice(i + 1)) {
+        const samples = b.getPoints(100);
+        assert.ok(a.getPoints(100).every(p => samples.every(q => p.distanceTo(q) > 0.04)),
+          "Illustrated field lines cross inside magnetized target");
+      }
+  }
+  if (id.endsWith("-laser")) {
+    const radius = meshes("target")[0].geometry.parameters.radius;
+    for (const ray of [...rays("drivers"), ...rays("ignition")])
+      assert.ok(!intersects(ray, [...meshes("blanket"), ...meshes("vessel")]),
+        `${id}: beam obstructed by blanket or chamber`);
+    const illumination = id === "direct-laser" ? rays("drivers") : rays("hohlraum");
+    assert.ok(illumination.length && illumination.every(([, end]) => Math.abs(end.length() - radius) < 1e-6),
+      `${id}: illumination must arrive at capsule surface`);
+    if (id === "direct-laser") {
+      const sum = new Vector3();
+      for (const [a] of rays("drivers")) sum.add(a.normalize());
+      assert.ok(sum.length() < 1e-5, "Direct-drive illustration is unbalanced");
+    }
+  }
+  const active = (partId, time) => {
+    model.update(time);
+    return meshes(partId).some(m => m.userData.tracer && m.material.opacity > 0);
+  };
+  if (ids.has("ignition")) {
+    assert.ok(active("drivers", 1) && !active("ignition", 1));
+    assert.ok(!active("drivers", 3.5) && active("ignition", 3.5));
+  }
+  if (id === "hybrid-laser") {
+    assert.ok(active("drivers", 1) && !active("hohlraum", 1));
+    assert.ok(!active("drivers", 3.5) && active("hohlraum", 3.5));
+    assert.ok(active("drivers", 6) && !active("hohlraum", 6));
+  }
+  if (id === "hybrid-ignition" || id === "pulsed-power") {
+    assert.ok(paths("field").some(p => p.closed), "Missing azimuthal pinch field");
+    assert.ok(meshes("liner").some(m => m.geometry.type === "CylinderGeometry"));
+    if (id === "hybrid-ignition")
+      assert.ok(meshes("target").some(m => m.geometry.type === "CylinderGeometry" && m.geometry.parameters.openEnded),
+        "FLARE must show a cylindrical shell");
+    if (ids.has("coils")) {
+      assert.ok(paths("coils").some(p => !p.closed && p.getPoint(0).y < 0 && p.getPoint(1).y > 0),
+        "MagLIF needs an axial field through the fuel");
+    }
+    for (const ray of [...rays("heating"), ...rays("ignition")])
+      assert.ok(!intersects(ray, meshes("target").filter(m => m.userData.layer === "structure")),
+        `${id}: axial access blocked`);
   }
   if (
     id === "z-pinch" ||
@@ -220,7 +345,7 @@ function validate(id, options = {}) {
             );
           else
             assert.ok(
-              mesh.position.length() >= 0.37,
+              mesh.position.length() >= meshes("target")[0].geometry.parameters.radius - 1e-9,
               `${id}: drive path continues inside the capsule`,
             );
         });

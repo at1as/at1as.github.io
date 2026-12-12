@@ -26,7 +26,7 @@
     />
     <meta
       property="og:image"
-      content="https://www.jasonwillems.com/sites/fusion/share-card.png?v=20261123"
+      content="https://www.jasonwillems.com/sites/fusion/share-card.png?v=20261211"
     />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
@@ -52,7 +52,7 @@
     />
     <meta
       name="twitter:image"
-      content="https://www.jasonwillems.com/sites/fusion/share-card.png?v=20261123"
+      content="https://www.jasonwillems.com/sites/fusion/share-card.png?v=20261211"
     />
     <script type="application/ld+json">
       {
@@ -65,7 +65,7 @@
             "name": "The paths to fusion power — Fusion Atlas",
             "description": "Explore how fusion machines work, what experiments have demonstrated, and the engineering between a fusion reaction and electricity on the grid.",
             "inLanguage": "en",
-            "dateModified": "2026-11-23",
+            "dateModified": "2026-12-11",
             "author": {
               "@type": "Person",
               "name": "Jason Willems",
@@ -73,7 +73,7 @@
             },
             "primaryImageOfPage": {
               "@type": "ImageObject",
-              "url": "https://www.jasonwillems.com/sites/fusion/share-card.png?v=20261123",
+              "url": "https://www.jasonwillems.com/sites/fusion/share-card.png?v=20261211",
               "width": 1200,
               "height": 630
             },
@@ -94,9 +94,9 @@
     <script id="analytics-config" type="application/json">{"measurementId":"G-Q5N6H3PVG2","hostname":"www.jasonwillems.com"}</script>
     <script src="./analytics.js?v=44b6982c" defer></script>
     <link rel="icon" href="./assets/icon.svg?v=246fcd8f" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css?v=82ec66b6" />
-    <link rel="stylesheet" href="./reactor-explorer.css?v=981c77f2" />
-    <script type="module" src="./app.js?v=4a847f3b"></script>
+    <link rel="stylesheet" href="./styles.css?v=678069fa" />
+    <link rel="stylesheet" href="./reactor-explorer.css?v=42ce0d1d" />
+    <script type="module" src="./app.js?v=bf6c2cf8"></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -115,33 +115,37 @@
       <section class="hero wrap">
         <div class="hero-text">
           <p class="eyebrow">
-            <span class="live-dot"></span> AN INTERACTIVE GUIDE TO FUSION ENERGY
+            <span class="live-dot"></span> AN INTERACTIVE GUIDE TO FUSION
           </p>
           <h1>The paths to <em>fusion power.</em></h1>
           <p class="hero-deck">
-            Reactor designs, experimental results, and the engineering of fusion
-            power
+            Why is it so hard to turn fusion into electricity?
+            Follow the energy from the fuel to the grid.
           </p>
           <div class="hero-actions">
-            <a class="hero-learn" href="#learn">Learn the Basics</a>
-            <a class="hero-explore" href="#machines">Explore the Machines</a>
+            <a class="hero-explore" href="#machines">Explore 15 designs in 3D</a>
+            <a class="hero-learn" href="#learn">Learn the basics</a>
           </div>
           <div class="snapshot">
             <div class="snapshot-dates">
-              <span>Page updated <strong><time datetime="2026-11-23">23 Nov 2026</time></strong></span>
+              <span>Page updated <strong><time datetime="2026-12-11">11 Dec 2026</time></strong></span>
               <span>Research cutoff <strong><time datetime="2026-10-22">22 Oct 2026</time></strong></span>
             </div>
-            <span>42 organizations · 15 reactor configurations</span>
+            <a class="hero-evidence" href="#landscape">Compare evidence from 42 organizations <span aria-hidden="true">→</span></a>
           </div>
         </div>
         <figure class="hero-figure">
           <div class="figure-top">
-            <span>TOKAMAK · MAGNETIC CONFINEMENT</span>
-            <button data-open="hero-diagram" aria-label="Enlarge the tokamak cutaway">Enlarge ↗</button>
+            <span>Tokamak<span class="hero-method"> · Magnetic confinement</span></span>
+            <button type="button" data-open="hero-diagram" aria-haspopup="dialog">Diagram key <span aria-hidden="true">↗</span></button>
           </div>
-          <div id="hero-machine"></div>
+          <div id="hero-machine">
+            <img src="./assets/tokamak.svg?v=185504f1" width="640" height="404" fetchpriority="high"
+              alt="Tokamak cutaway with blue magnetic field lines twisting around a ring of hot orange plasma. The front coils and vessel are omitted." />
+          </div>
           <figcaption>
-            Magnetic fields confine a ring-shaped plasma in a tokamak
+            <span class="hero-key"><span>Plasma</span><span>Magnetic field</span></span>
+            <a class="tokamak-link" href="?approach=tokamak#machines" data-goto-machine="tokamak">Open the tokamak in 3D <span aria-hidden="true">→</span></a>
           </figcaption>
         </figure>
       </section>
@@ -150,12 +154,11 @@
           <p class="eyebrow">01 / THE BASICS</p>
           <h2>From fusion reactions to electricity</h2>
           <p>
-            Fusion joins light atomic nuclei into heavier ones, releasing energy.
-            Fully fusing one gram of <strong>deuterium</strong> and
-            <strong>tritium</strong> (D–T)—two forms of hydrogen—releases roughly
-            as much energy as burning eight tonnes of oil. No plant has delivered
-            net fusion electricity to the grid yet, but researchers and private
-            teams are pursuing it as a steady, low-carbon power source.
+            Fusion releases energy when light atomic nuclei join. One gram of a
+            <strong>deuterium</strong>–<strong>tritium</strong> (D–T) mixture,
+            fully fused, releases roughly as much energy as burning eight tonnes
+            of oil. Fusion could supply steady, low-carbon power, but no plant
+            has delivered net fusion electricity to the grid yet.
           </p>
         </div>
         <div class="reaction-layout">
@@ -172,11 +175,13 @@
             ><button id="reaction-play" class="play">Play ▷</button>
           </div>
           <div class="reaction-visual">
-            <div class="panel-label">
-              DEUTERIUM + TRITIUM
-              <span id="reaction-scale-note">Particles not to scale</span>
+            <div class="reaction-illustration">
+              <div class="panel-label">
+                DEUTERIUM + TRITIUM
+                <span id="reaction-scale-note"></span>
+              </div>
+              <div id="reaction-scene"></div>
             </div>
-            <div id="reaction-scene"></div>
             <div
               class="reaction-caption"
               id="reaction-caption"
@@ -187,12 +192,12 @@
         </div>
         <div class="fusion-fuels-bar">
           <p>
-            <strong>Why D–T?</strong> It reacts most readily at the lowest
-            temperatures of any fusion fuel, though its energetic neutrons damage materials and
-            require breeding tritium from lithium.
+            <strong>Why D–T?</strong> It fuses readily at lower temperatures than
+            other candidate fuels. Its fast neutrons damage reactor materials,
+            but they can also turn lithium into fresh tritium.
           </p>
           <div class="learning-actions">
-            <button data-open="fuels">Compare all 4 fuels ↗</button>
+            <button data-open="fuels" aria-haspopup="dialog">Compare 4 fuels ↗</button>
             <button data-open="glossary">Glossary ↗</button>
           </div>
         </div>
@@ -203,21 +208,21 @@
               <span class="disclosure-teaser">Fission vs. fusion, today’s global electricity mix, and rising AI demand</span>
             </div>
           </summary>
-          <p class="nuclear-comparison-intro">Today’s nuclear plants run on <strong>fission</strong>; <strong>fusion</strong> power is still experimental. Both tap energy stored in atomic nuclei.</p>
+          <p class="nuclear-comparison-intro">Today’s nuclear plants run on <strong>fission</strong>. <strong>Fusion</strong> power is still experimental. Both tap energy stored in atomic nuclei.</p>
           <div class="nuclear-comparison">
             <article class="nuclear-card nuclear-card-fission">
               <span class="nuclear-status">Supplies electricity today</span>
               <h4>Fission splits heavy nuclei</h4>
               <img
                 class="nuclear-reaction"
-                src="./assets/fission-reaction.svg?v=6e2e9361"
+                src="./assets/fission-reaction.svg?v=133e2c4e"
                 width="440" height="124"
-                alt="A neutron strikes a uranium-235 nucleus, splitting it into smaller fission products and releasing three neutrons and energy"
+                alt="In this example a neutron splits a uranium-235 nucleus into two smaller nuclei, releasing three neutrons and energy."
               />
-              <div class="nuclear-reaction-labels" aria-hidden="true"><span>Neutron + uranium-235</span><span>Smaller nuclei + 3 neutrons</span></div>
+              <div class="nuclear-reaction-labels" aria-hidden="true"><span>Neutron + uranium-235</span><span>Smaller nuclei + neutrons</span></div>
               <p>
-                A neutron splits a heavy nucleus like uranium, releasing energy
-                and additional neutrons that sustain a controlled chain reaction
+                When uranium-235 splits, it releases energy and usually two or
+                three neutrons. Those neutrons can sustain a chain reaction.
               </p>
               <p class="nuclear-caveat">
                 Spent fuel remains radioactive and needs long-term management
@@ -244,9 +249,9 @@
             </article>
           </div>
           <p class="nuclear-shared-route">
-            <strong>Familiar turbines:</strong> fission plants and most proposed
-            fusion plants turn reaction heat into steam to spin a generator
-            (sketches schematic, not to scale)
+            Fission plants and many proposed fusion plants use heat to make
+            steam. The steam spins a turbine that drives a generator.
+            (Diagrams are not to scale.)
           </p>
           <div class="fusion-benefits">
             <h4>What fusion could offer</h4>
@@ -608,15 +613,15 @@
             </ul>
           </details>
         </details>
-        <details class="history-teaser section-disclosure" open>
-          <summary>
-            <h3>Research milestones</h3>
-          </summary>
-          <div id="history-milestones"></div>
-          <div class="learning-actions">
-            <button class="timeline-cta" data-open="history">View the full timeline ↗</button>
-          </div>
-        </details>
+        <div class="history-teaser">
+          <details class="section-disclosure" open>
+            <summary><h3>Research milestones</h3></summary>
+            <div id="history-milestones"></div>
+          </details>
+          <button class="timeline-cta" data-open="history" aria-haspopup="dialog" aria-label="View full timeline">
+            <span>View full </span>timeline ↗
+          </button>
+        </div>
       </section>
       <section id="machines" class="section machines-section">
         <div class="wrap">
@@ -658,6 +663,9 @@
                   aria-controls="machine-panel-cutaway"
                   class="active"
                 >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5v5"/>
+                  </svg>
                   3D cutaway
                 </button>
                 <button
@@ -669,7 +677,12 @@
                   aria-controls="machine-panel-cycle"
                   tabindex="-1"
                 >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 7a9.5 9.5 0 1 0 1.4 7M20 2v5h-5"/>
+                    <path d="m10 8 6 4-6 4z" fill="currentColor" stroke-width="1"/>
+                  </svg>
                   Operating cycle
+                  <span id="machine-mode-count"></span>
                 </button>
               </div>
             </div>
@@ -745,9 +758,9 @@
           <p class="eyebrow">03 / ENERGY ACCOUNTING</p>
           <h2>Fusion gain and net electricity</h2>
           <p>
-            A fusion power plant must generate more electricity than it consumes.
-            Each measurement below counts a different part of the process;
-            only the whole-plant balance tells us what can reach the grid.
+            A fusion experiment can release more energy than reaches the fuel
+            while still drawing electricity from the grid. Follow the arrows
+            across each dashed line to see what each measurement counts.
           </p>
         </div>
         <details class="boundaries section-disclosure" open>
@@ -845,12 +858,12 @@
               </header>
               <div>
                 <p>
-                  In the worked model below, 500 MW of fusion generates 200 MW
+                  In this hypothetical continuous plant, 500 MW of fusion generates 200 MW
                   of gross electricity, while heating draws 100 MW and other
                   plant systems draw 50 MW.
                 </p>
                 <p class="example-equation">200 MW − 100 MW − 50 MW = +50 MW to the grid</p>
-                <p class="example-caveat"><strong>Test how easily this surplus turns negative in the power-balance model directly below</strong></p>
+                <p class="example-caveat"><strong>Try the two heating efficiencies in the continuous plasma calculator below.</strong></p>
               </div>
             </article>
           </div>
@@ -871,10 +884,10 @@
           </div>
           <div id="calc-context"></div>
           <div class="calculator-guide" id="calculator-guide">
-            <p>These examples change only the heating system’s efficiency</p>
+            <p>Both examples deliver 50 MW of heat to the plasma. Only the heating efficiency changes.</p>
             <div class="learning-actions">
-              <button data-lesson="loss">1 · Gain, but an electrical loss</button>
-              <button data-lesson="surplus">2 · Improve heating efficiency</button>
+              <button data-lesson="loss">25% heating efficiency</button>
+              <button data-lesson="surplus">50% heating efficiency</button>
             </div>
           </div>
           <div class="calculator-grid">
@@ -971,9 +984,9 @@
               <h2>Organizations and projects</h2>
             </div>
             <p>
-              Research programs, reactor developers, and suppliers, with
-              reported experiments, design studies, and future targets
-              identified separately
+              Compare research programs, reactor developers and suppliers.
+              Each claim is labeled so you can distinguish experimental results
+              from design studies and future targets.
             </p>
           </div>
           <details class="approach-overview section-disclosure">
@@ -1091,27 +1104,23 @@
       <section class="section takeaway-section" aria-labelledby="takeaway-title">
         <div class="wrap takeaway-body">
           <p class="eyebrow">WHERE FUSION STANDS</p>
-          <h2 id="takeaway-title">Real physics progress, unsolved plant engineering</h2>
+          <h2 id="takeaway-title">Can a fusion plant keep delivering power?</h2>
           <p>
-            Fusion is no longer purely a physics question. NIF has produced
-            burning plasmas and repeatedly cleared target gain above one,
-            reaching 4.13 in April 2025. High-temperature superconducting
-            magnets have shrunk tokamak designs. The twenty-six private
-            developers in this atlas, spread across ten countries, are pursuing
-            all fifteen of its reactor configurations, and four of them each
-            report a billion dollars or more in funding. Commonwealth Fusion
-            Systems is targeting 2027 for SPARC to produce more fusion power
-            than the heating it receives.
+            No fusion plant has yet supplied net electricity to the grid.
+            NIF has produced burning plasmas and repeatedly released more
+            energy than its lasers delivered to the target, reaching a gain of
+            4.13 in April 2025. In 2027, Commonwealth Fusion Systems aims
+            to produce more fusion power in SPARC than it supplies as plasma
+            heating. High-temperature superconducting magnets make this
+            compact tokamak possible.
           </p>
           <p>
-            Turning those reactions into reliable electricity is a different
-            problem. No machine has yet delivered net electricity to the grid,
-            closed a tritium fuel cycle at plant scale, or shown that chamber
-            walls and optics can survive years of neutron bombardment while
-            being serviced quickly enough to keep costs competitive. Those are
-            the hurdles the next generation of machines is being built to clear.
-            Fusion is not yet a solved energy source, but it has become an
-            engineering race.
+            The 26 developers in this atlas span 10 countries and all 15
+            reactor designs. Four report at least $1 billion each in funding.
+            For a D–T plant, two questions remain open at commercial scale.
+            Can it breed and recover enough tritium to replace what it burns?
+            How often will neutron damage force shutdowns to replace chamber
+            walls or laser optics, and what will that downtime cost?
           </p>
         </div>
       </section>
@@ -1123,7 +1132,7 @@
             </summary>
             <div class="sources-content">
               <p class="sources-snapshot snapshot-dates">
-                <span>Page updated <strong><time datetime="2026-11-23">23 Nov 2026</time></strong></span>
+                <span>Page updated <strong><time datetime="2026-12-11">11 Dec 2026</time></strong></span>
                 <span>Research cutoff <strong><time datetime="2026-10-22">22 Oct 2026</time></strong></span>
               </p>
               <p>Targeted corrections were applied on 12 Nov and 23 Nov 2026 for fuel metadata, financing citations, CFS’s October CHIPS Act letter of intent, and OMEGA direct-drive milestones. Other evidence stays at the 22 Oct 2026 cutoff.</p>
@@ -1143,6 +1152,14 @@
               </p>
               <h3>Scope and limitations</h3>
               <p>
+                The 11 Dec model review revised the machine illustrations and
+                component notes. Each cutaway illustrates a confinement or
+                compression method. Profiles can share the same geometry.
+                Small targets are enlarged, and a single view can combine
+                multiple stages. The paths show direction and sequence.
+                They do not predict field strength, particle motion or gain.
+              </p>
+              <p>
                 This atlas covers 42 organizations and 15 reactor
                 configurations, selected for architectural variety and disclosed
                 milestones rather than as an exhaustive census. Profiles link
@@ -1155,7 +1172,7 @@
                 currencies, dates, revisions, and conditions.
               </p>
               <div class="sources-downloads">
-                <a href="./fusion_atlas.json?v=73f5d478" download
+                <a href="./fusion_atlas.json?v=37f2fb1b" download
                   >Download the dataset ↓</a
                 >
                 <a href="./research-report.md?v=d56b5e6d" download
@@ -1190,7 +1207,7 @@
         Built by <a href="https://www.jasonwillems.com">Jason Willems</a> ·
         <a href="/sites/">More visual explorations ↗</a>
       </p>
-      <span>Page updated 23 Nov 2026 · Research cutoff 22 Oct 2026</span>
+      <span>Page updated 11 Dec 2026 · Research cutoff 22 Oct 2026</span>
     </footer>
     <dialog id="detail-dialog" aria-labelledby="detail-title">
       <div class="dialog-toolbar">

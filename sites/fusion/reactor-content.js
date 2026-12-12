@@ -85,8 +85,8 @@ const torusParts = (spherical = false) => [
     "coils",
     "Field coils",
     "Build the surrounding magnetic field",
-    "External coils create the toroidal part of the field around the chamber. Combined with the field produced by plasma current, this gives the confining field its twist.",
-    "Magnets need space for structure, cooling, and protection as magnetic forces grow.",
+    "Blue coils wrap around the chamber to produce the field around the torus. The copper rings above and below help shape and position the plasma. Current in the plasma contributes to the field’s twist.",
+    "High-temperature superconductors can enable stronger fields in a compact tokamak. The magnets still need space for structural support, cooling and shielding.",
     ["plasma", "solenoid"],
   ),
   part(
@@ -561,7 +561,7 @@ const MODELS = {
     title: "Inside hybrid fast ignition",
     subtitle: "Electrical compression, then a separate spark",
     overview:
-      "An engineered multi-shell fuel package separates compression from the later rapid ignition stage. First Light’s FLARE concept develops the fuel system within a wider partner-supplied plant.",
+      "First Light’s proposed FLARE system compresses a cylindrical fuel package with magnetic pressure. A separate laser pulse would heat a small region of the compressed fuel.",
     parts: [
       vessel(["drivers", "target"]),
       part(
@@ -576,23 +576,23 @@ const MODELS = {
         "drivers",
         "Electrical compression driver",
         "Squeeze the engineered fuel package",
-        "An electrical driver compresses the multi-shell target. The intended compression limits premature heating before the separate ignition step.",
+        "A current runs along the outer metal liner. The magnetic field it generates drives the liner inward, compressing the fuel package.",
         "Compression tests alone do not demonstrate ignition or target gain.",
-        ["capacitors", "target"],
+        ["capacitors", "liner", "field"],
       ),
       part(
         "target",
         "Multi-shell fuel package",
         "Shape compression around the D–T fuel",
-        "The fuel package controls how the drive compresses the fuel.",
+        "A dense shell surrounds a cylinder of D–T fuel. As the outer metal liner collapses, it drives the shell inward and compresses the fuel.",
         "Fuel-system performance must be validated with the complete drive sequence.",
-        ["drivers", "ignition", "plasma"],
+        ["liner", "ignition", "plasma"],
       ),
       part(
         "ignition",
-        "Separate ignition stage",
+        "Ignition laser",
         "Rapidly heat already compressed fuel",
-        "A distinct rapid heating step is intended to initiate burn after compression. Its separation from compression defines the fast-ignition approach.",
+        "At peak compression, a short laser pulse would heat part of the fuel through the end of the cylinder. This late heating step is what makes the concept fast ignition.",
         "Successful ignition must follow the validated compression stage.",
         ["target", "plasma"],
       ),
@@ -715,6 +715,9 @@ const MODELS = {
 };
 
 // Additional explorable systems shared by closely related configurations.
+MODELS["hybrid-ignition"].parts.splice(3, 0,
+  ...MODELS["pulsed-power"].parts.filter((p) => ["field", "liner"].includes(p.id)),
+);
 for (const id of ["tokamak", "spherical"]) {
   MODELS[id].parts.splice(
     3,
@@ -798,6 +801,21 @@ const normalize = (value) =>
     .replaceAll(" ", "_")
     .replaceAll("-", "_");
 const PATCHES = {
+  iter: {
+    sources: ["PHY_022", "PHY_019"],
+    note: "ITER includes a shielding blanket and plans to test tritium breeding in selected modules. The full breeding blanket of a power plant is outside this experiment.",
+    parts: {
+      blanket: {
+        name: "Shielding blanket",
+        role: "Shield the vessel and magnets",
+        description: "Water-cooled modules line the vessel and remove heat. Dedicated test modules will study how lithium can produce tritium for future plants.",
+        challenge: "The first wall must tolerate heat and neutron exposure while allowing access for heating and diagnostics.",
+      },
+    },
+  },
+  first_light: {
+    note: "FLARE is a proposed cylindrical system. Electrical compression and laser ignition occur at different stages. The cutaway combines both stages.",
+  },
   cfs: {
     sources: ["MAG_CFS_SPARC", "MAG_CFS_ARC", "MAG_CFS_MAGNET"],
     note: "Approach concept spanning SPARC and the proposed ARC plant. The blanket is a future ARC system, not a component claimed for SPARC.",
@@ -816,13 +834,13 @@ const PATCHES = {
   },
   thea: {
     sources: ["MAG_THEA_EOS", "MAG_THEA_HELIOS", "MAG_THEA_CANIS"],
-    note: "Thea’s concept uses individually controlled planar coils to synthesize a three-dimensional field.",
+    note: "Large planar coils encircle the plasma. The smaller coils shape the field locally. The counts and spacing here are illustrative.",
     parts: {
       coils: {
-        name: "Planar coil array",
-        role: "Synthesize a field with controlled currents",
+        name: "Planar coil arrays",
+        role: "Create and shape the magnetic field",
         description:
-          "An array of simple planar coils surrounds the chamber. Individually controlled currents combine to create the three-dimensional stellarator field.",
+          "Large blue coils encircle the plasma and supply the main field around the torus. Smaller silver coils tile the surface around the vessel. Adjusting their currents shapes the field in three dimensions.",
         challenge:
           "Many controlled coils must produce the required magnetic geometry while leaving room for plant systems.",
       },
@@ -1056,7 +1074,7 @@ export function getReactorContent(id, options = {}) {
         "coils",
         "Fuel magnetization",
         "Establish a field before compression",
-        "The MagLIF architecture magnetizes the fuel before the liner implodes. This preconditioning is a feature of this architecture rather than every pulsed-power concept.",
+        "These coils apply a field along the cylinder through the fuel before compression. The separate pinch field circles the liner when the drive current flows.",
         "Magnetization, preheat, and liner compression must operate together.",
         ["target", "liner"],
       ),
@@ -1080,7 +1098,8 @@ export function getReactorContent(id, options = {}) {
       id,
     );
     parts = parts.filter(
-      (p) => p.id !== "blanket" && !(laser && p.id === "injector"),
+      (p) => (p.id !== "blanket" || entityId === "iter") && !(laser && p.id === "injector") &&
+        !(id === "mirror" && p.id === "collector"),
     );
   }
   const valid = new Set(parts.map((p) => p.id));

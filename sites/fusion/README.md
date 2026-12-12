@@ -27,14 +27,13 @@ python3 scripts/check-seo.py --site-dir /tmp/fusion-atlas-production
 ```sh
 python3 sites/fusion/_extract.py
 python3 sites/fusion/_validate.py
+node sites/fusion/_assets.mjs   # regenerate illustrations with rsvg-convert after artwork edits
 node sites/fusion/_test.mjs
 node sites/fusion/_reactor-test.mjs
 node sites/fusion/_map-test.mjs
 node sites/fusion/_atlas-exploration-test.mjs
 node sites/fusion/_comparison-guidance-test.mjs
-node sites/fusion/_assets.mjs
 node sites/fusion/_version.mjs   # after any runtime edit; `--check` verifies
-rsvg-convert sites/fusion/share-card.svg -o sites/fusion/share-card.png
 JEKYLL_ENV=production bundle exec ruby -E UTF-8 -S jekyll build
 make check-seo
 ```
@@ -44,13 +43,13 @@ The validator checks the archived handoff, guarded corrections, canonical relati
 ## Experience
 
 - Six narrated reaction/plant stages, manual steps and opt-in playback.
-- The interactive 3D model opens directly in Machine explorer. Its configuration menu groups the fifteen designs by the same four families used in the atlas. The expandable operating sequence shares the selection and menu order. The 3D model supports orbit, zoom, camera presets, selectable components, focused inspection, assembly separation, isolation, layer controls, and opt-in animated energy paths. A component inspector explains each system, its engineering challenge, connected systems, and sources.
+- Machine explorer opens on the 3D cutaway. The operating cycle tab uses the same selection across fifteen designs in four families. Readers can rotate the model, select components, isolate them, separate the assembly, toggle layers and trace the paths. The inspector explains each component and links to related systems and sources. See the [model review](./_model-review.md) for the accuracy checks and remaining simplifications.
 - Company profiles include 39 relevant concept models with architecture-specific content and geometry where supported, including planar coil arrays, helical windings, patterned HTS surfaces, and separate fast ignition. Three enabling-infrastructure profiles use interactive system flows instead. Experimental machines omit future plant blankets and target supply systems. The General Fusion profile shows the LM26 solid-liner mechanism with theta-pinch coils, separate from the generic mechanical-driver plant concept.
 - Five energy boundaries, experimental/target anchors, continuous and pulsed teaching models, and a separate attributed Inertia model. Two continuous-plasma examples hold fusion power and Q constant while changing heating efficiency, showing an electrical loss and surplus. Pulsed modes show the targets required per day at the selected firing rate. In Inertia mode, other demand is **MJ per shot**, multiplied by repetition rate.
 - Selected published results with compatible metric views and original reported precision. No inferred success rate.
-- Forty-two organizations, filters, evidence table, three-organization comparison, 83 site-role records and 71 financing observations. Shared site records are joined once; distinct roles can share a physical location. Three records remain intentionally unmapped.
+- The directory includes 42 organizations, 121 claims, 83 site-role records and 72 financing observations. Readers can compare up to three organizations. Distinct roles can share a physical location. Three records remain intentionally unmapped. Financing counts include only organizations with a matching observation.
 - Comparison aligns answers by question, keeping the selected organizations together under each question on mobile. `comparison-content.js` explicitly selects relevant evidence, technical milestones, and plant/electricity targets from the reviewed ledger; it does not infer strength or rank by recency. Organization assessments and sourced approach-level context are labeled separately. Commercial-plant context applies to developers and STEP, not experimental facilities or suppliers. Complete evidence and financing ledgers remain expandable.
-- Six themes of engineering questions, full history, 176 searchable sources in a section collapsed by default (eight initial references, with search and an option to show all), a 24-term glossary, ordinary source links and source detail dialogs that preserve the underlying profile.
+- Six themes of engineering questions, full history, 179 searchable sources in a section collapsed by default (eight initial references, with search and an option to show all), a 24-term glossary, ordinary source links and source detail dialogs that preserve the underlying profile.
 - Deep links preserve approach, fast-ignition variant, filters, financing currency/accounting basis/sort, selected organization and comparison. “Copy scenario link” includes model inputs. Closing a detail dialog clears the entity query.
 
 The directory opens with six examples spanning different approaches and roles. Readers can expand all 42 organizations or filter the full directory. Text and downloadable research remain available if JavaScript fails; interactive diagrams, filtering and the map require JavaScript. The map has a synchronized accessible list. No animation starts automatically; reduced-motion preferences disable smooth scrolling and any CSS motion.
@@ -64,7 +63,7 @@ trackpad pinch zoom around the pointer; ordinary wheel scrolling moves the page.
 
 ## Editorial boundaries
 
-Snapshot: **22 October 2026, America/Los_Angeles**. The dataset preserves the supplied research cutoff. Targeted corrections reviewed on **12 November 2026** add fuel context and explicit financing-summary citations; they do not represent a full source refresh. Source review dates may extend to that correction date, while historical evidence and publication dates remain bounded by the original research cutoff. The publication review checked central physics claims, selected company evidence and architecture descriptions against primary sources; it did not reproduce experiments or turn the snapshot into a live feed. Observations, models, precursor results, organizational events and targets retain labels. Date precision and roles survive all evidence views. Currency, funding type, approximations, conditions and revisions survive the financing table; no sector aggregate is computed.
+The research cutoff remains **22 October 2026, America/Los_Angeles**. Targeted corrections on 12 and 23 November covered fuel context, financing sources, the CFS letter of intent and OMEGA results. The 11 December review updated illustrations, explanations and navigation. It also restored missing dollar figures in the text of the CFS financing record, preserving the stored amount and conditional status. Observations, models, precursor results, organizational events and targets retain their labels and date precision. Financing records preserve currency, funding type, approximations, conditions and revisions. The atlas does not compute a sector total.
 
 All diagrams and 3D models are original educational concepts, not device CAD or reconstructions, and are not to scale. Part positions and mechanical details are illustrative. Small targets are enlarged for inspection. SVGs are conceptual, not to scale. Timing is presentational. Company architectures with special constraints retain their profile explanation: planar-coil stellarators, Xcimer hybrid drive, First Light FLARE, laser fast ignition, and Fuse's test device versus proposed energy concept.
 
@@ -74,20 +73,23 @@ All diagrams and 3D models are original educational concepts, not device CAD or 
 
 ## Assets
 
-The landing illustration is generated by `tokamak-overview.js`. Magnets, plasma,
-field paths, and the annular divertor share an orthographic projection and depth
-ordering. Blue denotes magnetic field, orange plasma, mint heating/exhaust, and
-grey magnets. The vessel and foreground coils are omitted for visibility. Field
-lines illustrate a q = 3/2 flux surface; this is not a magnetic-equilibrium model,
-and the separatrix, X-point, and divertor target geometry are simplified.
+`tokamak-overview.js` defines the orthographic projection, geometry and labels.
+`_assets.mjs` draws the cutaway once as `assets/tokamak.svg`. The page can show
+it while the JavaScript loads. Clicking the illustration opens the tokamak in
+the 3D explorer. The separate diagram key explains the components in text and
+adds callouts where there is room. The blue field lines illustrate two turns
+around the torus per turn around the plasma cross-section (q = 2), matching
+the operating sequence. The vessel and some foreground coils are omitted.
+The plasma boundary, exhaust geometry and field pitch are illustrative.
 
 The geometry review uses [ITER's magnet description](https://www.iter.org/machine/magnets),
 [divertor placement](https://www.iter.org/machine/divertor),
 [external heating explanation](https://www.iter.org/machine/supporting-systems/external-heating-systems),
 and [CEA's magnetic-confinement explanation](https://irfm.cea.fr/en/physics-of-fusion/magnetic-confinement/).
-`_assets.mjs` reuses this model for the 1200 × 630 social card, omitting the fine
-callouts and enlarging the machine for feed-size readability. Open Graph and
-Twitter metadata both point to the generated PNG.
+The 1200 × 675 Projects preview (`project-card.png`) pairs the name with the machine.
+The description and action are live text in `sites/index.html`. The 1200 × 630
+social preview (`share-card.svg` and `share-card.png`) carries the full title and
+the 3D invitation for readers who encounter it outside the Projects page.
 
 Three.js **0.180.0** is vendored locally under `assets/vendor/`, together with its MIT license. No CDN requests or external model downloads are required.
 

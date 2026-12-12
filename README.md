@@ -7,7 +7,7 @@ This site is built with [Jekyll](https://jekyllrb.com/) and hosted on GitHub Pag
 ## Features
 
 - Responsive design for all device sizes
-- Interactive travel map showing countries visited and lived in
+- Interactive travel map showing places I’ve visited and called home
 - Talks section for presentations and speaking engagements
 - Blog with Markdown support for easy content creation
 

@@ -150,7 +150,7 @@
     {
       "id": "COR_CFS_CHIPS",
       "url": "https://www.nist.gov/news-events/news/2026/10/department-commerce-announces-letters-intent-4-companies-389-million-rd",
-      "title": "Department of Commerce Announces Letters of Intent with 4 Companies for  Million in R&D Awards",
+      "title": "Department of Commerce Announces Letters of Intent With 4 Companies for $389 Million of R&D Awards",
       "publisher": "National Institute of Standards and Technology",
       "published_date": "2026-10-22",
       "accessed_at": "2026-11-23",
@@ -159,7 +159,7 @@
       "source_type": "government_funding_announcement",
       "access_quality": "search_retrieval",
       "claims": [
-        "Proposed up to  million CHIPS and Science Act R&D letter of intent with Commonwealth Fusion Systems for fusion power electronics, RF plasma heating, diagnostics, and radiation-hardened controls; federal government takes a minority non-voting equity stake upon award."
+        "Proposed up to $85 million CHIPS and Science Act R&D letter of intent with Commonwealth Fusion Systems for fusion power electronics, RF plasma heating, diagnostics, and radiation-hardened controls; federal government takes a minority non-voting equity stake upon award."
       ],
       "aliases": []
     },
@@ -1084,7 +1084,7 @@
           "display": "$4.0B capital raised, July 2026",
           "latest_cumulative_event_id": "cfs_2026_total",
           "latest_round_event_id": "cfs_2026_round",
-          "caveat": "Financing is not evidence of electricity production; exclude PPAs from capital totals. October 2026 CHIPS LOI up to M is conditional, not closed equity.",
+          "caveat": "Financing is not evidence of electricity production; exclude PPAs from capital totals. October 2026 CHIPS LOI up to $85M is conditional, not closed equity.",
           "source_ids": [
             "MAG_CFS_FUND_2026"
           ]
@@ -1657,7 +1657,7 @@
       "currency": "USD",
       "amount_usd": 85000000,
       "event_type": "government_equity_award",
-      "qualifier": "Up to  million proposed in a non-binding CHIPS Act R&D letter of intent for fusion power electronics, RF heating, and diagnostics; definitive award pending, with a minority non-voting government equity stake.",
+      "qualifier": "Up to $85 million proposed in a non-binding CHIPS Act R&D letter of intent for fusion power electronics, RF heating, and diagnostics; definitive award pending, with a minority non-voting government equity stake.",
       "includes_prior": false,
       "source_ids": [
         "COR_CFS_CHIPS"

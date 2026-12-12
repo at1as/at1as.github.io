@@ -909,6 +909,48 @@ dialog:has(.company-reactor) {
 .reactor-legend .energy:before {
   background: #a0e4cd;
 }
+.reactor-legend .xray:before {
+  background: #ffda93;
+}
+.reactor-scale {
+  position: absolute;
+  top: 10px;
+  left: 14px;
+  color: #b9cbd4;
+  font-size: 11px;
+  pointer-events: none;
+}
+.reactor-stage [data-action="read"] {
+  display: none;
+}
+.reactor-stage [data-action="show-layers"] {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: 90%;
+  min-height: 44px;
+  background: #152936;
+  color: #ffe0bd;
+  font-size: 12px;
+}
+@media (max-width: 760px) {
+  .reactor-stage [data-action="read"]:not([hidden]) {
+    display: block;
+    position: absolute;
+    top: 6px;
+    left: 8px;
+    max-width: calc(100% - 16px);
+    background: #152936;
+    color: #ffe0bd;
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+  .reactor-stage:has([data-action="read"]:not([hidden])) .reactor-scale {
+    display: none;
+  }
+}
 @media (max-width: 760px) {
   .reactor-parts {
     grid-template-columns: 1fr 1fr;
@@ -1028,7 +1070,7 @@ dialog:has(.company-reactor) {
   background: transparent;
 }
 .machine-mode-tabs {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 4px;
   padding: 3px;
@@ -1038,28 +1080,50 @@ dialog:has(.company-reactor) {
   flex-shrink: 0;
 }
 .machine-mode-tabs button {
-  min-height: 34px;
-  padding: 6px 14px;
-  border: 1px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 7px 18px;
+  border: 1px solid #456173;
   border-radius: 4px;
-  background: transparent;
-  color: #a6c0cd;
-  font-size: 12px;
-  font-weight: 500;
+  background: #1a3243;
+  color: #f1f6f8;
+  font-size: 14px;
+  font-weight: 600;
   line-height: 1.25;
   white-space: nowrap;
   transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
+.machine-mode-tabs svg {
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  color: #ffb07c;
+}
+#machine-mode-count {
+  padding-left: 9px;
+  border-left: 1px solid currentColor;
+  font-size: 12px;
+  font-weight: 500;
+  opacity: .85;
+}
 .machine-mode-tabs button:hover {
-  background: #192d3b;
-  color: #eef5f8;
+  background: #2a4759;
+  border-color: #ffb07c;
 }
 .machine-mode-tabs button.active {
-  background: #254050;
-  border-color: #56798b;
-  color: #f5f7f2;
-  box-shadow: 0 1px 4px #0004;
+  background: #ffb17c;
+  border-color: #ffc8a3;
+  color: #101c29;
 }
+.machine-mode-tabs .active svg { color: inherit; }
 .machine-mode-tabs button:focus-visible {
   outline: 2px solid #ffae7a;
   outline-offset: 2px;
@@ -1345,6 +1409,8 @@ dialog:has(.company-reactor) {
   margin: 0;
 }
 @media (max-width: 1000px) {
+  #machine-mode-count { display: none; }
+  .machine-picker-group { flex-basis: 280px; }
   .machine-picker {
     gap: 10px 12px;
   }
@@ -1385,14 +1451,15 @@ dialog:has(.company-reactor) {
   }
   .machine-mode-tabs {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr 1.16fr;
     width: 100%;
   }
   .machine-mode-tabs button {
-    min-height: 40px;
-    padding: 8px 10px;
-    text-align: center;
+    padding: 8px 3px;
+    gap: 5px;
+    font-size: clamp(12px, 3.4vw, 14px);
   }
+  .machine-mode-tabs svg { width: 17px; height: 17px; }
   .reactor-explorer .reactor-explode input {
     min-height: 32px;
   }

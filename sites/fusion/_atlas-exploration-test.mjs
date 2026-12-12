@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  sortAtlasRows, fundingSortValues, evidenceSortValues, mapSiteCounts, isMappedSite,
+  sortAtlasRows, fundingSortValues, evidenceSortValues, mapSiteCounts, isMappedSite, matchesSearch, featuredClaim,
 } from "./atlas-exploration.js";
 
 const rows = [
@@ -45,6 +45,14 @@ console.log("PASS: numeric and chronological sorting, unknowns last, stable ties
 
 const { matchesFuel, selectedSites, readFundingState, fundingURLState, hasFundingFilters } = await import('./atlas-exploration.js');
 const byId = Object.fromEntries(snapshot.entities.map(e => [e.canonicalId, e]));
+assert.ok(matchesSearch(byId.w7x, "Wendelstein 7–X"));
+assert.ok(matchesSearch(byId.w7x, "W7-X"));
+assert.ok(matchesSearch(byId.nif, "NIF"));
+assert.ok(matchesSearch(byId.first_light, "FLARE"));
+assert.ok(!matchesSearch(byId.wham, "LM26"));
+for (const e of snapshot.entities)
+  for (const claim of e.claims)
+    assert.equal(featuredClaim(e, claim.category).category, claim.category);
 assert.deepEqual(snapshot.entities.filter(e => e.role === 'public' && matchesFuel(e, 'D-T')).map(e => e.canonicalId),
   ['nif', 'jet', 'iter', 'omega', 'step', 'best']);
 assert.ok(matchesFuel(byId.nif, 'D-T'), 'NIF must remain visible under its experimental fuel');

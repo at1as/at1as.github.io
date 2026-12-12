@@ -2,7 +2,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // Mobile menu toggle
   const mobileMenuToggle = document.querySelector('.mobile-menu-toggle');
   const siteNav = document.querySelector('.site-nav');
-  let isMobile = window.innerWidth <= 768;
+  const mobileNav = window.matchMedia('(max-width: 768px), (max-width: 48rem)');
 
   function setMobileMenuOpen(open) {
     if (!mobileMenuToggle || !siteNav) return;
@@ -17,14 +17,16 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
-  // Close mobile menu when clicking outside
-  document.addEventListener('click', function(event) {
+  function closeMenuIfOutside(event) {
     if (siteNav && siteNav.classList.contains('active') &&
         !event.target.closest('.site-nav') &&
         !event.target.closest('.mobile-menu-toggle')) {
       setMobileMenuOpen(false);
     }
-  });
+  }
+
+  document.addEventListener('click', closeMenuIfOutside);
+  document.addEventListener('focusin', closeMenuIfOutside);
 
   document.addEventListener('keydown', function(event) {
     if (event.key === 'Escape' && siteNav && siteNav.classList.contains('active')) {
@@ -33,19 +35,8 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   });
 
-  // Close mobile menu when window is resized above mobile breakpoint
-  // Use debounced resize handler to prevent forced reflows
-  let resizeTimer;
-  window.addEventListener('resize', function() {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(function() {
-      const newIsMobile = window.innerWidth <= 768;
-      if (newIsMobile !== isMobile) {
-        isMobile = newIsMobile;
-        if (!isMobile && siteNav && siteNav.classList.contains('active')) {
-          setMobileMenuOpen(false);
-        }
-      }
-    }, 150);
+  // Clear the open state when the full navigation returns.
+  mobileNav.addEventListener('change', function(event) {
+    if (!event.matches) setMobileMenuOpen(false);
   });
 });
