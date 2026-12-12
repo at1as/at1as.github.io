@@ -1,0 +1,82 @@
+record_id,action,v04_strict,v04_reference,v04_broader,v05_strict,v05_reference,v05_broader,reason
+K001,REVIEWED_RETAINED,CORRECT,CORRECT,CORRECT,CORRECT,CORRECT,CORRECT,The archived chapter gives a broader end-of-century window than the retrospective’s 1998 estimate.
+K002,LOCATOR_UPDATED,CORRECT,CORRECT,CORRECT,CORRECT,CORRECT,CORRECT,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K003,EVIDENCE_FOLLOWUP,PARTIAL,LATE,LATE,PARTIAL,LATE,LATE,Check adoption of computing in clothing separately from watches and jewelry.
+K004,LOCATOR_UPDATED,WRONG,WRONG,PARTIAL,WRONG,WRONG,PARTIAL,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K005,VERDICT_CHANGED,PARTIAL,CORRECT,CORRECT,PARTIAL,PARTIAL,CORRECT,"The book makes distinct claims about whole devices and electronic memory. Balanced includes internal motors but disregards external buttons. The two phone generations are examples, not a census of device designs."
+K006,EVIDENCE_FOLLOWUP,WRONG,LATE,LATE,WRONG,LATE,LATE,Compare the stock of devices in use against sales of new devices.
+K007,LOCATOR_UPDATED,PARTIAL,PARTIAL,LATE,PARTIAL,PARTIAL,LATE,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K008,REVIEWED_RETAINED,LATE,CORRECT,CORRECT,LATE,CORRECT,CORRECT,Apple reported two billion app downloads by September 2009. That supports actual distribution in one category. Usage across all four media and the share delivered wirelessly remain open.
+K009,REVIEWED_RETAINED,PARTIAL,CORRECT,CORRECT,PARTIAL,CORRECT,CORRECT,Every new iMac shipped with a wireless keyboard and mouse in October 2009. That is direct evidence of cable displacement on one product line. It does not measure the whole market.
+K010,LOCATOR_UPDATED,PARTIAL,CORRECT,CORRECT,PARTIAL,CORRECT,CORRECT,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K011,LOCATOR_UPDATED,WRONG,WRONG,PARTIAL,WRONG,WRONG,PARTIAL,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K012,LOCATOR_UPDATED,PARTIAL,PARTIAL,LATE,PARTIAL,PARTIAL,LATE,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K013,VERDICT_CHANGED,PARTIAL,CORRECT,CORRECT,PARTIAL,LATE,CORRECT,"A shipping product establishes capability. For routine use, the US survey is a proxy for reading habits. It groups different screen types and cannot isolate every publication format on electronic paper."
+K014,LOCATOR_UPDATED,WRONG,PARTIAL,CORRECT,WRONG,PARTIAL,CORRECT,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K016,CARRIED_FORWARD,PARTIAL,LATE,LATE,PARTIAL,LATE,LATE,Outside the targeted source review. Existing assessment retained.
+K017,CARRIED_FORWARD,PARTIAL,LATE,LATE,PARTIAL,LATE,LATE,Outside the targeted source review. Existing assessment retained.
+K018,CARRIED_FORWARD,PARTIAL,CORRECT,CORRECT,PARTIAL,CORRECT,CORRECT,Outside the targeted source review. Existing assessment retained.
+K019,LOCATOR_UPDATED,WRONG,WRONG,PARTIAL,WRONG,WRONG,PARTIAL,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K020,LOCATOR_UPDATED,PARTIAL,PARTIAL,LATE,PARTIAL,PARTIAL,LATE,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K021,CARRIED_FORWARD,PENDING,PENDING,PENDING,PENDING,PENDING,PENDING,Outside the targeted source review. Existing assessment retained.
+K022,CARRIED_FORWARD,PENDING,PENDING,PENDING,PENDING,PENDING,PENDING,Outside the targeted source review. Existing assessment retained.
+K023,CARRIED_FORWARD,PENDING,PENDING,PENDING,PENDING,PENDING,PENDING,Outside the targeted source review. Existing assessment retained.
+K024,LOCATOR_UPDATED,PENDING,PENDING,PENDING,PENDING,PENDING,PENDING,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K026,REVIEWED_RETAINED,WRONG,PARTIAL,LATE,WRONG,PARTIAL,LATE,The difference between readings is whether vehicle-based automation earns credit toward the specified road-control system.
+K027,LOCATOR_UPDATED,WRONG,WRONG,WRONG,WRONG,WRONG,WRONG,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K028,LOCATOR_UPDATED,PENDING,PENDING,PENDING,PENDING,PENDING,PENDING,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K029,LOCATOR_UPDATED,PARTIAL,PARTIAL,PARTIAL,PARTIAL,PARTIAL,PARTIAL,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K030,LOCATOR_UPDATED,WRONG,PARTIAL,PARTIAL,WRONG,PARTIAL,PARTIAL,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K031,LOCATOR_UPDATED,WRONG,WRONG,PARTIAL,WRONG,WRONG,PARTIAL,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K032,LOCATOR_UPDATED,PENDING,PENDING,PENDING,PENDING,PENDING,PENDING,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K033,LOCATOR_UPDATED,LATE,LATE,LATE,LATE,LATE,LATE,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K034,REVIEWED_RETAINED,WRONG,WRONG,WRONG,WRONG,WRONG,WRONG,"We score the $1,000 synopsis and 1999 article. Chapter 10 and note 2 instead give $4,000 for neural computation. The 2005 Q&A gives 10 quadrillion calculations per second in 2020. Ordinary floating-point throughput is an editorial proxy. The alternative book price is unscored."
+K035,LOCATOR_UPDATED,PENDING,PENDING,PENDING,PENDING,PENDING,PENDING,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K036,CARRIED_FORWARD,PENDING,PENDING,PENDING,PENDING,PENDING,PENDING,Outside the targeted source review. Existing assessment retained.
+K037,CARRIED_FORWARD,PENDING,PENDING,PENDING,PENDING,PENDING,PENDING,Outside the targeted source review. Existing assessment retained.
+K038,CARRIED_FORWARD,PENDING,PENDING,PENDING,PENDING,PENDING,PENDING,Outside the targeted source review. Existing assessment retained.
+K039,CARRIED_FORWARD,CORRECT,CORRECT,CORRECT,CORRECT,CORRECT,CORRECT,Outside the targeted source review. Existing assessment retained.
+K040,CARRIED_FORWARD,PARTIAL,PARTIAL,PARTIAL,PARTIAL,PARTIAL,PARTIAL,Outside the targeted source review. Existing assessment retained.
+K041,VERDICT_CHANGED,PARTIAL,CORRECT,CORRECT,PARTIAL,PARTIAL,CORRECT,The source specifies diagnosis across two classes of conditions. A fall is an event. A rhythm classification is one screening function. Ownership surveys cover wearables of all kinds.
+K042,CARRIED_FORWARD,PENDING,PENDING,PENDING,PENDING,PENDING,PENDING,Outside the targeted source review. Existing assessment retained.
+K043,CARRIED_FORWARD,PENDING,PENDING,PENDING,PENDING,PENDING,PENDING,Outside the targeted source review. Existing assessment retained.
+K044,CARRIED_FORWARD,PENDING,PENDING,PENDING,PENDING,PENDING,PENDING,Outside the targeted source review. Existing assessment retained.
+K045,CARRIED_FORWARD,PENDING,PENDING,PENDING,PENDING,PENDING,PENDING,Outside the targeted source review. Existing assessment retained.
+K046,VERDICT_CHANGED,PARTIAL,CORRECT,CORRECT,PARTIAL,LATE,CORRECT,"The display condition applies across the size range. Balanced accepts a wearable clip as a small accessory and treats 220 pixels per inch as high resolution for its time. The 2010 example is a documented bound, not proof of priority."
+K047,REVIEWED_RETAINED,WRONG,WRONG,PARTIAL,WRONG,WRONG,PARTIAL,Chapter 10 specifies near-universal road coverage and automatic highway control. The earlier majority-of-driving threshold was editorial. The miss stands under the chapter’s stated scope.
+K048,VERDICT_CHANGED,PARTIAL,LATE,LATE,PARTIAL,PARTIAL,LATE,"The 2009 passage describes common use. The 2019 restatement concerns availability for common pairs. App installs combine text, camera and voice modes. They cannot identify the share using live spoken translation."
+K049,LOCATOR_UPDATED,PENDING,PENDING,PENDING,PENDING,PENDING,PENDING,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K050,REVIEWED_RETAINED,PARTIAL,CORRECT,CORRECT,PARTIAL,CORRECT,CORRECT,"In 2018, 53% of Canadian internet users had a smart home device. TVs accounted for much of that reach. Just 9% reported a smart thermostat. This supports embedded computing at home, with large differences between devices."
+K051,REVIEWED_RETAINED,PARTIAL,LATE,LATE,PARTIAL,LATE,LATE,"In Q3 2017, 3D NAND first supplied over half of NAND capacity shipped. This establishes scale in memory, while leaving the share of general-purpose processors unresolved."
+K052,LOCATOR_UPDATED,LATE,CORRECT,CORRECT,LATE,CORRECT,CORRECT,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K053,LOCATOR_UPDATED,PARTIAL,LATE,CORRECT,PARTIAL,LATE,CORRECT,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K054,LOCATOR_UPDATED,CORRECT,CORRECT,CORRECT,CORRECT,CORRECT,CORRECT,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K055,REVIEWED_RETAINED,LATE,LATE,LATE,LATE,LATE,LATE,Earlier camera demonstrations could move the date if reliable owner recognition is documented. The 2017 example is an upper bound.
+K056,LOCATOR_UPDATED,PARTIAL,PARTIAL,LATE,PARTIAL,PARTIAL,LATE,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K057,REVIEWED_RETAINED,LATE,CORRECT,CORRECT,LATE,CORRECT,CORRECT,"In spring 2005, about 39% of 240 respondents in one Berkeley statistics course reported accessing course materials over campus wireless at least weekly. The course took part in a wireless initiative, so its figures cannot establish typical student use."
+K058,LOCATOR_UPDATED,PARTIAL,PARTIAL,PARTIAL,PARTIAL,PARTIAL,PARTIAL,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K059,REVIEWED_RETAINED,WRONG,WRONG,PARTIAL,WRONG,WRONG,PARTIAL,US consumer payment counts strengthen the earlier comparison based on retail spending. The surveys use different categories and cannot establish a global share.
+K060,REVIEWED_RETAINED,LATE,CORRECT,CORRECT,LATE,CORRECT,CORRECT,"The share of US science and engineering papers spanning universities quadrupled to 32.8% by 2005. Internationally, the share of papers with addresses over 1,000 km apart rose from about 6% in 1980 to 23% in 2009. These measures cover research teams only."
+K061,LOCATOR_UPDATED,CORRECT,CORRECT,CORRECT,CORRECT,CORRECT,CORRECT,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K062,LOCATOR_UPDATED,WRONG,PARTIAL,LATE,WRONG,PARTIAL,LATE,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K063,REVIEWED_RETAINED,CORRECT,CORRECT,CORRECT,CORRECT,CORRECT,CORRECT,"Beyond imaging, a 2006 review found computer interpretations available for nearly all US electrocardiograms. That measures availability and leaves actual reliance on the software uncertain."
+K064,VERDICT_CHANGED,PARTIAL,LATE,LATE,PARTIAL,PARTIAL,LATE,The distinction is between adoption of a database and the duration of a patient’s history. The US surveys measure provider systems and exchange. They do not follow an individual across a lifetime.
+K065,VERDICT_CHANGED,PARTIAL,PARTIAL,LATE,CORRECT,CORRECT,CORRECT,"The first sentence allows several media of choice. The next sentence about the prevalence of intelligent art software is a separate claim, outside this score."
+K066,REVIEWED_RETAINED,CORRECT,CORRECT,CORRECT,CORRECT,CORRECT,CORRECT,"In 2009 Microsoft’s Songsmith generated accompaniment for a novice singer, a direct test of automatic musical collaboration."
+K067,VERDICT_CHANGED,WRONG,PARTIAL,CORRECT,PARTIAL,CORRECT,CORRECT,The first sentence describes emergence. The following claim about widespread use in games and training has a different scope. The MIT test involved a virtual object rather than direct skin contact.
+K068,LOCATOR_UPDATED,WRONG,WRONG,PARTIAL,WRONG,WRONG,PARTIAL,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K069,VERDICT_CHANGED,LATE,LATE,LATE,PARTIAL,LATE,LATE,Balanced combines survey evidence of routine video use with handset specifications. The US survey covers conferencing and personal calls on multiple device types. It cannot measure resolution in actual handset calls.
+K070,LOCATOR_UPDATED,WRONG,WRONG,LATE,WRONG,WRONG,LATE,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K071,LOCATOR_UPDATED,WRONG,WRONG,WRONG,WRONG,WRONG,WRONG,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K072,LOCATOR_UPDATED,PARTIAL,PARTIAL,LATE,PARTIAL,PARTIAL,LATE,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K073,LOCATOR_UPDATED,PARTIAL,CORRECT,CORRECT,PARTIAL,CORRECT,CORRECT,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K074,LOCATOR_UPDATED,WRONG,WRONG,WRONG,WRONG,WRONG,WRONG,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K075,LOCATOR_UPDATED,WRONG,PARTIAL,PARTIAL,WRONG,PARTIAL,PARTIAL,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K076,REVIEWED_RETAINED,PARTIAL,CORRECT,CORRECT,PARTIAL,CORRECT,CORRECT,The passage concerns whether meetings need proximity. The reference population is an editorial choice. The evidence does not measure the share of all meetings that could move online.
+K078,LOCATOR_UPDATED,WRONG,WRONG,PARTIAL,WRONG,WRONG,PARTIAL,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K079,LOCATOR_UPDATED,WRONG,WRONG,WRONG,WRONG,WRONG,WRONG,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K080,LOCATOR_UPDATED,PARTIAL,PARTIAL,CORRECT,PARTIAL,PARTIAL,CORRECT,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K081,LOCATOR_UPDATED,WRONG,WRONG,PARTIAL,WRONG,WRONG,PARTIAL,Checked the Penguin section for this paraphrase. Existing judgment retained.
+K082,VERDICT_CHANGED,LATE,CORRECT,CORRECT,PARTIAL,PARTIAL,CORRECT,"Chapter 10 separates serious attention to virtual artists from typical collaboration in human-created art. K082 retains a single record for the human collaboration forecast. The auction is evidence of a collaboration, not a measure of prevalence."
+K083,VERDICT_CHANGED,PARTIAL,CORRECT,CORRECT,PARTIAL,PARTIAL,CORRECT,The source describes a broad level of mechanistic understanding. A catalog of important pathways is real progress. This test requires neither a cure nor the ability to reverse aging.
+K084,LOCATOR_UPDATED,WRONG,PARTIAL,PARTIAL,WRONG,PARTIAL,PARTIAL,Checked the Penguin section for this paraphrase. Existing judgment retained.

@@ -1,0 +1,727 @@
+{
+  "checkedAt": "2026-12-12",
+  "scope": "Selected wording and source locators for the scorecard’s 81 editorial paraphrases. Excerpts are short, continuous fragments. Context is editorial. The outcome review date and judgments are separate.",
+  "editionNotes": "For The Age of Spiritual Machines, the text checked was the Penguin e-book (eISBN 9781101075029, Penguin edition 2000). The Archive link identifies that edition and may require borrowing. Paragraphs count nonempty text blocks after the section heading, including numbered items. The 1999 Viking printing remains unchecked. For The Singularity Is Near, the text checked was a digital transcription identifying the 2005 Viking edition. Retrospective links point to Kurzweil’s 2010 How My Predictions Are Faring. The printed page labels run two behind the PDF viewer.",
+  "records": {
+    "K001": {
+      "excerpt": "a reasonable expectation by the end of the century",
+      "source": "The Age of Intelligent Machines · 1990, archived chapter",
+      "locator": "Chapter 10, Visions, The world chess championship",
+      "url": "https://web.archive.org/web/20060116135242/http://www.kurzweilai.net/articles/art0302.html?printable=1",
+      "context": "The chapter gives a window. Kurzweil later specified 1998. The 1997 match came before either deadline.",
+      "corroboration": {
+        "label": "Kurzweil’s account of the 1998 date",
+        "url": "https://www.thekurzweillibrary.com/the-significance-of-watson-by-ray-kurzwei"
+      }
+    },
+    "K002": {
+      "excerpt": "dramatically lighter and thinner",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, The Computer Itself, ¶1",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The comparison is with notebooks ten years earlier.",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 12",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=14"
+      }
+    },
+    "K003": {
+      "excerpt": "commonly embedded in clothing and jewelry",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, The Computer Itself, ¶1",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The examples include both clothing and wearable accessories.",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 12",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=14"
+      }
+    },
+    "K004": {
+      "excerpt": "typically have at least a dozen computers",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, The Computer Itself, ¶2",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The devices also communicate over a network on the body.",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 14",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=16"
+      }
+    },
+    "K005": {
+      "excerpt": "For the most part, these truly personal computers have no moving parts.",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, The Computer Itself, ¶3",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The next sentence discusses electronic memory separately.",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 15",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=17"
+      }
+    },
+    "K006": {
+      "excerpt": "most portable computers do not have keyboards",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, The Computer Itself, ¶3",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 16",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=18"
+      }
+    },
+    "K007": {
+      "excerpt": "Most users have servers in their homes and offices",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, The Computer Itself, ¶4",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The location matters because the passage emphasizes physical control of personal files.",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 17",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=19"
+      }
+    },
+    "K008": {
+      "excerpt": "typically do not have a physical object",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, The Computer Itself, ¶6",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "Kurzweil describes how people usually receive digital goods, including books, movies and software.",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 18",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=20"
+      }
+    },
+    "K009": {
+      "excerpt": "Cables are disappearing.",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, The Computer Itself, ¶5",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The examples include input devices, displays and printers.",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 20",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=22"
+      }
+    },
+    "K010": {
+      "excerpt": "reliable, instantly available",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, The Computer Itself, ¶6",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The network is also described as ever-present and high-bandwidth.",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 21",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=23"
+      }
+    },
+    "K011": {
+      "excerpt": "The majority of text is created using continuous speech recognition",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, The Computer Itself, ¶7",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 22",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=24"
+      }
+    },
+    "K012": {
+      "excerpt": "frequently combined with animated personalities",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, The Computer Itself, ¶8",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The passage limits these interfaces to specific tasks such as purchases and information requests.",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 23",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=25"
+      }
+    },
+    "K013": {
+      "excerpt": "Books, magazines, and newspapers are now routinely read on displays",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, The Computer Itself, ¶9",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "Kurzweil describes routine reading on small screens with paper-like display qualities.",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 24",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=26"
+      }
+    },
+    "K014": {
+      "excerpt": "projects the images directly onto the user’s retinas",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, The Computer Itself, ¶10",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "This passage concerns glasses. The 2005 book also mentions contact lenses for 2010.",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 25",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=27"
+      }
+    },
+    "K016": {
+      "excerpt": "tiny devices will project auditory environments",
+      "source": "The Singularity Is Near · Viking, 2005",
+      "locator": "Chapter 6, The Impact, The 2010 Scenario",
+      "url": "https://openlibrary.org/books/OL7641290M/The_Singularity_Is_Near",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 131",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=133"
+      }
+    },
+    "K017": {
+      "excerpt": "visual-auditory virtual reality at any time",
+      "source": "The Singularity Is Near · Viking, 2005",
+      "locator": "Chapter 6, The Impact, The 2010 Scenario",
+      "url": "https://openlibrary.org/books/OL7641290M/The_Singularity_Is_Near",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 132",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=134"
+      }
+    },
+    "K018": {
+      "excerpt": "displays overlaying the real world",
+      "source": "The Singularity Is Near · Viking, 2005",
+      "locator": "Chapter 6, The Impact, The 2010 Scenario",
+      "url": "https://openlibrary.org/books/OL7641290M/The_Singularity_Is_Near",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 132",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=134"
+      }
+    },
+    "K019": {
+      "excerpt": "generally far removed from the scene",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, Warfare, ¶2",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 103",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=105"
+      }
+    },
+    "K020": {
+      "excerpt": "Warfare is dominated by unmanned intelligent airborne devices.",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, Warfare, ¶2",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The word “dominated” sets a higher bar than the existence of examples.",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 103",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=105"
+      }
+    },
+    "K021": {
+      "excerpt": "100 percent of our energy needs in 20 years",
+      "source": "Solar power to rule in 20 years, futurists say · reported remarks, February 2008",
+      "locator": "Kurzweil Library report, paragraph on the growth of solar energy",
+      "url": "https://www.thekurzweillibrary.com/solar-power-to-rule-in-20-years-futurists-say-2",
+      "context": "This wording comes from a press account quoting Kurzweil. The original recording remains unchecked."
+    },
+    "K022": {
+      "excerpt": "one billion times more powerful",
+      "source": "So what is the singularity? · 2005 Q&A, posted in 2011",
+      "locator": "Question 3",
+      "url": "https://www.writingsbyraykurzweil.com/so-what-is-the-singularity",
+      "context": "The comparison is between nonbiological intelligence created in 2045 and the combined human intelligence of Kurzweil’s own time."
+    },
+    "K023": {
+      "excerpt": "all expressed through written language",
+      "source": "Long Bets #1 · Mitchell Kapor and Ray Kurzweil, 2002",
+      "locator": "Kurzweil’s Argument, second paragraph",
+      "url": "https://longbets.org/1/",
+      "context": "Kapor wrote the negative prediction. Kurzweil took the other side, betting that a machine would pass their specified test by 2029."
+    },
+    "K024": {
+      "excerpt": "to a limited extent as repair agents in the bloodstream",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 11, Health and Medicine, ¶2",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The passage also describes scouting and a role in artificial organs."
+    },
+    "K026": {
+      "excerpt": "locks onto the control sensors",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, Business and Economics, ¶7",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The sensors are part of the highway. Local roads remain largely conventional.",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 82",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=84"
+      }
+    },
+    "K027": {
+      "excerpt": "substantially increased again, to over one hundred",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 10, Health and Medicine, ¶1",
+      "url": "https://archive.org/details/ageofspiritualma00kurz"
+    },
+    "K028": {
+      "excerpt": "now around 120 years",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 11, Health and Medicine, ¶1",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The chapter gives an approximate life expectancy."
+    },
+    "K029": {
+      "excerpt": "Most interaction with computing is through gestures",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 10, The Computer Itself, ¶7",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The passage also specifies two-way conversation in natural language."
+    },
+    "K030": {
+      "excerpt": "People routinely use three-dimensional displays",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 10, The Computer Itself, ¶2",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The displays are built into glasses or contact lenses and project onto the retina."
+    },
+    "K031": {
+      "excerpt": "widely available and fully convincing",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 10, Communication, ¶5",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The passage describes an immersive booth reproducing a range of tactile sensations."
+    },
+    "K032": {
+      "excerpt": "high-bandwidth connection to the human brain",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 11, The Computer Itself, ¶7",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The link allows computing systems to take over or extend specific brain functions."
+    },
+    "K033": {
+      "excerpt": "20 million billion calculations per second",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, The Computer Itself, ¶14, note 5",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The book counts calculations. The scorecard uses sustained LINPACK performance as a proxy.",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 29",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=31"
+      }
+    },
+    "K034": {
+      "excerpt": "$4,000 computing device (in 1999 dollars)",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 10, The Computer Itself, ¶9, note 2",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "Chapter 10 and its second note use $4,000 for 2019. Kurzweil’s 1999 article gives $1,000 for the same year. The chapter’s estimate concerns neural operations.",
+      "corroboration": {
+        "label": "Kurzweil’s 1999 Scientific American article",
+        "url": "https://www.thekurzweillibrary.com/the-coming-merging-of-mind-and-machine"
+      }
+    },
+    "K035": {
+      "excerpt": "approximately 1,000 human brains",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 11, The Computer Itself, ¶1",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The price is $1,000 in roughly 1999 dollars."
+    },
+    "K036": {
+      "excerpt": "effective models for all of the brain",
+      "source": "So what is the singularity? · 2005 Q&A, posted in 2011",
+      "locator": "Question 7",
+      "url": "https://www.writingsbyraykurzweil.com/so-what-is-the-singularity",
+      "context": "Kurzweil says the mid-2020s. The scorecard uses the end of 2026 as the cutoff for that window."
+    },
+    "K037": {
+      "source": "Axios · coverage of Kurzweil’s TED remarks, April 2018",
+      "locator": "Opening paragraph",
+      "url": "https://www.axios.com/2018/04/13/ray-kurzweil-universal-basic-income-will-arrive-in-the-2030s-1523655832",
+      "context": "Axios reports a forecast for the developed world in the early 2030s. The scorecard uses 2033 as the end of that window. The original transcript remains unchecked."
+    },
+    "K038": {
+      "source": "Axios · coverage of Kurzweil’s TED remarks, April 2018",
+      "locator": "Opening paragraph",
+      "url": "https://www.axios.com/2018/04/13/ray-kurzweil-universal-basic-income-will-arrive-in-the-2030s-1523655832",
+      "context": "Axios reports worldwide adoption by the end of the 2030s. The scorecard uses 2039 as the endpoint. The original transcript remains unchecked."
+    },
+    "K039": {
+      "excerpt": "documents will not necessarily be ordered sequentially",
+      "source": "The Age of Intelligent Machines · reprinted in How My Predictions Are Faring, 2010",
+      "locator": "Book p. 428 as cited on p. 124 of the retrospective",
+      "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=126",
+      "context": "The excerpt describes readers following connections between ideas."
+    },
+    "K040": {
+      "excerpt": "It will all depend on who controls the technology.",
+      "source": "The Age of Intelligent Machines · reprinted in How My Predictions Are Faring, 2010",
+      "locator": "Book pp. 445–447 as cited on p. 128 of the retrospective",
+      "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=130",
+      "context": "The passage considers both greater freedom of expression and stronger state control."
+    },
+    "K041": {
+      "excerpt": "diagnose both acute and chronic health conditions",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 10, Health and Medicine, ¶3",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "Kurzweil also expects widespread use and a range of recommendations and interventions."
+    },
+    "K042": {
+      "excerpt": "By 2029, you'll get back a full year.",
+      "source": "AI escape velocity · Bessemer interview, March 2024",
+      "locator": "36:56 · Longevity escape velocity",
+      "url": "https://www.bvp.com/atlas/ai-escape-velocity-a-conversation-with-ray-kurzweil",
+      "context": "The passage concerns a year of life expectancy gained per year of research progress."
+    },
+    "K043": {
+      "excerpt": "a large language model inside their brain",
+      "source": "AI escape velocity · Bessemer interview, March 2024",
+      "locator": "30:57 · Humans merging with AI",
+      "url": "https://www.bvp.com/atlas/ai-escape-velocity-a-conversation-with-ray-kurzweil",
+      "context": "The forecast concerns a direct connection in the early 2030s."
+    },
+    "K044": {
+      "excerpt": "a hundred percent within ten years",
+      "source": "AI escape velocity · Bessemer interview, March 2024",
+      "locator": "14:17 · Dynamics of exponential growth",
+      "url": "https://www.bvp.com/atlas/ai-escape-velocity-a-conversation-with-ray-kurzweil",
+      "context": "The chart in this discussion concerns renewable electricity generation. A separate 2008 forecast concerns solar energy alone."
+    },
+    "K045": {
+      "excerpt": "recreate human intelligence by the end of the 2020s",
+      "source": "So what is the singularity? · 2005 Q&A, posted in 2011",
+      "locator": "Question 20",
+      "url": "https://www.writingsbyraykurzweil.com/so-what-is-the-singularity",
+      "context": "The passage concerns both hardware and software."
+    },
+    "K046": {
+      "excerpt": "Computers with a high-resolution visual interface",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, The Computer Itself, ¶1",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "This display requirement applies across the size range, from tiny accessories to book-sized devices.",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 13",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=15"
+      }
+    },
+    "K047": {
+      "excerpt": "installed in nearly all roads",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 10, Business and Economics, ¶4",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The passage distinguishes mandatory highway automation from local driving with automated backup."
+    },
+    "K048": {
+      "excerpt": "commonly used for many language pairs",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, Communication, ¶1",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The 2009 passage concerns use. In chapter 10, Communication, ¶3, the 2019 version describes availability for common language pairs.",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 50",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=52"
+      }
+    },
+    "K049": {
+      "excerpt": "auditory communication in both directions",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 11, The Computer Itself, ¶6",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "Kurzweil expects the implants to extend beyond hearing care and connect users to a network."
+    },
+    "K050": {
+      "excerpt": "Computers are now largely invisible.",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 10, The Computer Itself, ¶1",
+      "url": "https://archive.org/details/ageofspiritualma00kurz"
+    },
+    "K051": {
+      "excerpt": "three-dimensional chips are commonly used",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, The Computer Itself, ¶12",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 27",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=29"
+      }
+    },
+    "K052": {
+      "excerpt": "about a trillion calculations per second",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, The Computer Itself, ¶14, note 4",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The passage specifies a $1,000 personal computer in 1999 dollars. The scorecard uses peak graphics performance as a proxy.",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 29",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=31"
+      }
+    },
+    "K053": {
+      "excerpt": "creating virtual parallel supercomputers with human brain hardware capacity",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, The Computer Itself, ¶14",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The proposed systems pool idle computers over the internet.",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 30",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=32"
+      }
+    },
+    "K054": {
+      "excerpt": "increasing interest in massively parallel neural nets",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, The Computer Itself, ¶15",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "Kurzweil expects interest to grow even while conventional processing remains dominant.",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 31",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=33"
+      }
+    },
+    "K055": {
+      "excerpt": "reliably identify their owners from their faces",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, The Computer Itself, ¶11",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The passage distinguishes widespread cameras from their ability to recognize the owner reliably.",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 26",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=28"
+      }
+    },
+    "K056": {
+      "excerpt": "Students of all ages typically have a computer of their own",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, Education, ¶3",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The device also weighs under a pound and has a high-resolution screen suited to reading.",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 37",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=39"
+      }
+    },
+    "K057": {
+      "excerpt": "Learning materials are accessed through wireless communication.",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, Education, ¶3",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 38",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=40"
+      }
+    },
+    "K058": {
+      "excerpt": "leaving human teachers to attend primarily to issues of motivation",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, Education, ¶4",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "Group instruction remains widespread as teachers take on more mentoring and support.",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 39",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=41"
+      }
+    },
+    "K059": {
+      "excerpt": "At least half of all transactions",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, Business and Economics, ¶3",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The passage refers to transactions generally. Retail spending is one way to estimate a narrower slice.",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 75",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=77"
+      }
+    },
+    "K060": {
+      "excerpt": "the geographic separation of work groups",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, Business and Economics, ¶5",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "Kurzweil describes a growing trend in how teams work.",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 79",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=81"
+      }
+    },
+    "K061": {
+      "excerpt": "Household robots have emerged, but are not yet fully accepted.",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, Business and Economics, ¶6",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 81",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=83"
+      }
+    },
+    "K062": {
+      "excerpt": "Telemedicine is widely used.",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, Health and Medicine, ¶2",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The next sentence includes remote exams involving touch.",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 112",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=114"
+      }
+    },
+    "K063": {
+      "excerpt": "routinely used to interpret imaging data",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, Health and Medicine, ¶3",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The passage extends beyond imaging to other diagnostic procedures.",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 113",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=115"
+      }
+    },
+    "K064": {
+      "excerpt": "Lifetime patient records are maintained in computer databases.",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, Health and Medicine, ¶4",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 115",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=117"
+      }
+    },
+    "K065": {
+      "excerpt": "a medium of choice for visual art",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, The Arts, ¶1",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The phrasing allows several media to remain popular. Collaboration with software appears in a separate sentence.",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 91",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=93"
+      }
+    },
+    "K066": {
+      "excerpt": "in collaboration with their automatic composition software",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, The Arts, ¶2",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The users in this example can create music without formal training.",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 94",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=96"
+      }
+    },
+    "K067": {
+      "excerpt": "Haptic technologies are emerging",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, Communication, ¶5",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The next sentence describes widespread use in games and training. This clause concerns the emergence of remote touch.",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 58",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=60"
+      }
+    },
+    "K068": {
+      "excerpt": "meet people with full visual realism",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, Communication, ¶6",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The forecast concerns virtual spaces replacing text chat.",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 62",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=64"
+      }
+    },
+    "K069": {
+      "excerpt": "routinely includes high-resolution moving images",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 9, Communication, ¶2",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "corroboration": {
+        "label": "Kurzweil’s 2010 retrospective, p. 52",
+        "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf#page=54"
+      }
+    },
+    "K070": {
+      "excerpt": "fully replaced with electronic devices",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 10, The Computer Itself, ¶10",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "This replacement extends to other electromechanical computing devices."
+    },
+    "K071": {
+      "excerpt": "Three-dimensional nanotube lattices are now a prevalent form of computing circuitry.",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 10, The Computer Itself, ¶10",
+      "url": "https://archive.org/details/ageofspiritualma00kurz"
+    },
+    "K072": {
+      "excerpt": "The majority of “computes” of computers",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 10, The Computer Itself, ¶11",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The threshold covers computing devoted to neural networks and genetic algorithms."
+    },
+    "K073": {
+      "excerpt": "scanning-based reverse engineering of the human brain",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 10, The Computer Itself, ¶12",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The passage also discusses learning how specialized brain regions work and applying those insights to computing."
+    },
+    "K074": {
+      "excerpt": "has replaced most lenses",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 10, The Computer Itself, ¶13",
+      "url": "https://archive.org/details/ageofspiritualma00kurz"
+    },
+    "K075": {
+      "excerpt": "calls routinely include high-resolution three-dimensional images",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 10, Communication, ¶2",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The projected images are meant to convey physical presence."
+    },
+    "K076": {
+      "excerpt": "The majority of “meetings” do not require physical proximity.",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 10, Communication, ¶2",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The claim concerns whether people need to meet in person, regardless of where they actually meet."
+    },
+    "K078": {
+      "excerpt": "Most learning is accomplished using intelligent software-based simulated teachers.",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 10, Education, ¶2",
+      "url": "https://archive.org/details/ageofspiritualma00kurz"
+    },
+    "K079": {
+      "excerpt": "Most adult human workers spend the majority of their time",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 10, Education, ¶5",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The forecast concerns both the share of workers and the share of their time spent learning."
+    },
+    "K080": {
+      "excerpt": "now ubiquitous and reliable",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 10, Business and Economics, ¶3",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The forecast covers robots that clean and handle other chores. It leaves open whether one machine does everything."
+    },
+    "K081": {
+      "excerpt": "There are very few transportation accidents.",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 10, Business and Economics, ¶4",
+      "url": "https://archive.org/details/ageofspiritualma00kurz"
+    },
+    "K082": {
+      "excerpt": "typically involve a collaboration between human and machine intelligence",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 10, The Arts, ¶1–2",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The first paragraph describes recognition of virtual artists. The second describes collaboration as typical in work by human artists."
+    },
+    "K083": {
+      "excerpt": "mechanisms underlying aging and degenerative conditions",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 10, Health and Medicine, ¶1",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The passage includes aging, cancer and heart disease."
+    },
+    "K084": {
+      "excerpt": "The vast majority of transactions include a simulated person",
+      "source": "The Age of Spiritual Machines · Penguin, 2000",
+      "locator": "Chapter 10, Business and Economics, ¶2",
+      "url": "https://archive.org/details/ageofspiritualma00kurz",
+      "context": "The simulated person has realistic animation, two-way voice communication and language comprehension."
+    }
+  }
+}

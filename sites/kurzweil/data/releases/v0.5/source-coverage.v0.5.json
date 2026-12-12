@@ -1,0 +1,45 @@
+{
+  "as_of": "2026-10-15",
+  "scope": "Targeted rereading of forecasts attributed to 1999, with a separate check on the chess deadline.",
+  "new_predictions": 0,
+  "covered_sources": [
+    {
+      "source_id": "P01",
+      "state": "SELECTED_PASSAGES_EXTRACTED_AND_OUTCOMES_REVIEWED",
+      "note": "Reprinted passages for all 38 forecasts due in 2009 were located. Self-assessed accuracy is separate from outcome evidence."
+    },
+    {
+      "source_id": "P02",
+      "state": "SELECTED_SECTIONS_CHECKED",
+      "note": "The supplied Penguin text (2000 edition) was checked for 65 forecasts attributed to 1999. The 1999 Viking print pages have not been independently verified."
+    },
+    {
+      "source_id": "P03",
+      "state": "WAGER_PROTOCOL_CHECKED"
+    },
+    {
+      "source_id": "P04",
+      "state": "SELECTED_FORECASTS_CHECKED"
+    },
+    {
+      "source_id": "P05",
+      "state": "SELECTED_TRANSCRIPT_FORECASTS_CHECKED"
+    },
+    {
+      "source_id": "P08",
+      "state": "SELECTED_PASSAGES_CHECKED",
+      "note": "An archived KurzweilAI reproduction of the chapter places a computer world champion by the end of the century. The 1998 reference comes from the later retrospective."
+    },
+    {
+      "source_id": "P09",
+      "state": "SELECTED_PASSAGES_CHECKED",
+      "note": "The publisher’s summary of chapter 10 gives $1,000. The body of the Penguin text and its second chapter note use $4,000."
+    },
+    {
+      "source_id": "P10",
+      "state": "SELECTED_PASSAGES_CHECKED",
+      "note": "Kurzweil’s 1999 article explicitly gives $1,000 for 2019. This is a distinct rendering of the book forecast."
+    }
+  ],
+  "remaining": "Verify Viking print pagination. The collection is selective and does not cover all published forecasts or all 147 retrospective items."
+}
