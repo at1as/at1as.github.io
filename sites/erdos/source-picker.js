@@ -62,17 +62,50 @@
     } catch {}
   }
 
+  function bindHelpHover(button, help) {
+    if (!help.showPopover) return;
+    let preview = false;
+    let closeTimer;
+
+    const cancelClose = () => clearTimeout(closeTimer);
+    const endPreview = () => {
+      cancelClose();
+      preview = false;
+    };
+    button.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'touch') return;
+      cancelClose();
+      if (help.matches(':popover-open')) return;
+      help.showPopover({ source: button });
+      preview = true;
+    });
+    // A click pins the preview. Subsequent clicks use native popover toggling.
+    button.addEventListener('click', event => {
+      if (!preview) return;
+      event.preventDefault();
+      endPreview();
+    });
+    help.addEventListener('beforetoggle', event => {
+      if (event.newState === 'closed') endPreview();
+    });
+    help.addEventListener('focusin', endPreview);
+    help.addEventListener('pointerenter', cancelClose);
+    for (const element of [button, help]) {
+      element.addEventListener('pointerleave', () => {
+        // Allow the pointer to cross the gap to the source links.
+        if (preview) closeTimer = setTimeout(() => help.hidePopover(), 250);
+      });
+    }
+  }
+
   window.populateErdosSourcePicker = function (picker, sources) {
     const help = document.getElementById('source-help');
     const list = help.querySelector('dl');
     const formatter = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
     const format = date => formatter.format(new Date(date + 'T00:00:00Z'));
 
-    const choices = [];
-    const primary = sources[0];
-    if (primary) choices.push({ id: primary.id, label: primary.label });
+    const choices = [...sources];
     if (sources.length > 1) choices.push({ id: 'combined', label: 'Combined' });
-    for (const source of sources.slice(1)) choices.push({ id: source.id, label: source.label });
 
     picker.replaceChildren(...choices.map(choice => new Option(choice.label, choice.id)));
 
@@ -124,6 +157,7 @@
     if (!picker.dataset.segmentBound) {
       picker.dataset.segmentBound = 'true';
       picker.addEventListener('change', () => syncState(picker, { persist: true }));
+      if (infoButton) bindHelpHover(infoButton, help);
     }
     return initial;
   };

@@ -251,7 +251,8 @@ test('Snapshot switches calendars, charts, and source citations from the problem
       const coverage = `${source.label} ${format(source.history[0].date)} – ${format(source.history.at(-1).date)}`;
       assert.ok(app.q('#source-help').textContent.includes(coverage));
     }
-    assert.deepEqual(Array.from(app.q('#snapshot-source').options, opt=>opt.value), ['bloom-tao','combined','plasma']);
+    assert.deepEqual(Array.from(app.q('#snapshot-source').options, opt => opt.value), ['bloom-tao', 'plasma', 'combined']);
+    assert.deepEqual(Array.from(app.q('.source-segments').children, button => button.textContent), ['Bloom–Tao', 'Plasma', 'Combined']);
     const latestBloom = history.snapshots.at(-1);
     const latestBloomResolved = latestBloom.statuses.proved + latestBloom.statuses.disproved + latestBloom.statuses.solved;
     assert.equal(snapshot('resolved'), latestBloomResolved.toLocaleString('en-US'));

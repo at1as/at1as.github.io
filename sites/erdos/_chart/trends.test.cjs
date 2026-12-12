@@ -121,7 +121,10 @@ test('old versioned links retain the selected source, campaign, and section', as
   try {
     assert.equal(app.w.location.search, '?source=combined&utm_source=chatgpt.com');
     assert.equal(app.w.location.hash, '#methodology');
+    assert.deepEqual(Array.from(app.q('#problem-source').options, opt => opt.value), ['bloom-tao', 'plasma', 'combined']);
+    assert.deepEqual(Array.from(app.q('.source-segments').children, button => button.textContent), ['Bloom–Tao', 'Plasma', 'Combined']);
     assert.equal(app.q('#problem-source').value, 'combined');
+    assert.equal(app.q('[data-source-option="combined"]').getAttribute('aria-pressed'), 'true');
     assert.equal(app.q('#methodology').open, true);
     assert.equal(app.q('.explorer-tabs a').getAttribute('href'), '../?source=combined');
   } finally {
