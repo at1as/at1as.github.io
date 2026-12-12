@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1000" role="group" aria-labelledby="flow-title flow-desc" data-percentages="true">
 <title id="flow-title">Erdős problems: status and Lean formalization</title>
 <desc id="flow-desc">1,221 problems divide into 587 resolved and 634 open or unresolved. Layout by D3 Sankey. Bar heights and ribbon widths are proportional to counts. A text table follows the chart.</desc>
-<metadata id="flow-source">Data: Erdős problems database contributors, maintained by Thomas Bloom and Terence Tao. Source: https://github.com/teorth/erdosproblems/blob/706c140ecbb4791e11c19b1e9196078daf2b7862/data/problems.yaml. Snapshot: 2026-11-24. Visualization: Jason Willems. Layout: D3 Sankey.</metadata>
+<metadata id="flow-source">Data: Erdős problems database contributors, maintained by Thomas Bloom and Terence Tao. Source: https://github.com/teorth/erdosproblems/blob/0e7c69916ab1bdd61ae4632a042bf48fc4e7dbfa/data/problems.yaml. Snapshot: 2026-12-12. Visualization: Jason Willems. Layout: D3 Sankey.</metadata>
 <style>
       text { font-family: Arial, Helvetica, sans-serif; fill: #17253c; }
       .node-title { font-size: 19px; font-weight: 500; }
@@ -14,7 +14,7 @@
       .node-label { paint-order: stroke; stroke: #fdfdfe; stroke-width: 6px; stroke-linejoin: round; }
       .flow { fill: none; stroke-opacity: .38; }
       .flow:hover { stroke-opacity: .65; }
-      [data-empty="true"] { display: none; }
+      [data-empty] { display: none; }
       a:hover .node-title, a:focus .node-title { text-decoration: underline; }
       a:focus { outline: none; }
       a:focus .node-bar { stroke: #17253c; stroke-width: 2px; }
@@ -39,174 +39,174 @@
 <linearGradient id="flow-16" gradientUnits="userSpaceOnUse" x1="342.6666666666667" x2="916" y1="0" y2="0"><stop stop-color="#ed8990"/><stop offset="1" stop-color="#ed8990"/></linearGradient>
 <linearGradient id="flow-17" gradientUnits="userSpaceOnUse" x1="342.6666666666667" x2="916" y1="0" y2="0"><stop stop-color="#ed8990"/><stop offset="1" stop-color="#ed8990"/></linearGradient>
 </defs>
-<path class="flow" data-flow="0" d="M48,305.14283023307206C187.33333333333334,305.14283023307206,187.33333333333334,263.2617352012211,326.6666666666667,263.2617352012211" stroke="url(#flow-0)" stroke-width="169.22522522522522"><title>All problems → Resolved: 587</title></path>
-<path class="flow" data-flow="1" d="M48,481.14283023307206C187.33333333333334,481.14283023307206,187.33333333333334,530.9720477892603,326.6666666666667,530.9720477892603" stroke="url(#flow-1)" stroke-width="182.77477477477478"><title>All problems → Open / unresolved: 634</title></path>
-<path class="flow" data-flow="2" d="M342.6666666666667,227.51398745347333C482,227.51398745347333,482,169.0718040756454,621.3333333333334,169.0718040756454" stroke="url(#flow-2)" stroke-width="97.72972972972973"><title>Resolved → Proved: 339</title></path>
-<path class="flow" data-flow="3" d="M637.3333333333334,146.72946173330305C776.6666666666667,146.72946173330305,776.6666666666667,106.52252252252252,916,106.52252252252252" stroke="url(#flow-3)" stroke-width="53.04504504504504"><title>Proved → Lean-formalized proof: 184</title></path>
-<path class="flow" data-flow="4" d="M637.3333333333334,195.5943265981679C776.6666666666667,195.5943265981679,776.6666666666667,199.3873873873874,916,199.3873873873874" stroke="url(#flow-4)" stroke-width="44.68468468468468"><title>Proved → Not Lean-formalized: 155</title></path>
-<path class="flow" data-flow="5" d="M342.6666666666667,297.135609075095C482,297.135609075095,482,293.27286381028074,621.3333333333334,293.27286381028074" stroke="url(#flow-5)" stroke-width="41.513513513513516"><title>Resolved → Disproved: 144</title></path>
-<path class="flow" data-flow="6" d="M637.3333333333334,286.4980890355059C776.6666666666667,286.4980890355059,776.6666666666667,279.71171171171164,916,279.71171171171164" stroke="url(#flow-6)" stroke-width="27.963963963963963"><title>Disproved → Lean-formalized disproof: 97</title></path>
-<path class="flow" data-flow="7" d="M637.3333333333334,307.2548457922627C776.6666666666667,307.2548457922627,776.6666666666667,344.4684684684684,916,344.4684684684684" stroke="url(#flow-7)" stroke-width="13.54954954954955"><title>Disproved → Not Lean-formalized: 47</title></path>
-<path class="flow" data-flow="8" d="M342.6666666666667,332.88335682284276C482,332.88335682284276,482,389.8543023414913,621.3333333333334,389.8543023414913" stroke="url(#flow-8)" stroke-width="29.98198198198198"><title>Resolved → Otherwise solved: 104</title></path>
-<path class="flow" data-flow="9" d="M637.3333333333334,379.90835639554535C776.6666666666667,379.90835639554535,776.6666666666667,400.28828828828813,916,400.28828828828813" stroke="url(#flow-9)" stroke-width="10.09009009009009"><title>Otherwise solved → Lean-formalized solution: 35</title></path>
-<path class="flow" data-flow="10" d="M637.3333333333334,394.8993473865363C776.6666666666667,394.8993473865363,776.6666666666667,459.279279279279,916,459.279279279279" stroke="url(#flow-10)" stroke-width="19.89189189189189"><title>Otherwise solved → Not Lean-formalized: 69</title></path>
-<path class="flow" data-flow="11" d="M342.6666666666667,521.746822564035C629.3333333333334,521.746822564035,629.3333333333334,595.3873873873871,916,595.3873873873871" stroke="url(#flow-11)" stroke-width="164.32432432432432"><title>Open / unresolved → Completely open: 570</title></path>
-<path class="flow" data-flow="12" d="M342.6666666666667,605.0621378793503C629.3333333333334,605.0621378793503,629.3333333333334,722.7027027027027,916,722.7027027027027" stroke="url(#flow-12)" stroke-width="2.3063063063063063"><title>Open / unresolved → Decidable: 8</title></path>
-<path class="flow" data-flow="13" d="M342.6666666666667,610.3954712126836C629.3333333333334,610.3954712126836,629.3333333333334,772.0360360360359,916,772.0360360360359" stroke="url(#flow-13)" stroke-width="8.36036036036036"><title>Open / unresolved → Falsifiable: 29</title></path>
-<path class="flow" data-flow="14" d="M342.6666666666667,615.872948690161C629.3333333333334,615.872948690161,629.3333333333334,821.5135135135133,916,821.5135135135133" stroke="url(#flow-14)" stroke-width="2.5945945945945947"><title>Open / unresolved → Verifiable: 9</title></path>
-<path class="flow" data-flow="15" d="M342.6666666666667,617.890966708179C629.3333333333334,617.890966708179,629.3333333333334,867.5315315315313,916,867.5315315315313" stroke="url(#flow-15)" stroke-width="1.4414414414414414"><title>Open / unresolved → Not provable in ZFC: 5</title></path>
-<path class="flow" data-flow="16" d="M342.6666666666667,619.9089847261971C629.3333333333334,619.9089847261971,629.3333333333334,913.549549549549,916,913.549549549549" stroke="url(#flow-16)" stroke-width="2.5945945945945947"><title>Open / unresolved → Not disprovable in ZFC: 9</title></path>
-<path class="flow" data-flow="17" d="M342.6666666666667,621.782858600071C629.3333333333334,621.782858600071,629.3333333333334,959.4234234234232,916,959.4234234234232" stroke="url(#flow-17)" stroke-width="1.1531531531531531"><title>Open / unresolved → Independent of ZFC: 4</title></path>
+<path class="flow" data-flow="0" d="M48,302.66473478951497C187.33333333333334,302.66473478951497,187.33333333333334,259.5298145018338,326.6666666666667,259.5298145018338" stroke="url(#flow-0)" stroke-width="169.22522522522522"><title>All problems → Resolved: 587</title></path>
+<path class="flow" data-flow="1" d="M48,478.66473478951497C187.33333333333334,478.66473478951497,187.33333333333334,529.333825665886,326.6666666666667,529.333825665886" stroke="url(#flow-1)" stroke-width="182.77477477477478"><title>All problems → Open / unresolved: 634</title></path>
+<path class="flow" data-flow="2" d="M342.6666666666667,223.78206675408606C482,223.78206675408606,482,163.68077496903123,621.3333333333334,163.68077496903123" stroke="url(#flow-2)" stroke-width="97.72972972972973"><title>Resolved → Proved: 339</title></path>
+<path class="flow" data-flow="3" d="M637.3333333333334,152.29338758164386C776.6666666666667,152.29338758164386,776.6666666666667,117.47747747747748,916,117.47747747747748" stroke="url(#flow-3)" stroke-width="74.95495495495496"><title>Proved → Lean-formalized proof: 260</title></path>
+<path class="flow" data-flow="4" d="M637.3333333333334,201.1582524465087C776.6666666666667,201.1582524465087,776.6666666666667,210.34234234234225,916,210.34234234234225" stroke="url(#flow-4)" stroke-width="22.774774774774773"><title>Proved → Not Lean-formalized: 79</title></path>
+<path class="flow" data-flow="5" d="M342.6666666666667,293.4036883757077C482,293.4036883757077,482,289.3514826320565,621.3333333333334,289.3514826320565" stroke="url(#flow-5)" stroke-width="41.513513513513516"><title>Resolved → Disproved: 144</title></path>
+<path class="flow" data-flow="6" d="M637.3333333333334,284.88301416358803C776.6666666666667,284.88301416358803,776.6666666666667,282.018018018018,916,282.018018018018" stroke="url(#flow-6)" stroke-width="32.57657657657658"><title>Disproved → Lean-formalized disproof: 113</title></path>
+<path class="flow" data-flow="7" d="M637.3333333333334,305.6397709203448C776.6666666666667,305.6397709203448,776.6666666666667,346.774774774775,916,346.774774774775" stroke="url(#flow-7)" stroke-width="8.936936936936936"><title>Disproved → Not Lean-formalized: 31</title></path>
+<path class="flow" data-flow="8" d="M342.6666666666667,329.1514361234555C482,329.1514361234555,482,383.57493021943515,621.3333333333334,383.57493021943515" stroke="url(#flow-8)" stroke-width="29.98198198198198"><title>Resolved → Otherwise solved: 104</title></path>
+<path class="flow" data-flow="9" d="M637.3333333333334,377.95330859781353C776.6666666666667,377.95330859781353,776.6666666666667,404.61261261261274,916,404.61261261261274" stroke="url(#flow-9)" stroke-width="18.73873873873874"><title>Otherwise solved → Lean-formalized solution: 65</title></path>
+<path class="flow" data-flow="10" d="M637.3333333333334,392.9442995888045C776.6666666666667,392.9442995888045,776.6666666666667,463.60360360360374,916,463.60360360360374" stroke="url(#flow-10)" stroke-width="11.243243243243244"><title>Otherwise solved → Not Lean-formalized: 39</title></path>
+<path class="flow" data-flow="11" d="M342.6666666666667,520.1086004406608C629.3333333333334,520.1086004406608,629.3333333333334,595.3873873873875,916,595.3873873873875" stroke="url(#flow-11)" stroke-width="164.32432432432432"><title>Open / unresolved → Completely open: 570</title></path>
+<path class="flow" data-flow="12" d="M342.6666666666667,603.4239157559762C629.3333333333334,603.4239157559762,629.3333333333334,722.7027027027035,916,722.7027027027035" stroke="url(#flow-12)" stroke-width="2.3063063063063063"><title>Open / unresolved → Decidable: 8</title></path>
+<path class="flow" data-flow="13" d="M342.6666666666667,608.7572490893094C629.3333333333334,608.7572490893094,629.3333333333334,772.0360360360369,916,772.0360360360369" stroke="url(#flow-13)" stroke-width="8.36036036036036"><title>Open / unresolved → Falsifiable: 29</title></path>
+<path class="flow" data-flow="14" d="M342.6666666666667,614.2347265667869C629.3333333333334,614.2347265667869,629.3333333333334,821.5135135135146,916,821.5135135135146" stroke="url(#flow-14)" stroke-width="2.5945945945945947"><title>Open / unresolved → Verifiable: 9</title></path>
+<path class="flow" data-flow="15" d="M342.6666666666667,616.2527445848049C629.3333333333334,616.2527445848049,629.3333333333334,867.5315315315326,916,867.5315315315326" stroke="url(#flow-15)" stroke-width="1.4414414414414414"><title>Open / unresolved → Not provable in ZFC: 5</title></path>
+<path class="flow" data-flow="16" d="M342.6666666666667,618.270762602823C629.3333333333334,618.270762602823,629.3333333333334,913.5495495495505,916,913.5495495495505" stroke="url(#flow-16)" stroke-width="2.5945945945945947"><title>Open / unresolved → Not disprovable in ZFC: 9</title></path>
+<path class="flow" data-flow="17" d="M342.6666666666667,620.1446364766969C629.3333333333334,620.1446364766969,629.3333333333334,959.4234234234244,916,959.4234234234244" stroke="url(#flow-17)" stroke-width="1.1531531531531531"><title>Open / unresolved → Independent of ZFC: 4</title></path>
 <a href="https://teorth.github.io/erdosproblems/" data-node="all" class="node branch">
 <title>All problems: 1,221 (100.0% of all problems)</title>
-<rect class="node-bar" x="32" y="220.53021762045944" width="16" height="352" fill="#a3adba" rx="2"/>
+<rect class="node-bar" x="32" y="218.05212217690237" width="16" height="352.0000000000001" fill="#a3adba" rx="2"/>
 </a>
 <g data-node="resolved" class="node branch">
 <title>Resolved: 587 (48.1% of all problems)</title>
-<rect class="node-bar" x="326.6666666666667" y="178.64912258860846" width="16" height="169.22522522522502" fill="#5b9ddd" rx="2"/>
+<rect class="node-bar" x="326.6666666666667" y="174.9172018892212" width="16" height="169.2252252252252" fill="#5b9ddd" rx="2"/>
 </g>
 <g data-node="unresolved" class="node branch">
 <title>Open / unresolved: 634 (51.9% of all problems)</title>
-<rect class="node-bar" x="326.6666666666667" y="439.58466040187284" width="16" height="182.7747747747751" fill="#ed8990" rx="2"/>
+<rect class="node-bar" x="326.6666666666667" y="437.9464382784986" width="16" height="182.77477477477498" fill="#ed8990" rx="2"/>
 </g>
 <a href="https://teorth.github.io/erdosproblems/?status=proved" data-node="proved" class="node branch">
 <title>Proved: 339 (27.8% of all problems)</title>
-<rect class="node-bar" x="621.3333333333334" y="120.20693921078053" width="16" height="97.72972972972936" fill="#65bd89" rx="2"/>
+<rect class="node-bar" x="621.3333333333334" y="114.81591010416636" width="16" height="97.72972972972963" fill="#65bd89" rx="2"/>
 </a>
 <a href="https://teorth.github.io/erdosproblems/?status=proved&amp;formal=Lean" data-node="proved-lean" class="node terminal">
-<title>Lean-formalized proof: 184 (15.1% of all problems)</title>
-<rect class="node-bar" x="916" y="80" width="16" height="53.04504504504507" fill="#65bd89" rx="2"/>
+<title>Lean-formalized proof: 260 (21.3% of all problems)</title>
+<rect class="node-bar" x="916" y="80" width="16" height="74.95495495495487" fill="#65bd89" rx="2"/>
 </a>
 <g data-node="proved-other" class="node terminal">
-<title>Not Lean-formalized: 155 (12.7% of all problems)</title>
-<rect class="node-bar" x="916" y="177.04504504504507" width="16" height="44.68468468468464" fill="#65bd89" rx="2"/>
+<title>Not Lean-formalized: 79 (6.5% of all problems)</title>
+<rect class="node-bar" x="916" y="198.95495495495487" width="16" height="22.774774774774812" fill="#65bd89" rx="2"/>
 </g>
 <a href="https://teorth.github.io/erdosproblems/?status=disproved" data-node="disproved" class="node branch">
 <title>Disproved: 144 (11.8% of all problems)</title>
-<rect class="node-bar" x="621.3333333333334" y="272.51610705352397" width="16" height="41.51351351351326" fill="#ed965d" rx="2"/>
+<rect class="node-bar" x="621.3333333333334" y="268.59472587529973" width="16" height="41.5135135135136" fill="#ed965d" rx="2"/>
 </a>
 <a href="https://teorth.github.io/erdosproblems/?status=disproved&amp;formal=Lean" data-node="disproved-lean" class="node terminal">
-<title>Lean-formalized disproof: 97 (7.9% of all problems)</title>
-<rect class="node-bar" x="916" y="265.7297297297297" width="16" height="27.963963963963977" fill="#ed965d" rx="2"/>
+<title>Lean-formalized disproof: 113 (9.3% of all problems)</title>
+<rect class="node-bar" x="916" y="265.7297297297297" width="16" height="32.57657657657683" fill="#ed965d" rx="2"/>
 </a>
 <g data-node="disproved-other" class="node terminal">
-<title>Not Lean-formalized: 47 (3.8% of all problems)</title>
-<rect class="node-bar" x="916" y="337.69369369369366" width="16" height="13.549549549549397" fill="#ed965d" rx="2"/>
+<title>Not Lean-formalized: 31 (2.5% of all problems)</title>
+<rect class="node-bar" x="916" y="342.3063063063065" width="16" height="8.936936936936831" fill="#ed965d" rx="2"/>
 </g>
 <a href="https://teorth.github.io/erdosproblems/?status=solved" data-node="solved" class="node branch">
 <title>Otherwise solved: 104 (8.5% of all problems)</title>
-<rect class="node-bar" x="621.3333333333334" y="374.8633113505003" width="16" height="29.981981981982244" fill="#a284ce" rx="2"/>
+<rect class="node-bar" x="621.3333333333334" y="368.58393922844414" width="16" height="29.98198198198179" fill="#a284ce" rx="2"/>
 </a>
 <a href="https://teorth.github.io/erdosproblems/?status=solved&amp;formal=Lean" data-node="solved-lean" class="node terminal">
-<title>Lean-formalized solution: 35 (2.9% of all problems)</title>
-<rect class="node-bar" x="916" y="395.24324324324306" width="16" height="10.09009009009003" fill="#a284ce" rx="2"/>
+<title>Lean-formalized solution: 65 (5.3% of all problems)</title>
+<rect class="node-bar" x="916" y="395.24324324324334" width="16" height="18.73873873873879" fill="#a284ce" rx="2"/>
 </a>
 <g data-node="solved-other" class="node terminal">
-<title>Not Lean-formalized: 69 (5.7% of all problems)</title>
-<rect class="node-bar" x="916" y="449.3333333333331" width="16" height="19.89189189189176" fill="#a284ce" rx="2"/>
+<title>Not Lean-formalized: 39 (3.2% of all problems)</title>
+<rect class="node-bar" x="916" y="457.98198198198213" width="16" height="11.243243243243228" fill="#a284ce" rx="2"/>
 </g>
 <a href="https://teorth.github.io/erdosproblems/?status=open" data-node="open" class="node terminal">
 <title>Completely open: 570 (46.7% of all problems)</title>
-<rect class="node-bar" x="916" y="513.2252252252249" width="16" height="164.3243243243246" fill="#ed8990" rx="2"/>
+<rect class="node-bar" x="916" y="513.2252252252254" width="16" height="164.32432432432495" fill="#ed8990" rx="2"/>
 </a>
 <a href="https://teorth.github.io/erdosproblems/?status=decidable" data-node="decidable" class="node terminal">
 <title>Decidable: 8 (0.7% of all problems)</title>
-<rect class="node-bar" x="916" y="721.5495495495495" width="16" height="2.306306306306169" fill="#ed8990" rx="1.1531531531530845"/>
+<rect class="node-bar" x="916" y="721.5495495495503" width="16" height="2.3063063063063964" fill="#ed8990" rx="1.1531531531531982"/>
 </a>
 <a href="https://teorth.github.io/erdosproblems/?status=falsifiable" data-node="falsifiable" class="node terminal">
 <title>Falsifiable: 29 (2.4% of all problems)</title>
-<rect class="node-bar" x="916" y="767.8558558558557" width="16" height="8.360360360360346" fill="#ed8990" rx="2"/>
+<rect class="node-bar" x="916" y="767.8558558558567" width="16" height="8.360360360360573" fill="#ed8990" rx="2"/>
 </a>
 <a href="https://teorth.github.io/erdosproblems/?status=verifiable" data-node="verifiable" class="node terminal">
 <title>Verifiable: 9 (0.7% of all problems)</title>
-<rect class="node-bar" x="916" y="820.216216216216" width="16" height="2.5945945945945823" fill="#ed8990" rx="1.2972972972972912"/>
+<rect class="node-bar" x="916" y="820.2162162162173" width="16" height="2.5945945945945823" fill="#ed8990" rx="1.2972972972972912"/>
 </a>
 <a href="https://teorth.github.io/erdosproblems/?status=not+provable" data-node="not provable" class="node terminal">
 <title>Not provable in ZFC: 5 (0.4% of all problems)</title>
-<rect class="node-bar" x="916" y="866.8108108108106" width="16" height="1.4414414414411567" fill="#ed8990" rx="0.7207207207205784"/>
+<rect class="node-bar" x="916" y="866.8108108108119" width="16" height="1.441441441441384" fill="#ed8990" rx="0.720720720720692"/>
 </a>
 <a href="https://teorth.github.io/erdosproblems/?status=not+disprovable" data-node="not disprovable" class="node terminal">
 <title>Not disprovable in ZFC: 9 (0.7% of all problems)</title>
-<rect class="node-bar" x="916" y="912.2522522522518" width="16" height="2.5945945945948097" fill="#ed8990" rx="1.2972972972974048"/>
+<rect class="node-bar" x="916" y="912.2522522522532" width="16" height="2.5945945945945823" fill="#ed8990" rx="1.2972972972972912"/>
 </a>
 <a href="https://teorth.github.io/erdosproblems/?status=independent" data-node="independent" class="node terminal">
 <title>Independent of ZFC: 4 (0.3% of all problems)</title>
-<rect class="node-bar" x="916" y="958.8468468468466" width="16" height="1.1531531531531982" fill="#ed8990" rx="0.5765765765765991"/>
+<rect class="node-bar" x="916" y="958.8468468468478" width="16" height="1.1531531531531982" fill="#ed8990" rx="0.5765765765765991"/>
 </a>
 <a href="https://teorth.github.io/erdosproblems/" tabindex="-1" aria-hidden="true" data-label="all" class="branch">
-<text class="node-label node-title" x="32" y="181.53021762045944">All problems</text>
-<text class="node-label node-count" x="32" y="212.53021762045944"><tspan class="node-number">1,221</tspan> <tspan class="node-percentage" dx="4">100.0%</tspan></text>
+<text class="node-label node-title" x="32" y="179.05212217690237">All problems</text>
+<text class="node-label node-count" x="32" y="210.05212217690237"><tspan class="node-number">1,221</tspan> <tspan class="node-percentage" dx="4">100.0%</tspan></text>
 </a>
 <g data-label="resolved" class="branch">
-<text class="node-label node-title" x="326.6666666666667" y="139.64912258860846">Resolved</text>
-<text class="node-label node-count" x="326.6666666666667" y="170.64912258860846"><tspan class="node-number">587</tspan> <tspan class="node-percentage" dx="4">48.1%</tspan></text>
+<text class="node-label node-title" x="326.6666666666667" y="135.9172018892212">Resolved</text>
+<text class="node-label node-count" x="326.6666666666667" y="166.9172018892212"><tspan class="node-number">587</tspan> <tspan class="node-percentage" dx="4">48.1%</tspan></text>
 </g>
 <g data-label="unresolved" class="branch">
-<text class="node-label node-title" x="326.6666666666667" y="400.58466040187284">Open / unresolved</text>
-<text class="node-label node-count" x="326.6666666666667" y="431.58466040187284"><tspan class="node-number">634</tspan> <tspan class="node-percentage" dx="4">51.9%</tspan></text>
+<text class="node-label node-title" x="326.6666666666667" y="398.9464382784986">Open / unresolved</text>
+<text class="node-label node-count" x="326.6666666666667" y="429.9464382784986"><tspan class="node-number">634</tspan> <tspan class="node-percentage" dx="4">51.9%</tspan></text>
 </g>
 <a href="https://teorth.github.io/erdosproblems/?status=proved" tabindex="-1" aria-hidden="true" data-label="proved" class="branch">
-<text class="node-label node-title" x="621.3333333333334" y="81.20693921078053">Proved</text>
-<text class="node-label node-count" x="621.3333333333334" y="112.20693921078053"><tspan class="node-number">339</tspan> <tspan class="node-percentage" dx="4">27.8%</tspan></text>
+<text class="node-label node-title" x="621.3333333333334" y="75.81591010416636">Proved</text>
+<text class="node-label node-count" x="621.3333333333334" y="106.81591010416636"><tspan class="node-number">339</tspan> <tspan class="node-percentage" dx="4">27.8%</tspan></text>
 </a>
 <a href="https://teorth.github.io/erdosproblems/?status=proved&amp;formal=Lean" tabindex="-1" aria-hidden="true" data-label="proved-lean" class="terminal">
-<text class="node-label node-title" x="948" y="101.52252252252254">Lean-formalized proof</text>
-<text class="node-label node-count" x="948" y="129.52252252252254"><tspan class="node-number">184</tspan> <tspan class="node-percentage" dx="4">15.1%</tspan></text>
+<text class="node-label node-title" x="948" y="112.47747747747744">Lean-formalized proof</text>
+<text class="node-label node-count" x="948" y="140.47747747747744"><tspan class="node-number">260</tspan> <tspan class="node-percentage" dx="4">21.3%</tspan></text>
 </a>
 <g data-label="proved-other" class="terminal">
-<text class="node-label node-title" x="948" y="194.38738738738738">Not Lean-formalized</text>
-<text class="node-label node-count" x="948" y="222.38738738738738"><tspan class="node-number">155</tspan> <tspan class="node-percentage" dx="4">12.7%</tspan></text>
+<text class="node-label node-title" x="948" y="205.34234234234228">Not Lean-formalized</text>
+<text class="node-label node-count" x="948" y="233.34234234234228"><tspan class="node-number">79</tspan> <tspan class="node-percentage" dx="4">6.5%</tspan></text>
 </g>
 <a href="https://teorth.github.io/erdosproblems/?status=disproved" tabindex="-1" aria-hidden="true" data-label="disproved" class="branch">
-<text class="node-label node-title" x="621.3333333333334" y="233.51610705352397">Disproved</text>
-<text class="node-label node-count" x="621.3333333333334" y="264.51610705352397"><tspan class="node-number">144</tspan> <tspan class="node-percentage" dx="4">11.8%</tspan></text>
+<text class="node-label node-title" x="621.3333333333334" y="229.59472587529973">Disproved</text>
+<text class="node-label node-count" x="621.3333333333334" y="260.59472587529973"><tspan class="node-number">144</tspan> <tspan class="node-percentage" dx="4">11.8%</tspan></text>
 </a>
 <a href="https://teorth.github.io/erdosproblems/?status=disproved&amp;formal=Lean" tabindex="-1" aria-hidden="true" data-label="disproved-lean" class="terminal">
-<text class="node-label node-title" x="948" y="274.7117117117117">Lean-formalized disproof</text>
-<text class="node-label node-count" x="948" y="302.7117117117117"><tspan class="node-number">97</tspan> <tspan class="node-percentage" dx="4">7.9%</tspan></text>
+<text class="node-label node-title" x="948" y="277.0180180180181">Lean-formalized disproof</text>
+<text class="node-label node-count" x="948" y="305.0180180180181"><tspan class="node-number">113</tspan> <tspan class="node-percentage" dx="4">9.3%</tspan></text>
 </a>
 <g data-label="disproved-other" class="terminal">
-<text class="node-label node-title" x="948" y="339.46846846846836">Not Lean-formalized</text>
-<text class="node-label node-count" x="948" y="367.46846846846836"><tspan class="node-number">47</tspan> <tspan class="node-percentage" dx="4">3.8%</tspan></text>
+<text class="node-label node-title" x="948" y="341.7747747747749">Not Lean-formalized</text>
+<text class="node-label node-count" x="948" y="369.7747747747749"><tspan class="node-number">31</tspan> <tspan class="node-percentage" dx="4">2.5%</tspan></text>
 </g>
 <a href="https://teorth.github.io/erdosproblems/?status=solved" tabindex="-1" aria-hidden="true" data-label="solved" class="branch">
-<text class="node-label node-title" x="621.3333333333334" y="335.8633113505003">Otherwise solved</text>
-<text class="node-label node-count" x="621.3333333333334" y="366.8633113505003"><tspan class="node-number">104</tspan> <tspan class="node-percentage" dx="4">8.5%</tspan></text>
+<text class="node-label node-title" x="621.3333333333334" y="329.58393922844414">Otherwise solved</text>
+<text class="node-label node-count" x="621.3333333333334" y="360.58393922844414"><tspan class="node-number">104</tspan> <tspan class="node-percentage" dx="4">8.5%</tspan></text>
 </a>
 <a href="https://teorth.github.io/erdosproblems/?status=solved&amp;formal=Lean" tabindex="-1" aria-hidden="true" data-label="solved-lean" class="terminal">
-<text class="node-label node-title" x="948" y="395.2882882882881">Lean-formalized solution</text>
-<text class="node-label node-count" x="948" y="423.2882882882881"><tspan class="node-number">35</tspan> <tspan class="node-percentage" dx="4">2.9%</tspan></text>
+<text class="node-label node-title" x="948" y="399.61261261261274">Lean-formalized solution</text>
+<text class="node-label node-count" x="948" y="427.61261261261274"><tspan class="node-number">65</tspan> <tspan class="node-percentage" dx="4">5.3%</tspan></text>
 </a>
 <g data-label="solved-other" class="terminal">
-<text class="node-label node-title" x="948" y="454.27927927927897">Not Lean-formalized</text>
-<text class="node-label node-count" x="948" y="482.27927927927897"><tspan class="node-number">69</tspan> <tspan class="node-percentage" dx="4">5.7%</tspan></text>
+<text class="node-label node-title" x="948" y="458.60360360360374">Not Lean-formalized</text>
+<text class="node-label node-count" x="948" y="486.60360360360374"><tspan class="node-number">39</tspan> <tspan class="node-percentage" dx="4">3.2%</tspan></text>
 </g>
 <a href="https://teorth.github.io/erdosproblems/?status=open" tabindex="-1" aria-hidden="true" data-label="open" class="terminal">
-<text class="node-label node-title" x="948" y="590.3873873873872">Completely open</text>
-<text class="node-label node-count" x="948" y="618.3873873873872"><tspan class="node-number">570</tspan> <tspan class="node-percentage" dx="4">46.7%</tspan></text>
+<text class="node-label node-title" x="948" y="590.3873873873879">Completely open</text>
+<text class="node-label node-count" x="948" y="618.3873873873879"><tspan class="node-number">570</tspan> <tspan class="node-percentage" dx="4">46.7%</tspan></text>
 </a>
 <a href="https://teorth.github.io/erdosproblems/?status=decidable" tabindex="-1" aria-hidden="true" data-label="decidable" class="terminal">
-<text class="node-label node-title" x="948" y="717.7027027027026">Decidable</text>
-<text class="node-label node-count" x="948" y="745.7027027027026"><tspan class="node-number">8</tspan> <tspan class="node-percentage" dx="4">0.7%</tspan></text>
+<text class="node-label node-title" x="948" y="717.7027027027035">Decidable</text>
+<text class="node-label node-count" x="948" y="745.7027027027035"><tspan class="node-number">8</tspan> <tspan class="node-percentage" dx="4">0.7%</tspan></text>
 </a>
 <a href="https://teorth.github.io/erdosproblems/?status=falsifiable" tabindex="-1" aria-hidden="true" data-label="falsifiable" class="terminal">
-<text class="node-label node-title" x="948" y="767.0360360360359">Falsifiable</text>
-<text class="node-label node-count" x="948" y="795.0360360360359"><tspan class="node-number">29</tspan> <tspan class="node-percentage" dx="4">2.4%</tspan></text>
+<text class="node-label node-title" x="948" y="767.036036036037">Falsifiable</text>
+<text class="node-label node-count" x="948" y="795.036036036037"><tspan class="node-number">29</tspan> <tspan class="node-percentage" dx="4">2.4%</tspan></text>
 </a>
 <a href="https://teorth.github.io/erdosproblems/?status=verifiable" tabindex="-1" aria-hidden="true" data-label="verifiable" class="terminal">
-<text class="node-label node-title" x="948" y="816.5135135135133">Verifiable</text>
-<text class="node-label node-count" x="948" y="844.5135135135133"><tspan class="node-number">9</tspan> <tspan class="node-percentage" dx="4">0.7%</tspan></text>
+<text class="node-label node-title" x="948" y="816.5135135135146">Verifiable</text>
+<text class="node-label node-count" x="948" y="844.5135135135146"><tspan class="node-number">9</tspan> <tspan class="node-percentage" dx="4">0.7%</tspan></text>
 </a>
 <a href="https://teorth.github.io/erdosproblems/?status=not+provable" tabindex="-1" aria-hidden="true" data-label="not provable" class="terminal">
-<text class="node-label node-title" x="948" y="862.5315315315312">Not provable in ZFC</text>
-<text class="node-label node-count" x="948" y="890.5315315315312"><tspan class="node-number">5</tspan> <tspan class="node-percentage" dx="4">0.4%</tspan></text>
+<text class="node-label node-title" x="948" y="862.5315315315326">Not provable in ZFC</text>
+<text class="node-label node-count" x="948" y="890.5315315315326"><tspan class="node-number">5</tspan> <tspan class="node-percentage" dx="4">0.4%</tspan></text>
 </a>
 <a href="https://teorth.github.io/erdosproblems/?status=not+disprovable" tabindex="-1" aria-hidden="true" data-label="not disprovable" class="terminal">
-<text class="node-label node-title" x="948" y="908.5495495495492">Not disprovable in ZFC</text>
-<text class="node-label node-count" x="948" y="936.5495495495492"><tspan class="node-number">9</tspan> <tspan class="node-percentage" dx="4">0.7%</tspan></text>
+<text class="node-label node-title" x="948" y="908.5495495495505">Not disprovable in ZFC</text>
+<text class="node-label node-count" x="948" y="936.5495495495505"><tspan class="node-number">9</tspan> <tspan class="node-percentage" dx="4">0.7%</tspan></text>
 </a>
 <a href="https://teorth.github.io/erdosproblems/?status=independent" tabindex="-1" aria-hidden="true" data-label="independent" class="terminal">
-<text class="node-label node-title" x="948" y="954.4234234234232">Independent of ZFC</text>
-<text class="node-label node-count" x="948" y="982.4234234234232"><tspan class="node-number">4</tspan> <tspan class="node-percentage" dx="4">0.3%</tspan></text>
+<text class="node-label node-title" x="948" y="954.4234234234244">Independent of ZFC</text>
+<text class="node-label node-count" x="948" y="982.4234234234244"><tspan class="node-number">4</tspan> <tspan class="node-percentage" dx="4">0.3%</tspan></text>
 </a>
 </svg>

@@ -1,8 +1,8 @@
 {
-  "as_of": "2026-11-24",
-  "recorded_at": "2026-11-24T14:42:13+00:00",
-  "commit": "706c140ecbb4791e11c19b1e9196078daf2b7862",
-  "source": "https://github.com/teorth/erdosproblems/blob/706c140ecbb4791e11c19b1e9196078daf2b7862/data/problems.yaml",
+  "as_of": "2026-12-12",
+  "recorded_at": "2026-12-12T14:25:13+00:00",
+  "commit": "0e7c69916ab1bdd61ae4632a042bf48fc4e7dbfa",
+  "source": "https://github.com/teorth/erdosproblems/blob/0e7c69916ab1bdd61ae4632a042bf48fc4e7dbfa/data/problems.yaml",
   "total": 1221,
   "statuses": {
     "proved": 339,
@@ -17,21 +17,30 @@
     "independent": 4
   },
   "lean": {
-    "proved": 184,
-    "disproved": 97,
-    "solved": 35
+    "proved": 260,
+    "disproved": 113,
+    "solved": 65
+  },
+  "unresolved_lean": {
+    "open": 54,
+    "decidable": 1,
+    "falsifiable": 2,
+    "verifiable": 0,
+    "not provable": 0,
+    "not disprovable": 0,
+    "independent": 0
   },
   "attributes": {
     "prize": 114,
-    "statements": 1024,
-    "solutions": 323,
-    "oeis_linked": 388,
-    "oeis_distinct": 508,
-    "oeis_links": 596,
-    "oeis_new": 138,
-    "oeis_possible": 285,
-    "oeis_unlinked": 213,
-    "oeis_inprogress": 1,
+    "statements": 1057,
+    "solutions": 495,
+    "oeis_linked": 416,
+    "oeis_distinct": 556,
+    "oeis_links": 647,
+    "oeis_new": 180,
+    "oeis_possible": 263,
+    "oeis_unlinked": 186,
+    "oeis_inprogress": 2,
     "oeis_submitted": 0,
     "ambiguous": 11,
     "literature": 0

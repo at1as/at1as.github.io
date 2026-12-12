@@ -62,6 +62,9 @@
 .filter-chip { min-height:34px; padding:5px 11px; border:1px solid #d0dbe8; border-radius:999px; background:#f6f8fc; color:#354560; font-size:.8125rem; font-weight:500; transition:background-color .15s, border-color .15s, color .15s; }
 .filter-chip:hover { background:#eef3fa; border-color:#9bb1cd; }
 .filter-chip[aria-pressed="true"] { background:#172f52; border-color:#172f52; color:white; }
+@media (prefers-reduced-motion: reduce) {
+  .filter-chip { transition:none; }
+}
 .problem-search-field { display:inline-flex; align-items:center; gap:8px; }
 #source-comparison { margin:12px 0 0; background:white; min-width:0; max-width:100%; }
 #source-comparison > summary { padding:10px 14px; }
@@ -69,6 +72,14 @@
 #source-comparison-controls input { width:8.5em; min-height:36px; padding:6px 10px; color:#17253c; border:1px solid #aeb9c7; border-radius:7px; font:inherit; }
 #source-comparison-table { margin-top:8px; max-height:340px; }
 #source-comparison-table th { white-space:nowrap; }
+@media (max-width: 540px) {
+  #source-comparison-table { padding:0; max-height:420px; }
+  #source-comparison-table :is(td, th) { white-space:normal; padding:8px 4px; font-size:.8125rem; }
+  #source-comparison-table table { table-layout:fixed; margin-top:0; }
+  #source-comparison-table th:first-child { width:64px; }
+  .filter-chips { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:100%; }
+  .filter-chip { padding:5px; font-size:.75rem; }
+}
 td.status-claimed a { color:#7a4f01; font-weight:600; }
 .source-result-meta { display:flex; align-items:center; flex-wrap:wrap; gap:2px 8px; margin-top:3px; }
 .source-resolution-date { color:#59657d; font-size:.8125rem; }
