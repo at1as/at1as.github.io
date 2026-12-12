@@ -8,11 +8,11 @@ stylesheets:
 sites:
   - title: "What’s Bigger Than Max?"
     url: /sites/model-names/
-    description: Guess which name ranks higher across AI models, hardware, and everyday tiers—then explore why product naming breaks down and what holds up.
+    description: Can you rank AI models, computer chips, and credit cards by name alone? See where product naming breaks down.
     category: Quiz & interactive essay
     preview: model-names
     image: /sites/model-names/share-card.png
-    action: Play the quiz & read the essay
+    action: Play the quiz
     featured: true
   - title: The Paths to Fusion Power
     url: /sites/fusion/
@@ -32,7 +32,7 @@ sites:
     featured: true
   - title: What If I Joined?
     url: /sites/what-if-i-joined/
-    description: See how company growth would have changed a hypothetical pay package since recruiting outreach.
+    description: See how the same salary and equity grant would have fared at companies that tried to recruit me.
     category: Interactive calculator
     preview: joined
     action: Compare companies
@@ -42,7 +42,7 @@ sites:
     description: Follow bounds, proofs, and unresolved cases for six mathematical problems, with dated results and primary sources.
     category: Interactive mathematics
     preview: mathematics
-    action: Explore the frontiers
+    action: Choose a problem
     featured: true
   - title: Erdős Problems in the AI Era
     url: /sites/erdos/
@@ -53,7 +53,7 @@ sites:
     featured: true
   - title: AWS to Azure Migration Guide
     url: /aws-azure-migration-guide/
-    description: Migrating applications, databases, and infrastructure from AWS to Azure.
+    description: Follow LEAD’s production migration from AWS to Azure in six chapters.
     category: Cloud infrastructure
     icon: guide
     featured: false
@@ -65,7 +65,7 @@ sites:
     featured: false
   - title: Movie & TV Database
     url: /sites/mediadatabase/output/
-    description: Browse movies and TV series by title, year, and rating.
+    description: Browse a sample catalog by title, year, and IMDb rating.
     category: Film & television
     icon: film
     featured: false
@@ -82,8 +82,10 @@ sites:
     <h2 id="featured-title" class="visually-hidden">Featured projects</h2>
     <ul class="site-directory-grid">
       {% for project in featured_sites %}
+      {% assign card_id = project.url | slugify %}
       <li>
-        <a class="site-project site-project--{{ project.preview }}" href="{{ project.url | relative_url }}">
+        <a class="site-project site-project--{{ project.preview }}" href="{{ project.url | relative_url }}"
+           aria-labelledby="{{ card_id }}-title {{ card_id }}-action" aria-describedby="{{ card_id }}-description">
           <div class="site-project-preview" aria-hidden="true">
             {% if project.image %}
             <img src="{{ project.image | relative_url }}" width="1200" height="{{ project.image_height | default: 630 }}" alt="">
@@ -93,9 +95,9 @@ sites:
           </div>
           <div class="site-project-body">
             <p class="site-project-category">{{ project.category | escape }}</p>
-            <h3>{{ project.title | escape }}</h3>
-            <p class="site-project-description">{{ project.description | escape }}</p>
-            <span class="site-project-action">{{ project.action | escape }} <span class="site-project-arrow" aria-hidden="true">↗</span></span>
+            <h3 id="{{ card_id }}-title">{{ project.title | escape }}</h3>
+            <p class="site-project-description" id="{{ card_id }}-description">{{ project.description | escape }}</p>
+            <span class="site-project-action" id="{{ card_id }}-action">{{ project.action | escape }} <span class="site-project-arrow" aria-hidden="true">→</span></span>
           </div>
         </a>
       </li>
@@ -110,8 +112,10 @@ sites:
     <ul class="site-directory-tools">
       {% assign smaller_sites = page.sites | where: 'featured', false %}
       {% for project in smaller_sites %}
+      {% assign card_id = project.url | slugify %}
       <li>
-        <a class="site-tool" href="{{ project.url | relative_url }}">
+        <a class="site-tool" href="{{ project.url | relative_url }}"
+           aria-labelledby="{{ card_id }}-title" aria-describedby="{{ card_id }}-description">
           <span class="site-tool-icon" aria-hidden="true">
             {% case project.icon %}
             {% when 'guide' %}
@@ -128,10 +132,10 @@ sites:
           </span>
           <div class="site-tool-body">
             <p class="site-tool-category">{{ project.category | escape }}</p>
-            <h3>{{ project.title | escape }}</h3>
-            <p class="site-tool-description">{{ project.description | escape }}</p>
+            <h3 id="{{ card_id }}-title">{{ project.title | escape }}</h3>
+            <p class="site-tool-description" id="{{ card_id }}-description">{{ project.description | escape }}</p>
           </div>
-          <span class="site-tool-arrow" aria-hidden="true">↗</span>
+          <span class="site-tool-arrow" aria-hidden="true">→</span>
         </a>
       </li>
       {% endfor %}
