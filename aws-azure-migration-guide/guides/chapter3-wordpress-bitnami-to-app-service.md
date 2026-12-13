@@ -2,31 +2,25 @@
 layout: default
 title: "Migrating WordPress from AWS Lightsail (Bitnami) to Azure App Service"
 description: "How to migrate a WordPress site from Bitnami on AWS Lightsail to Azure App Service, including PHP-FPM tuning, database transfer, and custom domain cutover."
+guide_title: "WordPress on Lightsail to Azure App Service"
+guide_summary: "Moving two Bitnami sites, importing 10 GB backups, and tuning PHP-FPM."
 permalink: /aws-azure-migration-guide/guides/chapter3-wordpress-bitnami-to-app-service/
-last_modified_at: 2026-11-27
+last_modified_at: 2026-12-12
 image:
   path: /assets/images/azure-typical-service-overview.png
   alt: "Azure App Service migration architecture for WordPress workloads"
 ---
 
 <nav class="guide-breadcrumb" aria-label="Breadcrumb">
-  <a href="/aws-azure-migration-guide/">AWS to Azure Migration Guide</a>
+  <a href="/aws-azure-migration-guide/">AWS to Azure<span class="guide-name-suffix"> Migration Guide</span></a>
   <span class="crumb-sep" aria-hidden="true">/</span>
-  <span>Chapter 3 of 6</span>
+  <span aria-current="page">Chapter 3 of 6</span>
+  {% include reading_time.html %}
 </nav>
 
-# WordPress on Bitnami (AWS Lightsail) to Azure App Service
+# Moving WordPress from Lightsail to Azure App Service
 
-<div class="chapter-meta-line">
-  <span class="chapter-number">Chapter 3</span>
-  <span class="reading-time-wrapper">{% include reading_time.html %}</span>
-  <span class="category">Migration Guide</span>
-  <span class="migration-path"><strong>Lightsail WordPress</strong> → <strong>App Service</strong></span>
-</div>
-
-<div class="chapter-intro">
-  <p>Chapter 3 of 6 in our series on migrating LEAD's enterprise platform from AWS to Azure — covering how we moved our WordPress properties from AWS Lightsail with Bitnami to standard Azure App Service.</p>
-</div>
+<p class="chapter-intro">Both of our WordPress sites ran on Bitnami. Each export was about 10 GB, so the first hurdle was getting the backups into App Service.</p>
 
 ## Overview
 
@@ -49,11 +43,11 @@ We're systems engineers rather than WordPress specialists, so we leaned on direc
 
 ## Resource Comparison
 
-| **AWS Lightsail** | **Azure App Service (P1v3)** |
+| AWS Lightsail | Azure App Service ([P1v3](https://azure.microsoft.com/en-us/pricing/details/app-service/linux/)) |
 |-------------------|------------------------------|
-| 2GB RAM           | 4GB RAM                      |
-| 2 vCPUs           | 1 vCPU                       |
-| 60GB SSD          | 250GB storage                |
+| 2 GB RAM          | 8 GB RAM                     |
+| 2 vCPUs           | 2 vCPUs                      |
+| 60 GB SSD         | 250 GB storage               |
 | Bitnami WordPress | Standard WordPress           |
 
 
@@ -121,14 +115,7 @@ chmod 644 /home/site/ini/extensions.ini
    - **Name**: `PHP_INI_SCAN_DIR`
    - **Value**: `/usr/local/etc/php/conf.d:/home/site/ini`
 
-### Debug PHP Settings (Optional)
-```bash
-cd /home/site/wwwroot
-echo "<?php phpinfo(); ?>" > phpinfo.php
-# Visit: https://<SITE_URL>/phpinfo.php
-# Remove after debugging:
-rm phpinfo.php
-```
+After restarting the app, check the effective upload limit in WordPress under [Tools → Site Health → Info](https://wordpress.org/documentation/article/site-health-screen/) → Media Handling.
 
 ## Step 4: Import WordPress
 
@@ -212,8 +199,8 @@ Since App Service containers are ephemeral, we re-apply this configuration at st
 
 ### Optimize PHP-FPM Settings
 ```bash
-# Backup original config
-cp /usr/local/etc/php-fpm.d/zz-docker.conf /home/zz-docker.conf
+# Back up the original config
+cp -n /usr/local/etc/php-fpm.d/zz-docker.conf /home/zz-docker.conf.bak
 
 # Create optimized configuration
 cat > /home/zz-docker.conf << EOF
@@ -318,14 +305,8 @@ define('WP_SITEURL', 'https://www.example.com');
 
 ### Clear Temporary Files
 ```bash
-# Remove PHP info page
-rm /home/site/wwwroot/phpinfo.php
-
-# Remove upload limit overrides
-rm -r /home/site/ini/*
-
-# Remove backup directory (once stable)
-rm -rf /home/backup
+# Remove only the temporary PHP overrides created in Step 3
+rm /home/site/ini/extensions.ini
 ```
 
 ### Update Email Configuration
@@ -427,7 +408,7 @@ Use Azure's built-in tools:
 | Phase | Duration | Key Activities |
 |-------|----------|----------------|
 | Preparation | 30 minutes | Create App Service, configure settings |
-| Export | 15 minutes | Backup WordPress from AWS |
+| Export | 15 minutes | Back up WordPress on AWS |
 | Import | 60+ minutes | Import to Azure, resolve errors |
 | Optimization | 45 minutes | Performance tuning, plugin management |
 | Domain Transfer | 30–180 minutes | DNS setup, SSL certificates |
@@ -435,7 +416,7 @@ Use Azure's built-in tools:
 
 ## Lessons Learned
 
-#### Before
+### Before
 ```
 Internet
    ↓
@@ -448,7 +429,7 @@ Lightsail Instance
    └── Bitnami stack
 ```
 
-#### After
+### After
 ```
 Internet
    ↓
@@ -490,21 +471,7 @@ Migrating WordPress from Bitnami on AWS Lightsail to Azure App Service provides 
 
 The migration process typically takes 3–4 hours for a complete site, with most time spent on import and domain transfer. Post-migration optimization can further improve performance and long-term stability.
 
-<div class="chapter-subscribe">
-  <h3>Enjoyed this guide?</h3>
-  <p>Occasional essays on engineering, AI, and building products — no spam, unsubscribe anytime</p>
-  <form
-    action="https://buttondown.com/api/emails/embed-subscribe/jasonwillems"
-    method="post"
-    class="subscribe-form"
-  >
-    <input type="hidden" name="metadata__source" value="{{ page.url }}" />
-    <div class="form-row">
-      <input type="email" name="email" aria-label="Email address" autocomplete="email" placeholder="your@email.com" required />
-      <button type="submit">Subscribe</button>
-    </div>
-  </form>
-</div>
+{% include post-subscribe.html context="chapter" %}
 
 <nav class="next-chapter-section" aria-label="Chapter navigation">
   <a href="/aws-azure-migration-guide/guides/chapter2-migrating-to-app-service/" class="chapter-pager-link prev">

@@ -34,6 +34,7 @@ def primitive_states(row):
 def count_rows(rows, commit, timestamp):
     statuses = {key: 0 for key, *_ in RESOLVED + OPEN}
     lean = {key: 0 for key, *_ in RESOLVED}
+    unresolved_lean = {key: 0 for key, *_ in OPEN}
     attrs = {key: 0 for key in (
         'prize', 'statements', 'solutions', 'oeis_linked', 'oeis_distinct',
         'oeis_links', 'oeis_new', 'oeis_possible', 'oeis_unlinked',
@@ -58,6 +59,8 @@ def count_rows(rows, commit, timestamp):
             attrs['solutions'] += 1
             if informal in lean:
                 lean[informal] += 1
+            else:
+                unresolved_lean[informal] += 1
         attrs['prize'] += row.get('prize', 'no') != 'no'
         attrs['statements'] += (row.get('formalized') or {}).get('state', '').lower() == 'yes'
         attrs['ambiguous'] += row.get('comments', '?') == 'ambiguous statement'
@@ -79,7 +82,8 @@ def count_rows(rows, commit, timestamp):
     date = datetime.fromisoformat(timestamp).astimezone(timezone.utc).date().isoformat()
     result = dict(as_of=date, recorded_at=timestamp, commit=commit,
                   source=f'{REPOSITORY}/blob/{commit}/data/problems.yaml',
-                  total=len(rows), statuses=statuses, lean=lean, attributes=attrs)
+                  total=len(rows), statuses=statuses, lean=lean, unresolved_lean=unresolved_lean,
+                  attributes=attrs)
     if duplicates:
         result['duplicate_problem_numbers'] = sorted(duplicates)
     validate(result)

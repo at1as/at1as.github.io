@@ -2,7 +2,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from _generate import parse_summary
+from _generate import parse_summary, validate
 from _history import count_rows, primitive_states, verify_summary
 
 
@@ -74,6 +74,9 @@ class HistoryCountsTest(unittest.TestCase):
         self.assertEqual(s['statuses']['independent'], 1)
         self.assertEqual(s['statuses']['solved'], 0)
         self.assertEqual(s['lean'], {'proved': 1, 'disproved': 0, 'solved': 0})
+        self.assertEqual(s['unresolved_lean']['open'], 1)
+        with self.assertRaisesRegex(ValueError, 'do not reconcile'):
+            validate(dict(s, unresolved_lean=dict(s['unresolved_lean'], open=0)))
         self.assertEqual(s['attributes'], {
             'prize': 1, 'statements': 1, 'solutions': 2, 'oeis_linked': 2,
             'oeis_distinct': 2, 'oeis_links': 3, 'oeis_new': 1, 'oeis_possible': 2,

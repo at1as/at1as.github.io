@@ -39,4 +39,15 @@ document.addEventListener('DOMContentLoaded', function() {
   mobileNav.addEventListener('change', function(event) {
     if (!event.matches) setMobileMenuOpen(false);
   });
+
+  // Only add a keyboard stop when a guide example needs horizontal scrolling.
+  if (document.body.classList.contains('migration-guide') && 'ResizeObserver' in window) {
+    const codeObserver = new ResizeObserver(entries => {
+      for (const { target } of entries) {
+        if (target.scrollWidth > target.clientWidth) target.tabIndex = 0;
+        else target.removeAttribute('tabindex');
+      }
+    });
+    document.querySelectorAll('main pre').forEach(block => codeObserver.observe(block));
+  }
 });

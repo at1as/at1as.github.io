@@ -2,31 +2,25 @@
 layout: default
 title: "Migrating from Amazon ECS & EC2 to Azure App Service"
 description: "A guide to moving containerized services from Amazon ECS and EC2 to Azure App Service, including deployment slots, scheduler guards, and outbound NAT limits."
+guide_title: "Amazon ECS and EC2 to Azure App Service"
+guide_summary: "How we handled deployment slots, scheduled jobs, and bursts of outbound traffic."
 permalink: /aws-azure-migration-guide/guides/chapter2-migrating-to-app-service/
-last_modified_at: 2026-11-27
+last_modified_at: 2026-12-12
 image:
   path: /assets/images/azure-typical-service-overview.png
   alt: "Post-migration Azure App Service architecture with deployment slots and Container Registry"
 ---
 
 <nav class="guide-breadcrumb" aria-label="Breadcrumb">
-  <a href="/aws-azure-migration-guide/">AWS to Azure Migration Guide</a>
+  <a href="/aws-azure-migration-guide/">AWS to Azure<span class="guide-name-suffix"> Migration Guide</span></a>
   <span class="crumb-sep" aria-hidden="true">/</span>
-  <span>Chapter 2 of 6</span>
+  <span aria-current="page">Chapter 2 of 6</span>
+  {% include reading_time.html %}
 </nav>
 
-# From Amazon ECS & EC2 to Azure App Service — A Real-World Container Migration
+# Moving Containers from Amazon ECS and EC2 to Azure App Service
 
-<div class="chapter-meta-line">
-  <span class="chapter-number">Chapter 2</span>
-  <span class="reading-time-wrapper">{% include reading_time.html %}</span>
-  <span class="category">Container Migration</span>
-  <span class="migration-path"><strong>ECS &amp; EC2</strong> → <strong>App Service</strong></span>
-</div>
-
-<div class="chapter-intro">
-  <p>Chapter 2 of 6 in our series on migrating LEAD's enterprise platform from AWS to Azure — covering how we moved containerized workloads from Amazon ECS and EC2 to Azure App Service, plus the operational surprises we hit along the way.</p>
-</div>
+<p class="chapter-intro">Our containers ran smoothly until the top of the hour, when thousands of notifications went out at once.</p>
 
 ## Preface: Evaluating Azure App Service
 
@@ -34,9 +28,7 @@ Before diving into the migration steps, it’s worth addressing a conceptual tra
 
 If you’re coming from AWS, your mental model for container hosting is either ECS (managed orchestration) or EC2 (a VM you control). Azure App Service doesn't map cleanly to either. It's a different abstraction.
 
-The clearest way to think about it:
-
-#### App Service is a managed application runtime, not a managed VM
+### App Service as a Managed Application Runtime
 
 You don't see the underlying OS. You don't patch it. You don't configure the network interface directly. Microsoft manages the host, the hypervisor, the OS updates, and the runtime plumbing. You bring a container image (or code), configure environment variables, and App Service handles the rest.
 
@@ -46,7 +38,7 @@ Compared with ECS, this model is simpler and easier to use. Compared with EC2, m
 
 But it comes with a tradeoff when compared to EC2 hosts: **the resource model is not equivalent to a same-spec EC2 instance.**
 
-On EC2, a 1 vCPU / 2 GB instance gives you a dedicated CPU core and a fixed network interface with a static IP and predictable NAT throughput. On App Service, you're running in a multi-tenant environment on shared infrastructure. Your vCPU and memory allocations are real, but the *surrounding* resources — outbound NAT bandwidth, network throughput, I/O — are shared and subject to platform-level limits that don't map 1:1 to AWS.
+Matching vCPU and memory didn't tell us how many outbound connections we could open at once. App Service has [outbound connection limits](https://learn.microsoft.com/en-us/azure/app-service/troubleshoot-intermittent-outbound-connection-errors) that mattered for our busiest workloads.
 
 In our case, moving from EC2 to App Service required some application optimizations. More on that shortly.
 
@@ -95,10 +87,10 @@ We kept our existing "build locally, push image" workflow rather than switching 
 docker build -t gunicorn-app:latest -f docker/Dockerfile .
 ```
 
-If you're building on Apple Silicon (M1/M2/M3), you must explicitly target x86, since ACR defaults to `linux/amd64`:
+On Apple Silicon, we explicitly targeted the architecture of our App Service hosts:
 
 ```bash
-docker buildx build --platform=linux/amd64 -t gunicorn-app:latest -f docker/Dockerfile .
+docker buildx build --platform=linux/amd64 --load -t gunicorn-app:latest -f docker/Dockerfile .
 ```
 
 Verify the architecture before pushing:
@@ -110,16 +102,15 @@ docker inspect gunicorn-app:latest | grep Architecture
 
 ### Step 2: Set Up Azure Container Registry
 
-ACR replaces ECR as the image repository:
+ACR replaces ECR as the image repository. Choose a [globally unique registry name](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-get-started-azure-cli) and use the login server Azure returns.
 
 ```bash
-$ az acr create --resource-group "app-core-services" --name "app" --sku Basic
-
-$ az acr login --name app
-
-$ docker tag gunicorn-app:latest app.azurecr.io/gunicorn-app:latest
-
-$ docker push app.azurecr.io/gunicorn-app:latest
+registry="<YOUR_REGISTRY_NAME>"
+server=$(az acr create --resource-group app-core-services --name "$registry" \
+  --sku Basic --query loginServer -o tsv)
+az acr login --name "$registry"
+docker tag gunicorn-app:latest "$server/gunicorn-app:latest"
+docker push "$server/gunicorn-app:latest"
 ```
 
 Verify the upload by comparing SHA digests — a corrupted layer push is rare but produces miserable debugging:
@@ -134,7 +125,7 @@ In the Azure Portal, create a new Web App configured as a Linux Container. Point
 
 For instance type of this particular application, we chose **Basic B1** — which actually exceeds our old Fargate allocation of 0.25 vCPU / 512 MB.
 
-Use the migration as an opportunity to right-size rather than just copy. That said: **Deployment Slots require a Premium tier plan.** If you start on Basic, you'll need to scale up before slots are available. Plan for this upfront — it requires a redeployment.
+If you start on Basic, scale up before using [deployment slots](https://learn.microsoft.com/en-us/azure/app-service/deploy-staging-slots). Standard, Premium, and Isolated plans support them.
 
 ### Step 4: Enable Logging
 
@@ -166,7 +157,7 @@ Without slots, updating a containerized App Service means pulling a new image an
 
 ### The Solution: Deployment Slots with a Scheduler Guard
 
-App Service Deployment Slots let you maintain two container instances: one serving live traffic (*Active*) and one warm and idle (*Swap*). You deploy to Swap, test it, then perform an instantaneous slot swap — a live traffic reroute with no container restart.
+We used two slots. *Active* served production traffic while we deployed and tested each release in *Swap*. During a swap, App Service restarts and warms up the source instances before switching traffic.
 
 The wrinkle for some of our applications is scheduled tasks. If both slots are running, both execute background jobs. The solution is to use an environment variable guard in the app:
 
@@ -179,16 +170,17 @@ else:
 
 The key Azure mechanism that makes this work is **slot-sticky settings** — environment variables that stay bound to the slot, not the container. When the container swaps, it inherits the destination slot's sticky variables.
 
-| Slot | SCHEDULER_ENABLED | Receives Traffic |
+| Slot | Scheduler enabled | Receives traffic |
 |------|-------------------|-----------------|
 | Production Active | `True` | Yes (100%) |
 | Production Swap | `False` | No |
 
 Configuration steps:
 
-1. Add `SCHEDULER_ENABLED` to the Swap slot and mark it as a **Deployment slot setting** (this makes it sticky).
-2. Ensure the App Service Plan is on a Premium tier.
-3. In Deployment → Deployment Slots, create a "staging" slot cloned from production settings.
+1. Mark `SCHEDULER_ENABLED=True` as a **Deployment slot setting** in production.
+2. Create the staging slot (*Swap*) under Deployment → Deployment Slots. Set `SCHEDULER_ENABLED=False` there before deploying the app.
+
+During [swap warm-up](https://learn.microsoft.com/en-us/azure/app-service/deploy-staging-slots#understand-what-happens-during-a-swap), Azure applies production settings to the source slot while production is still running. Both schedulers can briefly be active. If a job must run only once, use a shared lock or deduplicate runs by job and scheduled time.
 
 ### The Full Deploy Cycle
 
@@ -206,7 +198,7 @@ Configuration steps:
 
 ### The Versioning Gotcha
 
-After a swap, the Swap slot holds the *previous* production image (N-1). Your next deploy goes to a slot already containing N-1 — not N. Skip a version number.
+After a swap, the Swap slot holds the *previous* production image (N-1). Base the next version number on the image running in production.
 
 Concretely: you just shipped 1.0.4 to production. Swap now holds 1.0.3. Your next staging deploy should be tagged 1.0.5. If you push 1.0.4 again to Swap, you've overwritten the rollback state with the current production state — and lost your ability to quickly revert.
 
@@ -233,7 +225,7 @@ The App Service-specific consideration: **pay close attention to region when cre
 
 ## Lessons Learned
 
-### 🔴 Azure NAT Throughput Is Lower Than Equivalent EC2 — and It Will Surprise You
+### Outbound Connections at the Top of the Hour
 
 This one caught us off guard. After migrating several services to App Service, we started seeing intermittent `ETIMEDOUT` errors on outbound HTTPS connections. The errors weren't consistent — they happened under load, particularly at the top of the hour, when we schedule many events.
 
@@ -251,23 +243,23 @@ What we changed:
 
 The broader lesson: it's easy to focus on functionality, and ignore profile and load testing (considering the advertised specs as a good proxy for relative performance). However, the multi-tenant shared infrastructure model means certain resource dimensions — particularly around networking — behave differently than a dedicated instance. The right response is not necessarily to over-provision compute; it's to understand the platform model and build your application to work within it. Threadpooling and retry logic are better software regardless of the platform — App Service just made us implement them sooner.
 
-### 🔴 Region Drift Will Cost You
+### Region Drift Will Cost You
 
 Some of our early deployments landed in East US and others in East US 2. That inconsistency added latency between services. There's no simple operation to relocate an App Service to a different region after the fact. It required careful, staged rollouts to fix.
 
 We now have a firm rule: all latency-sensitive services must be in the same region, colocated with their database. When creating any new App Service, region selection of all systems is the first decision, not an afterthought.
 
-### 🟢 Deployment Slots Are Genuinely Good
+### Deployment Slots in Practice
 
 This deserves emphasis because it's easy to assume "deployment slot" is the same as running a "second environment." It isn't. The slot swap mechanism — combined with slot-sticky environment variables — gives you:
 
-- Instantaneous production cutover with no container restart
-- Rollback in one click
+- A warm release ready to serve traffic at cutover
+- The option to swap back to the previous release
 - The ability to run behavioral differences between slots (like our scheduler guard) cleanly at the platform level, without app-level environment detection logic
 
 We use this pattern across every service in the platform now. It's one of the features where App Service does something that neither ECS nor raw EC2 did cleanly.
 
-### 🟢 Centralized Monitoring Reduced Our Compliance Burden
+### Centralized Monitoring Reduced Our Compliance Burden
 
 Before Azure, getting full observability on AWS meant wiring together CloudWatch, a third-party SIEM, and security tooling. Each integration had its own configuration surface and billing.
 
@@ -446,21 +438,7 @@ if __name__ == "__main__":
     deploy(realm=args.realm, version=args.version)
 ```
 
-<div class="chapter-subscribe">
-  <h3>Enjoyed this guide?</h3>
-  <p>Occasional essays on engineering, AI, and building products — no spam, unsubscribe anytime</p>
-  <form
-    action="https://buttondown.com/api/emails/embed-subscribe/jasonwillems"
-    method="post"
-    class="subscribe-form"
-  >
-    <input type="hidden" name="metadata__source" value="{{ page.url }}" />
-    <div class="form-row">
-      <input type="email" name="email" aria-label="Email address" autocomplete="email" placeholder="your@email.com" required />
-      <button type="submit">Subscribe</button>
-    </div>
-  </form>
-</div>
+{% include post-subscribe.html context="chapter" %}
 
 <nav class="next-chapter-section" aria-label="Chapter navigation">
   <a href="/aws-azure-migration-guide/guides/chapter1-migrating-to-azure/" class="chapter-pager-link prev">

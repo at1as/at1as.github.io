@@ -278,7 +278,7 @@
       const link = i === 0 ? primary : document.createElement('a');
       link.href = url;
       link.title = `${label} snapshot on ${formatDate(date)}`;
-      link.textContent = revisions.length === 1 ? 'Source revision ↗' : `${label} revision ↗`;
+      link.textContent = activeSources.length === 1 ? 'Source revision ↗' : `${label} · ${formatDate(date)} ↗`;
       if (i) extra.append(i === 1 ? '' : ' · ', link);
     });
     extra.hidden = revisions.length < 2;
@@ -286,18 +286,29 @@
   }
 
   function updateStatusTable(snapshot) {
+    const resolvedLean = snapshot.resolved_lean ?? Object.values(snapshot.lean).reduce((a, b) => a + b, 0);
+    const leanTotal = snapshot.attributes?.solutions ?? snapshot.lean;
+    $('#lean-resolved').textContent = count(resolvedLean);
+    $('#lean-open').textContent = count(leanTotal - resolvedLean);
+    setTableNumber($('#lean-total'), leanTotal, snapshot.total);
+    setTableNumber($('#other-total'), snapshot.total - leanTotal, snapshot.total);
     if (snapshot.statuses) {
       document.querySelectorAll('[data-attribute]').forEach(el => { el.textContent = count(snapshot.attributes[el.dataset.attribute]); });
-      const resolvedLean = Object.values(snapshot.lean).reduce((a, b) => a + b, 0);
       $('[data-derived="resolved-lean"]').textContent = count(resolvedLean);
       $('[data-derived="extra-lean"]').textContent = count(snapshot.attributes.solutions - resolvedLean);
       document.querySelectorAll('[data-status]').forEach(row => {
         const key = row.dataset.status;
         const cells = row.querySelectorAll('td');
         setTableNumber(cells[0], snapshot.statuses[key], snapshot.total);
-        if (snapshot.lean[key] !== undefined) {
-          setTableNumber(cells[1], snapshot.lean[key], snapshot.statuses[key]);
-          setTableNumber(cells[2], snapshot.statuses[key] - snapshot.lean[key], snapshot.statuses[key]);
+        const lean = snapshot.lean[key] ?? snapshot.unresolved_lean?.[key];
+        if (lean !== undefined) {
+          setTableNumber(cells[1], lean, snapshot.statuses[key]);
+          setTableNumber(cells[2], snapshot.statuses[key] - lean, snapshot.statuses[key]);
+        } else {
+          for (const cell of [cells[1], cells[2]]) {
+            cell.querySelector('.table-count').textContent = '—';
+            cell.querySelector('.percentage').textContent = '';
+          }
         }
       });
       return;
@@ -419,6 +430,14 @@
 
   function showHistory(payload, selectedIndex) {
     history = payload;
+    const latest = history.snapshots.at(-1).as_of;
+    const selection = sourcePicker.value || 'bloom-tao';
+    const citation = new URL($('link[rel="canonical"]').href);
+    if (selection !== 'bloom-tao') citation.searchParams.set('source', selection);
+    $('#citation-link').href = citation.href;
+    $('#citation-source').textContent = sourcePicker.selectedOptions[0].textContent;
+    $('#citation-date').dateTime = latest;
+    $('#citation-date').textContent = formatDate(latest);
     prepareReleases();
     picker.replaceChildren(...history.snapshots.map((snapshot, i) => new Option(formatDate(snapshot.as_of), String(i))));
     gridDateIndices = new Set(history.snapshots.flatMap((snapshot, i, snapshots) =>

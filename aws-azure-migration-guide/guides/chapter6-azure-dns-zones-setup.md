@@ -2,36 +2,29 @@
 layout: default
 title: "Migrating DNS from AWS Route 53 to Azure DNS Zones"
 description: "Move DNS management from Amazon Route 53 to Azure DNS Zones, with guidance on name server delegation, record import, and alias A records."
+guide_title: "Route 53 to Azure DNS"
+guide_summary: "Verifying records, switching name servers, and routing the root domain."
 permalink: /aws-azure-migration-guide/guides/chapter6-azure-dns-zones-setup/
-last_modified_at: 2026-11-27
+last_modified_at: 2026-12-12
 image:
   path: /assets/images/dns-domains-configuration.jpg
   alt: "Updating registrar name servers to delegate DNS to Azure DNS Zones"
 ---
 
 <nav class="guide-breadcrumb" aria-label="Breadcrumb">
-  <a href="/aws-azure-migration-guide/">AWS to Azure Migration Guide</a>
+  <a href="/aws-azure-migration-guide/">AWS to Azure<span class="guide-name-suffix"> Migration Guide</span></a>
   <span class="crumb-sep" aria-hidden="true">/</span>
-  <span>Chapter 6 of 6</span>
+  <span aria-current="page">Chapter 6 of 6</span>
+  {% include reading_time.html %}
 </nav>
 
-# Migrating DNS from AWS Route 53 to Azure DNS Zones
+# Moving DNS from Route 53 to Azure DNS
 
-<div class="chapter-meta-line">
-  <span class="chapter-number">Chapter 6</span>
-  <span class="reading-time-wrapper">{% include reading_time.html %}</span>
-  <span class="category">Network &amp; DNS</span>
-  <span class="migration-path"><strong>Route 53</strong> → <strong>Azure DNS Zones</strong></span>
-</div>
-
-<div class="chapter-intro">
-  <p>Chapter 6 of 6 in our series on migrating LEAD's enterprise platform from AWS to Azure — covering how we delegated DNS from AWS Route 53 and external registrars to Azure DNS Zones.</p>
-</div>
-
+<p class="chapter-intro">Moving DNS hosting to Azure let us point root domains at Front Door and Static Web Apps without transferring the domain registrations.</p>
 
 ## Step 1: Purchase or Keep Your Domain with a Registrar
 
-Because Azure doesn’t function as a registrar, your domain must live with a third-party registrar.
+Azure DNS hosts your records. Your registrar still handles the domain registration.
 
 For new domains, purchase from a registrar (e.g., Namecheap, Route 53, GoDaddy, etc.). For existing domains, they can stay with their current registrar.
 
@@ -48,11 +41,11 @@ Inside Microsoft Azure:
 2. Name it exactly your domain (e.g., `example.com`)
 3. Deploy it to your resource group
 
-![Create DNS Zone]({{ "/assets/images/create-dns-zone-1.png" | relative_url }}){: .width-constrained-500 }
+![Creating a public DNS zone in Azure]({{ "/assets/images/create-dns-zone-1.png" | relative_url }}){: .width-constrained-500 }
 
-Note that existing DNS records can be bulk imported from an export with your current registrar (which vastly reduces the potential for human error):
+If your current DNS provider offers a compatible zone file, you can [import the records into Azure DNS](https://learn.microsoft.com/en-us/azure/dns/dns-import-export). Check provider-specific aliases separately.
 
-![Create DNS Zone]({{ "/assets/images/create-dns-zone-2.png" | relative_url }}){: .width-constrained-500 }
+![Importing a zone file into Azure DNS]({{ "/assets/images/create-dns-zone-2.png" | relative_url }}){: .width-constrained-500 }
 
 In this case, we'll skip this as we're using a brand new domain and will add additional routes progressively.
 
@@ -72,11 +65,11 @@ These are critical for the next step.
 
 ## Pre-Cutover Checklist (Existing Domains)
 
-Before updating name servers on a live domain, run three quick safeguards to avoid silent outages:
+Before changing name servers, check the existing delegation and the records in both zones.
 
-1. **Lower TTLs 24–48 hours early:** Drop record TTLs in Route 53 (e.g., to `300` seconds) before the cutover window so resolvers pick up changes quickly — and can roll back just as fast if needed.
-2. **Audit non-web records:** Confirm every `MX`, `SPF` (`TXT`), `DKIM`, `DMARC`, and third-party verification record exists identically in your Azure DNS Zone. Broken email delivery is the easiest issue to miss during a DNS move.
-3. **Query Azure's name servers directly before switching:** Test resolution against one of the assigned Azure name servers and compare against Route 53 before touching your registrar:
+1. **Check cache lifetimes.** Lower the TTLs of records you plan to change at least one old TTL in advance. The [name server delegation has its own cache lifetime](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/migrate-dns-domain-in-use.html).
+2. **Audit non-web records.** Check the MX records, SPF, DKIM, DMARC, and third-party verification records. Broken email delivery is easy to miss during a DNS move.
+3. **Query each Azure name server directly.** Replace the sample host below with each assigned server and compare the answers with Route 53.
 
 ```bash
 dig @ns1-xx.azure-dns.com example.com A +short
@@ -84,7 +77,7 @@ dig @ns1-xx.azure-dns.com example.com MX +short
 dig @ns1-xx.azure-dns.com example.com TXT +short
 ```
 
-Once Azure returns the exact same answers as Route 53, you're safe to delegate.
+Expect the NS and SOA records to differ. If the domain uses DNSSEC, coordinate the [DS record change](https://learn.microsoft.com/en-us/azure/dns/dnssec-how-to) with your registrar before switching. A DS record that only matches the old provider’s keys can break resolution.
 
 
 ## Step 3: Point Your Domain to Azure
@@ -101,7 +94,7 @@ This effectively tells the internet:
 
 DNS propagation may take anywhere from minutes to 24–48 hours depending on TTL and registrar behavior.
 
-Once propagation completes, Azure DNS becomes your source of truth.
+Keep the Route 53 zone active and both sets of records in sync until cached delegations expire. Verify public DNS responses before retiring the old zone.
 
 
 ## What Azure DNS Actually Gives You
@@ -143,23 +136,9 @@ DNS migration is straightforward (but high risk, so it needs to be executed care
 3. Delegate your domain's name servers to Azure
 4. Manage all records — including apex aliases to Azure services — inside Azure going forward
 
-With DNS delegated to Azure alongside your applications, databases, and static sites, the final AWS dependency is retired and your entire production footprint runs natively on Azure.
+After the switch, we could manage DNS alongside our applications, databases, and static sites in Azure.
 
-<div class="chapter-subscribe">
-  <h3>Enjoyed this guide?</h3>
-  <p>Occasional essays on engineering, AI, and building products — no spam, unsubscribe anytime</p>
-  <form
-    action="https://buttondown.com/api/emails/embed-subscribe/jasonwillems"
-    method="post"
-    class="subscribe-form"
-  >
-    <input type="hidden" name="metadata__source" value="{{ page.url }}" />
-    <div class="form-row">
-      <input type="email" name="email" aria-label="Email address" autocomplete="email" placeholder="your@email.com" required />
-      <button type="submit">Subscribe</button>
-    </div>
-  </form>
-</div>
+{% include post-subscribe.html context="chapter" %}
 
 <nav class="next-chapter-section two-col" aria-label="Chapter navigation">
   <a href="/aws-azure-migration-guide/guides/chapter5-azure-db-migration/" class="chapter-pager-link prev">

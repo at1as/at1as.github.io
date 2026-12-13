@@ -284,5 +284,15 @@
     "date": "2026-11-18",
     "kind": "Public release",
     "source": "https://blog.google/technology/ai/gemini-4-neon/"
+  },
+  {
+    "id": "gpt-6-3-astra",
+    "name": "GPT-6.3 Astra",
+    "short_name": "GPT-6.3",
+    "provider": "openai",
+    "featured": true,
+    "date": "2026-12-11",
+    "kind": "API release",
+    "source": "https://openai.com/index/introducing-gpt-6-3-astra/"
   }
 ]

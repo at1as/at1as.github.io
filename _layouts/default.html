@@ -7,6 +7,10 @@
 </main>
 
 {% include simple-footer.html %}
+{% if jekyll.environment == 'production' and site.google_analytics and page.url contains '/aws-azure-migration-guide/' and page.noindex != true %}
+<script defer src="{{ '/aws-azure-migration-guide/assets/js/analytics.js' | relative_url }}"
+        data-origin="{{ site.url | escape }}" data-guide="{{ '/aws-azure-migration-guide/' | relative_url }}"></script>
+{% endif %}
 </div>
 </body>
 </html>

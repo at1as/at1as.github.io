@@ -33,7 +33,22 @@ for (const p of data.problems) {
   assert.ok(M.milestones(p, false).every(m => !M.reported(m)));
 }
 
-assert.equal(M.milestones(data.problems[0], false).at(-1).value, 246);
+const primes = data.problems.find(p => p.id === 'primes');
+const publishedPrimes = M.milestones(primes, false);
+assert.equal(publishedPrimes.at(-1).value, 246);
+assert.deepEqual(primes.milestones.slice(-3).map(m => [m.date, m.value, m.status]), [
+  ['2026-08-30', 186, 'preprint'],
+  ['2026-09-04', 182, 'preprint'],
+  ['2026-12-02', 176, 'preprint']
+]);
+assert.equal(primes.milestones.at(-1).url, 'https://arxiv.org/abs/2612.03693');
+assert.doesNotMatch(primes.interpretationPublished, /176|182|186/);
+const primeChart = V.progressChart(primes, primes.milestones, 1, 'full', true, 280);
+assert.equal((primeChart.svg.match(/class="inset-row"/g) || []).length, 3);
+assert.deepEqual(Array.from(primeChart.svg.matchAll(/data-index="(\d+)"/g), m => Number(m[1])),
+  primes.milestones.map((_, i) => i), 'Each point has one keyboard stop in chronological order');
+const filteredChart = V.progressChart(primes, publishedPrimes, publishedPrimes.length - 1, 'full', false, 280);
+assert.doesNotMatch(filteredChart.svg, /inset-row|preprint|ai-ring/i);
 assert.equal(M.milestones(data.problems[5], false).at(-1).value, 12);
 assert.equal(M.stepPath([[0, 10], [5, 7], [20, 2]]), 'M0,10H5V7H20V2');
 assert.equal(M.reverseStepPath([[0, 10], [5, 7], [20, 2]]), 'H20V7H5V10H0');
@@ -76,20 +91,29 @@ assert.equal(M.inDetailRange(matrix, novemberFloor), false);
 
 const matrixFull = V.progressChart(matrix, matrixReports, matrixReports.length - 1, 'full', true, 680);
 const matrixZoom = V.progressChart(matrix, matrixReports, matrixReports.findIndex(m => m.date === '2026-08-17'), 'detail', true, 680);
-assert.match(matrixFull.svg, /Floor: ≥ 2\.25 · Upper: ≤ 2\.25/);
+assert.match(matrixFull.svg, /Matching bounds: ω = 9\/4 = 2\.25/);
+assert.equal((matrixFull.svg.match(/class="inset-row"/g) || []).length, 3);
 assert.match(matrixFull.svg, /class="ai-ring"/, 'AI highlights use a dedicated outer ring without hiding evidence color');
 assert.match(matrixFull.legend, /Lower bound/);
-assert.doesNotMatch(matrixZoom.svg, /Oct 6, 2026/);
 assert.doesNotMatch(matrixZoom.svg, /Nov 24, 2026/);
-assert.match(matrixZoom.svg, /↓ 2\.25 in late 2026/);
-assert.match(matrixZoom.note, /Switch to full range for the late-2026 bounds at 2\.25/);
+assert.match(matrixZoom.svg, /↓ 2\.25 by Oct 6, 2026/);
+assert.equal((matrixZoom.svg.match(/data-index="/g) || []).length, matrixReports.filter(m => M.inDetailRange(matrix, m)).length);
+assert.match(matrixZoom.note, /Only upper bounds between 2\.371 and 2\.373/);
+assert.doesNotMatch(matrixZoom.svg, /inset-row/);
+const publishedZoom = V.progressChart(matrix, matrixPublished, matrixPublished.length - 1, 'detail', true, 680);
+assert.doesNotMatch(publishedZoom.note + publishedZoom.svg, /zoom-callout|2\.25\b|inset-row/);
+assert.match(publishedZoom.unit, /2014–2024/);
 
 // Ramsey & Hadamard
 assert.match(M.milestoneText(data.problems[3], data.problems[3].milestones.at(-1)), /43–46/);
 const hadamard = data.problems.find(p => p.id === 'hadamard');
 assert.match(M.orderText(hadamard.milestones[0], 668), /Unresolved/);
 assert.match(M.orderText(hadamard.milestones[1], 1004), /Construction known/);
-assert.match(M.orderText(hadamard.milestones[2], 668), /Construction reported/);
+assert.deepEqual(hadamard.milestones[2].reported, hadamard.milestones[1].unknown);
+for (const order of hadamard.milestones[2].reported) {
+  assert.equal(M.orderStatus(hadamard.milestones[1], order), 'Unresolved');
+  assert.equal(M.orderStatus(hadamard.milestones[2], order), 'Independently checked');
+}
 assert.match(M.orderText(hadamard.milestones[2], 2000), /Order 2000 · 2000 × 2000 matrix\nConstruction known/);
 
 // Riemann hypothesis
@@ -126,19 +150,21 @@ assert.match(timeline.legend, /legend-line verified"><\/i> Lean verified/);
 assert.match(V.milestones(riemann, proportions, proportions.length - 1, true), /milestone-button verified ai/);
 const navWithReports = V.navigation(data, true, 'riemann');
 const navPublished = V.navigation(data, false, 'riemann');
-assert.equal(M.collectionSummary(data, true), '1 proved · 1 solved (preprint) · 4 open');
+assert.equal(M.collectionSummary(data, true), '1 proved · 1 claimed · 4 open');
 assert.equal(M.collectionSummary(data, false), '1 proved · 5 open');
 assert.equal(M.problemStatus(riemann, true).state, 'proved');
 assert.equal(M.problemStatus(matrix, true).state, 'claimed');
 assert.equal(M.problemStatus(matrix, false).state, 'open');
 assert.equal(M.problemStatus(hadamard, true).state, 'open');
-assert.match(M.problemStatus(hadamard, true).label, /Open conjecture · orders ≤ 2,000 filled/);
-assert.match(M.problemStatus(hadamard, false).label, /Open conjecture · 12 gaps ≤ 2,000/);
-assert.match(navWithReports, /nav-status proved">Proved<\/span>.*?<strong>100%<\/strong><small>on the line<\/small>.*?<strong>β = ½<\/strong><small>full RH<\/small>/s);
-assert.match(navWithReports, /nav-status claimed">Solved · preprint<\/span>/);
-assert.match(navWithReports, /0 gaps ≤ 2,000/);
-assert.doesNotMatch(navWithReports, /7\/8<\/strong><small>preprint bound/, 'Verified full RH supersedes earlier preprint bound on the overview card');
-assert.match(navPublished, /nav-status proved">Proved<\/span>.*?<strong>β = ½<\/strong><small>full RH<\/small>/s);
+assert.equal(M.problemStatus(hadamard, true).label, 'Open conjecture');
+assert.equal(M.problemStatus(hadamard, false).label, 'Open conjecture');
+for (const nav of [navWithReports, navPublished]) {
+  assert.match(nav, /nav-status proved">Proved<\/span>.*?100% · β = ½/s);
+  assert.doesNotMatch(nav, /7\/8/, 'Verified full RH supersedes earlier preprint bounds on the overview card');
+}
+assert.match(navWithReports, /nav-status claimed">Claimed<\/span>/);
+assert.match(navWithReports, /0 gaps through 2,000/);
+assert.match(navPublished, /12 gaps through 2,000/);
 assert.doesNotMatch(navPublished, /nav-status claimed/);
 
 for (const region of riemann.zeroFreeRegions) {
@@ -152,11 +178,11 @@ for (const region of riemann.zeroFreeRegions) {
 const html = fs.readFileSync(`${__dirname}/index.html`, 'utf8');
 assert.doesNotMatch(html, /__\w+__/, 'Generated pages must not contain unfilled template slots');
 assert.doesNotMatch(html, /id="explorer"[^>]*\shidden/, 'The initial explorer must occupy space before JavaScript loads');
-assert.match(html, /<title id="chart-title">Twin prime gaps: selected milestones<\/title>/, 'The initial chart is available without JavaScript');
+assert.match(html, /<title id="chart-title">Prime gaps: selected milestones<\/title>/, 'The initial chart is available without JavaScript');
 assert.equal((html.match(/class="problem-button/g) || []).length, data.problems.length, 'Every question is present at first paint');
 const embedded = JSON.parse(html.match(/<script id="frontiers-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
 assert.deepEqual(embedded, data, 'Regenerate index.html after data edits');
-assert.ok(html.includes(`<time datetime="${data.updated}">${data.updated}</time>`), 'Visible date uses the curated update date, not the build clock');
+assert.ok(html.includes(`<time datetime="${data.reviewed}">${data.reviewed}</time>`), 'Visible date uses the source review date');
 assert.equal((html.match(/<tr><td><time/g) || []).length, data.problems.reduce((n, p) => n + p.milestones.length + (p.zeroFreeRegions || []).length, 0));
 for (const region of riemann.zeroFreeRegions) assert.ok(html.includes(`href="${region.url}"`), 'Region sources remain available without JavaScript');
 for (const region of [eleven, seven]) {

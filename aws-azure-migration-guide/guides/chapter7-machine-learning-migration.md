@@ -47,21 +47,7 @@ When complete, this chapter will cover the data pipelines we use for Machine Lea
 
 This chapter will be published as we complete our machine learning migration work. Check back soon for detailed guides, code examples, and performance comparisons.
 
-<div class="chapter-subscribe">
-  <h3>Enjoyed this guide?</h3>
-  <p>Occasional essays on engineering, AI, and building products — no spam, unsubscribe anytime</p>
-  <form
-    action="https://buttondown.com/api/emails/embed-subscribe/jasonwillems"
-    method="post"
-    class="subscribe-form"
-  >
-    <input type="hidden" name="metadata__source" value="{{ page.url }}" />
-    <div class="form-row">
-      <input type="email" name="email" aria-label="Email address" autocomplete="email" placeholder="your@email.com" required />
-      <button type="submit">Subscribe</button>
-    </div>
-  </form>
-</div>
+{% include post-subscribe.html context="chapter" %}
 
 <nav class="next-chapter-section two-col" aria-label="Chapter navigation">
   <a href="/aws-azure-migration-guide/guides/chapter6-azure-dns-zones-setup/" class="chapter-pager-link prev">

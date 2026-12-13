@@ -89,6 +89,25 @@ Your post content in Markdown format.
 
 Add new talks directly to the `talks.html` file or create a collection in the `_talks` directory.
 
+## AWS to Azure migration guide
+
+Filter GA4 by page path starting with `/aws-azure-migration-guide/`. The guide
+uses the existing Google tag. For [content selections](https://developers.google.com/analytics/devguides/collection/ga4/reference/events#select_content),
+compare `link_placement` to see how readers reached the same chapter.
+
+| Reader action | Event | Detail |
+| --- | --- | --- |
+| Opened a chapter, overview, section or RSS | `select_content` | `content_type` is `guide_chapter`, `guide_overview`, `guide_section` or `rss`. `content_id` is the path or section ID. |
+| Saw at least half of the signup panel | `guide_cta_view` | Once per chapter page load |
+| Followed a link back to the main site | `site_visit` | `source_project = aws-azure-migration-guide` |
+| Opened X or another external link | `click` | `link_id = chapter-follow-x` for X |
+| Started or submitted the email form | `form_start` or `form_submit` | `form_id = chapter-newsletter` |
+
+The last two rows use [Enhanced Measurement](https://support.google.com/analytics/answer/9216061).
+Use Buttondown for confirmed subscriptions. After a production build, run
+`node scripts/test-migration-guide.cjs` with Chrome and Playwright to check
+reading times and event payloads offline.
+
 ## Kurzweil Scorecard
 
 `sites/kurzweil/` is a generated static copy of the [Kurzweil Scorecard](https://github.com/at1as/kurzweil-scorecard). That repository is the source of truth for the application, research and export tooling; this directory is not a submodule.
@@ -107,6 +126,29 @@ source-app layouts. Their exports load it only at their production URLs on
 enabled on the shared stream and handles client navigation. Calculator values are
 not added to analytics or URLs. Do not inject another tag or SPA page-view handler
 here: edit the corresponding source repo and re-export the generated files.
+
+### Clicks back to the main site
+
+Filter GA4 by `site_visit` to compare return clicks from AMT Calculator, Erdős,
+Fusion, Math Frontiers, Media Database, Model Names and What If I Joined.
+Use `source_project` for the project slug and `link_placement` for the header,
+footer, breadcrumb, ribbon or content. Register these parameters as
+[event-scoped custom dimensions](https://support.google.com/analytics/answer/14239696)
+if missing. Use `link_url` to separate the homepage, blog, essays and Projects
+directory. `link_text` identifies the label. Erdős keeps its original
+`link_location` values. For arrivals, check destination page views with the
+project page as the referrer.
+
+Mark return links with `data-site-link="header"` or the corresponding placement
+in the source template. Load [project-links.js](assets/js/project-links.js)
+as a module alongside the existing Google tag. It records ordinary, keyboard
+and middle clicks only on the production site and omits destination queries
+and fragments. Kurzweil manages its own blog clicks in the source app.
+
+After a production build, run `node scripts/test-project-links.cjs` with Chrome
+and the Node `playwright` package available. The test serves the local build
+in memory and intercepts all external requests. To use a separate Playwright
+installation, set `NODE_PATH` to its `node_modules` directory.
 
 ## Sitemap and search metadata
 

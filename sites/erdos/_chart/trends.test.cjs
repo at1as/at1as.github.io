@@ -8,6 +8,24 @@ const site=path.join(__dirname,'..');
 const data=JSON.parse(fs.readFileSync(path.join(site,'insights.json')));
 const history=JSON.parse(fs.readFileSync(path.join(site,'history.json')));
 
+test('current problem records reproduce each chart and the union without double counting',()=>{
+  const catalog=JSON.parse(fs.readFileSync(path.join(site,'problems.json')));
+  const {sources,problems}=catalog;
+  assert.equal(new Set(problems.map(p=>p.number)).size,problems.length);
+  for (const selection of [...sources.map(s=>s.id),'combined']) {
+    const active=selection==='combined'?sources:sources.filter(s=>s.id===selection);
+    const present=problems.filter(p=>active.some(s=>p.sources[s.id]));
+    const resolved=p=>active.some(s=>s.resolved_statuses.includes(p.sources[s.id]?.status));
+    const lean=p=>active.some(s=>p.sources[s.id]?.lean_solution);
+    const last=T.rollup(catalog,selection).points.at(-1);
+    assert.equal(last.total,present.length);
+    assert.equal(last.resolved,present.filter(resolved).length);
+    assert.equal(last.lean,present.filter(lean).length);
+    assert.equal(last.resolved_lean,present.filter(p=>resolved(p)&&lean(p)).length);
+    assert.equal(last.statements,present.filter(p=>active.some(s=>p.sources[s.id]?.lean_statement)).length);
+  }
+});
+
 test('every identity-matched interval and monthly total reconciles to the Sankey snapshots',()=>{
   T.validate(data);
   for(const [i,p] of data.points.entries()) {
@@ -103,7 +121,10 @@ test('old versioned links retain the selected source, campaign, and section', as
   try {
     assert.equal(app.w.location.search, '?source=combined&utm_source=chatgpt.com');
     assert.equal(app.w.location.hash, '#methodology');
+    assert.deepEqual(Array.from(app.q('#problem-source').options, opt => opt.value), ['bloom-tao', 'plasma', 'combined']);
+    assert.deepEqual(Array.from(app.q('.source-segments').children, button => button.textContent), ['Bloom–Tao', 'Plasma', 'Combined']);
     assert.equal(app.q('#problem-source').value, 'combined');
+    assert.equal(app.q('[data-source-option="combined"]').getAttribute('aria-pressed'), 'true');
     assert.equal(app.q('#methodology').open, true);
     assert.equal(app.q('.explorer-tabs a').getAttribute('href'), '../?source=combined');
   } finally {
@@ -122,7 +143,7 @@ test('the global source selection rebuilds charts, evidence and current results 
         ['2026-10-11', {'4':[['statements']]}], ['2026-11-16', {}]
       ])},
     {id:'plasma', label:'Plasma', date:'2026-11-16', repository:repository+'/plasma', url:repository+'/plasma',
-      resolved_statuses:['proved','independent'], metrics:['resolved','lean'], history:snapshots([
+      resolved_statuses:['proved','disproved','independent'], metrics:['resolved','lean'], history:snapshots([
         ['2026-10-08', {'1':[['resolved','lean']],'2':[[]],'3':[[]],'4':[[]],'5':[['resolved']],'6':[['resolved']]}],
         ['2026-10-09', {'3':[['resolved','lean']]}], ['2026-11-16', {}]
       ])}
@@ -139,7 +160,8 @@ test('the global source selection rebuilds charts, evidence and current results 
     {number:3, sources:{'bloom-tao':open, plasma:{...resolved('2026-10-09', true), status:'independent'}}},
     {number:4, sources:{'bloom-tao':open, plasma:open}},
     {number:5, sources:{'bloom-tao':open, plasma:resolved('2026-10-08', false, 'terminal_by')}},
-    {number:6, sources:{'bloom-tao':resolved('2026-10-08'), plasma:resolved('2026-10-08', false, 'terminal_by')}}
+    {number:6, sources:{'bloom-tao':{...resolved('2026-10-08'),record_line:42},
+      plasma:{...resolved('2026-10-08', false, 'terminal_by'), status:'disproved'}}}
   ];
   const catalog = {schema_version:T.catalogVersion, sources, problems};
   const combined = T.rollup(catalog, 'combined');
@@ -183,6 +205,9 @@ test('the global source selection rebuilds charts, evidence and current results 
     assert.equal(app.q('#source-evidence-dialog').open,true);
     assert.equal(app.q('#source-evidence-items a:last-child').href,cited.record_url);
     app.change('#problem-source', 'bloom-tao');
+    assert.equal(app.q('#source-comparison-count').textContent, '1 problem · 1 resolved · 0 with a Lean solution');
+    input.value = '';
+    input.dispatchEvent(new app.w.Event('input'));
     assert.equal(app.q('#source-comparison-count').textContent, '3 resolved · 0 with a Lean solution');
     assert.equal(app.q('[data-baseline-key]').hidden, true);
     app.change('#trend-metric', 'statements');
@@ -201,6 +226,14 @@ test('the global source selection rebuilds charts, evidence and current results 
     assert.equal(app.q('#problem-source').value, 'combined');
     app.q('[data-filter="disagreements"]').click();
     assert.equal(app.q('#source-problem-rows').rows.length, 3);
+    app.q('[data-filter="bloom-tao-only"]').click();
+    assert.equal(app.q('#source-problem-rows').rows.length, 1);
+    app.q('[data-filter="plasma-only"]').click();
+    assert.equal(app.q('#source-problem-rows').rows.length, 2);
+    app.q('[data-filter="opposite"]').click();
+    assert.equal(app.q('#source-problem-rows').rows.length, 1);
+    assert.match(app.q('#source-problem-rows').textContent, /#6Proved.*Disproved/);
+    assert.equal(app.q('#source-problem-rows td a').href, repository+'#L42');
   } finally { app.dom.window.close(); }
 });
 

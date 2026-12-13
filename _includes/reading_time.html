@@ -1,1 +1,8 @@
-<span class="reading-time">{{ content | reading_time }} min read</span>
+{%- assign chapter = include.chapter | default: page -%}
+{%- assign source = chapter.guide_markdown | default: chapter.content -%}
+{%- assign minutes = source | markdownify | strip_html | number_of_words | divided_by: 220.0 | ceil -%}
+{%- if include.chapter -%}
+  {{- minutes -}}
+{%- else -%}
+  <span class="reading-time">{{ minutes }} min read</span>
+{%- endif -%}

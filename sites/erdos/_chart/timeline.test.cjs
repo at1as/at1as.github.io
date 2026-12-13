@@ -81,8 +81,8 @@ test('slider and date selection synchronize all displayed data and source revisi
       const key = row.dataset.status;
       const cells = row.querySelectorAll('td');
       assert.equal(cells[0].textContent, `${s.statuses[key].toLocaleString('en-US')} (${(100 * s.statuses[key] / s.total).toFixed(1)}%)`);
-      if (s.lean[key] !== undefined) {
-        const yes = s.lean[key], no = s.statuses[key] - yes;
+      if (s.lean[key] !== undefined || s.unresolved_lean?.[key] !== undefined) {
+        const yes = s.lean[key] ?? s.unresolved_lean[key], no = s.statuses[key] - yes;
         for (const [cell, value] of [[cells[1], yes], [cells[2], no]]) {
           const percent = s.statuses[key] ? (100 * value / s.statuses[key]).toFixed(1) + '%' : '—';
           assert.equal(cell.textContent, `${value.toLocaleString('en-US')} (${percent})`);
@@ -238,6 +238,11 @@ test('Snapshot switches calendars, charts, and source citations from the problem
       assert.equal(app.q('#problem-grid-content').hidden, false);
       assert.equal(app.q('#problem-grid-resolved').textContent, snapshot('resolved'));
       assert.equal(app.w.document.querySelectorAll('.problem-range-tiles a').length, Number(snapshot('all').replaceAll(',', '')));
+      const read = selector => Number(app.q(selector).textContent.replaceAll(',', ''));
+      const lean = read('.snapshot-overview [data-attribute="solutions"]');
+      assert.equal(read('#lean-total .table-count'), lean);
+      assert.equal(read('#lean-resolved') + read('#lean-open'), lean);
+      assert.equal(read('#other-total .table-count') + lean, read('[data-total]'));
     };
     assert.equal(app.q('#snapshot-source-control').hidden,false);
     assert.equal(app.q('.source-info').hidden,false);
@@ -246,7 +251,8 @@ test('Snapshot switches calendars, charts, and source citations from the problem
       const coverage = `${source.label} ${format(source.history[0].date)} – ${format(source.history.at(-1).date)}`;
       assert.ok(app.q('#source-help').textContent.includes(coverage));
     }
-    assert.deepEqual(Array.from(app.q('#snapshot-source').options, opt=>opt.value), ['bloom-tao','combined','plasma']);
+    assert.deepEqual(Array.from(app.q('#snapshot-source').options, opt => opt.value), ['bloom-tao', 'plasma', 'combined']);
+    assert.deepEqual(Array.from(app.q('.source-segments').children, button => button.textContent), ['Bloom–Tao', 'Plasma', 'Combined']);
     const latestBloom = history.snapshots.at(-1);
     const latestBloomResolved = latestBloom.statuses.proved + latestBloom.statuses.disproved + latestBloom.statuses.solved;
     assert.equal(snapshot('resolved'), latestBloomResolved.toLocaleString('en-US'));
@@ -257,13 +263,16 @@ test('Snapshot switches calendars, charts, and source citations from the problem
     const plasma = catalog.sources.find(source => source.id === 'plasma');
     const covered = releases.filter(r => r.date >= plasma.history[0].date && r.date <= plasma.history.at(-1).date);
     assert.deepEqual(Array.from(app.q('#snapshot-release').options, opt=>opt.value), ['', ...covered.map(r => r.id)]);
-    assert.equal(app.q('#snapshot-date').dateTime,'2026-11-16');
-    assert.equal(app.q('#snapshot-picker').options.length,12);
-    assert.equal(snapshot('resolved'),'618');
+    const plasmaResolved = catalog.problems.map(p=>p.sources.plasma).filter(p=>plasma.resolved_statuses.includes(p?.status));
+    assert.equal(app.q('#snapshot-date').dateTime,plasma.date);
+    assert.equal(app.q('#citation-date').dateTime,plasma.date);
+    assert.match(app.q('#citation-link').href,/source=plasma/);
+    assert.equal(app.q('#snapshot-picker').options.length,plasma.history.length);
+    assert.equal(snapshot('resolved'),plasmaResolved.length.toLocaleString('en-US'));
     assert.equal(app.q('[data-node="unresolved-lean"]').hasAttribute('data-empty'), true, 'Zero-value open Lean node is hidden in Plasma');
     checkGrid();
     assert.equal(app.q('[data-entry="108-0"]').href, 'https://erdosproblems.ai/problems/108');
-    assert.equal(snapshot('resolved-lean'),'66');
+    assert.equal(snapshot('resolved-lean'),plasmaResolved.filter(p=>p.lean_solution).length.toLocaleString('en-US'));
     assert.equal(app.q('#catalog-statements').hidden,true);
     assert.match(app.q('#source-revision').href,/plasma-ai\/erdos\/commit/);
     select('#snapshot-picker','0');
@@ -293,6 +302,9 @@ test('every saved date has the same grid counts as its Sankey', () => {
   };
   for (const snapshot of history.snapshots) {
     const { proved, disproved, solved } = snapshot.statuses;
+    const openLean = Object.values(snapshot.unresolved_lean).reduce((a,b)=>a+b,0);
+    const resolvedLean = Object.values(snapshot.lean).reduce((a,b)=>a+b,0);
+    assert.equal(openLean + resolvedLean, snapshot.attributes.solutions, snapshot.as_of);
     assert.deepEqual(countRows(T.problemRowsAt([catalog.sources[0]], snapshot.as_of)),
       [snapshot.total, proved + disproved + solved], snapshot.as_of);
   }

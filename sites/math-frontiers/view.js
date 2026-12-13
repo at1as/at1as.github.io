@@ -12,17 +12,17 @@
       if (m.lower === m.value) return `= ${escape(M.format(p, m.value))}`;
       return `${escape(M.format(p, m.lower))}–${escape(M.format(p, m.value))}`;
     }
-    if (p.kind === 'floor') return `> 10<sup>${m.value.toLocaleString('en-US')}</sup>`;
+    if (p.kind === 'floor') return `> 10<sup>${m.value}</sup>`;
     return escape(m.display || M.format(p, m.value));
   };
 
   const cardMetric = (p, m) => p.id === 'matrix' ? escape(m.display || M.format(p, m.value)) : metric(p, m);
 
   const shortMetric = (p, m) => {
-    if (p.kind === 'grid') return `${m.value} gaps ≤ 2,000`;
+    if (p.kind === 'grid') return `${m.value} gaps through 2,000`;
     if (p.id === 'primes') return m.display || M.format(p, m.value);
     if (p.kind === 'range') return m.lower === m.value ? `= ${M.format(p, m.value)}` : `${M.format(p, m.lower)}–${M.format(p, m.value)}`;
-    if (p.kind === 'floor') return `> 10^${m.value}`;
+    if (p.kind === 'floor') return `> ${M.format(p, m.value)}`;
     return M.format(p, m.value);
   };
 
@@ -49,16 +49,12 @@
   function navigation(data, includeReports, selectedId) {
     return data.problems.map((p, i) => {
       const list = M.milestones(p, includeReports);
-      const regions = M.regions(p, includeReports);
-      const proof = regions.find(region => region.status === 'verified');
-      const region = proof || regions.findLast(M.reported) || regions.at(-1);
+      const latest = list.at(-1);
+      const proof = M.regions(p, includeReports).find(region => region.status === 'verified');
       const ps = M.problemStatus(p, includeReports);
       const badge = `<span class="nav-status ${ps.state}">${escape(ps.tileLabel)}</span>`;
-      const footer = p.id === 'riemann'
-        ? `<span class="riemann-metrics"><span data-tooltip="${escape(M.milestoneText(p, list.at(-1)))}"><strong>${escape(shortMetric(p, list.at(-1)))}</strong><small>on the line</small></span><span data-tooltip="${escape(M.regionRange(region) + ' · ' + M.regionEvidence(region))}"><strong>${escape(proof ? M.regionRange(proof) : region.label)}</strong><small>${proof ? 'full RH' : 'preprint bound'}</small></span></span>`
-        : `<span class="mini-value">${escape(shortMetric(p, list.at(-1)))}</span>${mini(p, list)}`;
-      const classes = p.id === 'riemann' ? 'problem-button riemann-card' : 'problem-button';
-      return `<button type="button" class="${classes}" data-problem="${p.id}" aria-pressed="${p.id === selectedId}" aria-controls="explorer"><span class="card-meta"><span class="number">0${i + 1}</span>${badge}</span><span class="name">${escape(p.name)}</span><span class="card-footer">${footer}</span></button>`;
+      const value = shortMetric(p, latest) + (proof ? ' · ' + M.regionRange(proof) : '');
+      return `<button type="button" class="problem-button" data-problem="${p.id}" aria-pressed="${p.id === selectedId}" aria-controls="explorer"><span class="card-meta"><span class="number">0${i + 1}</span>${badge}</span><span class="name">${escape(p.name)}</span><span class="card-footer"><span class="mini-value">${escape(value)}</span>${mini(p, list)}</span></button>`;
     }).join('');
   }
 
@@ -71,13 +67,8 @@
     const isLog = problem.id === 'primes' && mode !== 'linear';
     const isDetail = problem.id === 'matrix' && mode === 'detail';
     const [min, max] = M.bounds(problem, list, mode);
-    const belowZoom = isDetail ? list.filter(m => m.value < min) : [];
-    const zoomNote = isDetail
-      ? `Zoomed to ${min}–${max} (2014–2026 laser-method plateau). ` +
-        (belowZoom.length
-          ? `Switch to full range for the late-2026 bounds at ${M.format(problem, belowZoom.at(-1).value)} and the lower bound at 2. `
-          : 'Switch to full range for earlier bounds and the lower bound at 2. ')
-      : '';
+    const belowZoom = isDetail ? list.filter(m => m.value < min && m.boundChange !== 'lower') : [];
+    const zoomNote = isDetail ? 'Only upper bounds between 2.371 and 2.373 are shown. Switch to the full range to compare them with the lower bound.' : '';
     const transform = value => isLog ? Math.log10(value) : value;
     const y = value => top + (transform(max) - transform(value)) / (transform(max) - transform(min)) * plotH;
     const xStart = isDetail ? 2014 : problem.start;
@@ -86,12 +77,12 @@
     const yTicks = isDetail
       ? [2.371, 2.3715, 2.372, 2.3725, 2.373]
       : (problem.id === 'primes' && mode === 'linear' ? [0, 20000000, 40000000, 60000000, 80000000] : problem.ticks);
-    const yLabel = n => problem.kind === 'floor' ? `10^${n}` :
+    const yLabel = n => problem.kind === 'floor' ? M.format(problem, n) :
       problem.id === 'primes' && n >= 1000000 ? `${n / 1000000}m` :
       problem.id === 'primes' && n >= 1000 ? `${n / 1000}k` :
       problem.kind === 'proportion' ? `${n}%` : String(n);
 
-    let svg = `<svg viewBox="0 0 ${width} ${height}" role="group" aria-labelledby="chart-title chart-desc"><title id="chart-title">${escape(problem.name)}: selected milestones</title><desc id="chart-desc">${escape(problem.chartDescription)} Selected: ${escape(current.label)}, ${escape(shortMetric(problem, current))}. ${escape(zoomNote)}Full data and sources are below.</desc><defs><clipPath id="plot-clip"><rect x="${left - 12}" y="${top - 12}" width="${plotW + 24}" height="${plotH + 24}"/></clipPath></defs>`;
+    let svg = `<svg viewBox="0 0 ${width} ${height}" role="group" aria-labelledby="chart-title chart-desc"><title id="chart-title">${escape(problem.name)}: selected milestones</title><desc id="chart-desc">${escape(problem.chartDescription)} Selected: ${escape(current.label)}, ${escape(shortMetric(problem, current))}. ${escape(zoomNote)} Full data and sources are below.</desc><defs><clipPath id="plot-clip"><rect x="${left - 12}" y="${top - 12}" width="${plotW + 24}" height="${plotH + 24}"/></clipPath></defs>`;
 
     for (const tick of yTicks) {
       svg += `<line class="grid-line" x1="${left}" y1="${y(tick)}" x2="${width - right}" y2="${y(tick)}"/><text x="${left - 12}" y="${y(tick) + 3}" text-anchor="end">${yLabel(tick)}</text>`;
@@ -101,13 +92,14 @@
       svg += `<text class="axis-label" x="${x(String(tick))}" y="${height - 17}" text-anchor="middle">${tick}</text>`;
     }
     if (problem.target != null && !isDetail) {
-      svg += `<line class="target-line" x1="${left}" x2="${width - right}" y1="${y(problem.target)}" y2="${y(problem.target)}"/><text class="target-label" x="${width - right}" y="${y(problem.target) - 8}" text-anchor="end">${escape(problem.targetLabel)}</text>`;
+      svg += `<line class="target-line" x1="${left}" x2="${width - right}" y1="${y(problem.target)}" y2="${y(problem.target)}"/><text class="target-label" x="${width - right - 20}" y="${y(problem.target) - 8}" text-anchor="end">${escape(problem.targetLabel)}</text>`;
     }
 
     const visiblePredicate = m => isDetail
       ? M.inDetailRange(problem, m)
       : (M.year(m.date) >= xStart && m.value <= max && m.value >= min);
     const past = list.slice(0, index + 1).filter(visiblePredicate);
+    const endX = index === list.length - 1 ? width - right : x(current.date);
     const lineClass = milestone => 'data-line' + (M.reported(milestone) ? ' reported-line' :
       milestone.status === 'verified' ? ' verified-line' : '');
     const lowerClass = milestone => 'data-line ' + (milestone.boundChange === 'lower' && M.reported(milestone) ? 'reported-line' : 'lower-line');
@@ -116,7 +108,6 @@
     if (problem.kind === 'range' && !isDetail && past.length) {
       const upper = past.map(m => [x(m.date), y(m.value)]);
       const lower = past.map(m => [x(m.date), y(m.lower)]);
-      const endX = x(String(xEnd));
       const upperWithEnd = [...upper, [endX, upper.at(-1)[1]]];
       const lowerWithEnd = [...lower, [endX, lower.at(-1)[1]]];
       svg += `<path d="${M.stepPath(upperWithEnd)}L${endX},${lower.at(-1)[1]}${M.reverseStepPath(lowerWithEnd)}Z" fill="#eaf0e5"/>`;
@@ -149,17 +140,29 @@
     }
     if (past.length) {
       const last = past.at(-1);
-      const extendX = isDetail && belowZoom.length ? x(last.date) + 18 : x(String(xEnd));
+      const extendX = isDetail && belowZoom.length ? x(last.date) : endX;
       svg += `<path d="M${x(last.date)},${y(last.value)}H${extendX}" class="${lineClass(last)}" opacity=".35"/>`;
       if (isDetail && belowZoom.length) {
         const latestBelow = belowZoom.at(-1);
-        svg += `<text class="zoom-callout" x="${left + 8}" y="${height - bottom - 10}" text-anchor="start">↓ ${escape(M.format(problem, latestBelow.value))} in late 2026 (full range)</text>`;
+        svg += `<text class="zoom-callout" x="${left + 8}" y="${height - bottom - 10}" text-anchor="start">↓ ${escape(M.format(problem, latestBelow.value))} by ${escape(latestBelow.label)}</text>`;
       }
     }
 
-    // Render unselected points first and the active point on top so adjacent points stay readable.
+    // Keep the points at their exact dates. Give tightly clustered reports separate hit targets.
     const pointIndices = list.map((_, i) => i).filter(i => visiblePredicate(list[i]));
-    pointIndices.sort((a, b) => (a === index ? 1 : b === index ? -1 : a - b));
+    const recentYear = list.at(-1).date.slice(0, 4);
+    const recent = pointIndices.filter(i => list[i].date.startsWith(recentYear + '-') && list[i].status === 'preprint').slice(-3);
+    const inset = !isDetail && recent.length > 1;
+    const insetW = Math.min(164, plotW * .60), insetX = width - right - insetW;
+    const rowHeight = 24, insetTop = top + 8;
+    if (inset) {
+      const insetH = 26 + rowHeight * recent.length;
+      const first = list[recent[0]];
+      svg += `<path class="inset-guide" d="M${insetX + insetW - 16},${insetTop + insetH}L${x(first.date)},${y(first.value) - 11}"/>
+        <rect class="inset-box" x="${insetX}" y="${insetTop}" width="${insetW}" height="${insetH}" rx="4"/>
+        <text class="inset-title" x="${insetX + 9}" y="${insetTop + 16}">${recentYear} preprints</text>`;
+    }
+    let selectedPoint = '';
     for (const i of pointIndices) {
       const m = list[i];
       const cx = x(m.date);
@@ -167,10 +170,19 @@
       const future = i > index;
       const tip = escape(M.milestoneText(problem, m));
       const evidence = M.reported(m) ? ' report' : m.status === 'verified' ? ' verified' : '';
-      const aiRing = showAI && m.ai ? `<circle class="ai-ring" cx="${cx}" cy="${cy}" r="${i === index ? 9 : 6.8}"/>` : '';
-      svg += `<g opacity="${future ? .28 : 1}" data-index="${i}" data-tooltip="${tip}" tabindex="0" role="button" aria-label="${tip}" aria-pressed="${i === index}"><circle class="hit-area" cx="${cx}" cy="${cy}" r="12"/><circle class="point-halo" cx="${cx}" cy="${cy}" r="10.5"/>${aiRing}<circle class="point${i === index ? ' selected' : ''}${evidence}" cx="${cx}" cy="${cy}" r="${i === index ? 5.5 : 3.5}"/></g>`;
+      const marker = (px, py) => (showAI && m.ai ? `<circle class="ai-ring" cx="${px}" cy="${py}" r="${i === index ? 9 : 6.8}"/>` : '') +
+        `<circle class="point${i === index ? ' selected' : ''}${evidence}" cx="${px}" cy="${py}" r="${i === index ? 5.5 : 3.5}"/>`;
+      const row = inset ? recent.indexOf(i) : -1;
+      svg += `<g data-index="${i}" data-tooltip="${tip}" tabindex="0" role="button" aria-label="${tip}" aria-pressed="${i === index}"><g opacity="${future ? .28 : 1}"><circle class="hit-area" cx="${cx}" cy="${cy}" r="12"/><circle class="point-halo" cx="${cx}" cy="${cy}" r="10.5"/>${marker(cx, cy)}</g>`;
+      if (row !== -1) {
+        const ry = insetTop + 35 + row * rowHeight;
+        svg += `<g class="inset-row"><rect x="${insetX + 2}" y="${ry - 12}" width="${insetW - 4}" height="${rowHeight}" rx="3"/>${marker(insetX + 14, ry)}<text x="${insetX + 28}" y="${ry + 4}">${escape(m.label.split(' ')[0])}</text><text text-anchor="end" x="${width - right - 7}" y="${ry + 4}">${escape(m.display)}</text></g>`;
+      }
+      svg += '</g>';
+      // Paint the selection last without moving its keyboard target out of chronological order.
+      if (i === index) selectedPoint = `<g pointer-events="none" aria-hidden="true">${marker(cx, cy)}</g>`;
     }
-    svg += '</g></svg>';
+    svg += selectedPoint + '</g></svg>';
 
     const legend = '<span class="legend-item"><i class="legend-line"></i> Published</span>' +
       (list.some(M.reported) ? '<span class="legend-item"><i class="legend-line report"></i> Reported</span>' : '') +
@@ -179,11 +191,11 @@
       (problem.target != null && !isDetail ? '<span class="legend-item"><i class="legend-line target"></i> Target</span>' : '') +
       (showAI && list.some(m => m.ai) ? '<span class="legend-item"><i class="legend-ai"></i> AI-assisted</span>' : '');
     const unit = isDetail
-      ? 'Exponent ω · 2014–2026 plateau zoom'
+      ? `Upper bound on ω · 2014–${list.filter(visiblePredicate).at(-1).date.slice(0, 4)}`
       : problem.id === 'primes'
         ? `Prime gap H₁ · ${isLog ? 'logarithmic' : 'linear'} scale`
         : problem.unit;
-    const note = zoomNote + problem.chartNote;
+    const note = zoomNote || problem.chartNote;
     return { svg, legend, unit, note };
   }
 
@@ -193,7 +205,8 @@
       if (M.reported(entry)) classes.push('report');
       if (entry.status === 'verified') classes.push('verified');
       if (showAI && entry.ai) classes.push('ai');
-      return `<button type="button" data-index="${i}" data-tooltip="${escape(M.milestoneText(problem, entry))}" class="${classes.join(' ')}" aria-pressed="${i === index}"><time datetime="${entry.date}">${escape(entry.label)}</time><strong>${cardMetric(problem, entry)}</strong><small>${showAI && entry.ai ? '✦ AI-assisted · ' : ''}${escape(entry.short || statusText[entry.status])}</small></button>`;
+      const aiLabel = showAI && entry.ai ? '<span class="legend-ai" aria-hidden="true"></span><span class="visually-hidden">AI-assisted </span>' : '';
+      return `<button type="button" data-index="${i}" data-tooltip="${escape(M.milestoneText(problem, entry))}" class="${classes.join(' ')}" aria-pressed="${i === index}"><time datetime="${entry.date}">${escape(entry.label)}</time><strong>${cardMetric(problem, entry)}</strong><small>${aiLabel}${escape(entry.short || statusText[entry.status])}</small></button>`;
     }).join('');
   }
 

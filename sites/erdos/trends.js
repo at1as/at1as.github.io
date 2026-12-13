@@ -122,7 +122,7 @@
     } else if (multiSource && sel === 'combined') {
       overlay = {
         primaryLabel: 'Combined',
-        label: 'Bloom–Tao only',
+        label: 'Bloom–Tao',
         color: '#6b7f99',
         bandColor: '#8873b7',
         dashed: true,
@@ -327,8 +327,9 @@
     $('#compare-release').value=T.defaultRelease(data,releases);
     const note=$('#trend-source-note');
     note.hidden=sources.length===1&&sources[0].metrics.includes('statements');
-    note.textContent=sources.length>1 ? 'Combined merges catalogs by problem number. Later catalogs join at their first snapshot; their opening balances appear separately from Pace.' :
-      'Plasma does not report Lean statement coverage.';
+    const dates=sources.map(source=>`${source.label} through ${format(source.date)}`).join(' · ');
+    note.textContent=sources.length>1 ? `${dates}. Each problem counts once per measure. The two catalogs can supply different parts of the record.` :
+      'Plasma counts accepted claims covering the whole problem. It does not report Lean statement coverage.';
     renderSummary(); renderAll();
     window.renderErdosSourceComparison?.(catalog,sources,data.points.at(-1));
   }

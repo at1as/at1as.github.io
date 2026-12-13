@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../trends.css">
   <script type="application/ld+json">$structured_data</script>
   <script id="analytics-config" type="application/json">$analytics_config</script><script src="../analytics.js" defer></script>
+  <script type="module" src="/assets/js/project-links.js"></script>
   <script id="model-releases" type="application/json">$releases</script>
   <script src="../source-picker.js" defer></script>
   <script src="../d3.min.js" defer></script><script src="../trends-data.js" defer></script><script src="../trends-charts.js" defer></script><script src="../source-comparison.js" defer></script><script src="../trends.js" defer></script>
@@ -120,8 +121,9 @@
     <footer id="about-data" class="trends-footer">
       <details id="methodology" class="trend-method"><summary>How the numbers are counted</summary>
         <p>Upstream moved its <a href="https://github.com/teorth/erdosproblems/blob/main/STATISTICS.md">summary statistics</a> off the README and <a href="https://github.com/teorth/erdosproblems#progress">froze its own progress chart</a> on October 6, 2026. Its problem data remains active. This independent view reads that data and checks the latest counts against the upstream summary on each refresh.</p>
-        <p>Each catalog defines which statuses count as resolved. Bloom–Tao counts proved, disproved, and otherwise solved. Plasma includes accepted independence results. Combined uses the union by problem number.</p>
-        <p>A statement in Lean expresses the question in a formal language. A solution in Lean records a formal proof or disproof. Neither identifies who or what produced it; human review of the problem’s status can lag formalization.</p>
+        <p>Bloom–Tao counts proved, disproved and otherwise solved problems. Plasma counts accepted results covering the whole problem, including independence. Pending claims alone do not count. Combined counts each problem once if either catalog marks it resolved, even when they disagree on the answer.</p>
+        <p>A Lean statement expresses the question. A Lean solution records a formal answer. Bloom–Tao tracks formal and informal status separately. For Plasma we count only accepted claims tagged as formalized that together cover the whole problem. A link to a formalization alone is insufficient.</p>
+        <p>Combined counts Lean solutions separately from resolutions. If one catalog records a resolution and the other records a Lean solution, that problem contributes to both totals and to their overlap. These are catalog reports. This site does not independently check proof files.</p>
         <p>Model markers show selected public Claude, OpenAI, and Google Gemini releases (toggle “All” on the pace chart for the full catalog in <code>model-releases.json</code>). Dates provide timeline context; comparing windows does not establish causation.</p>
         <p>Each catalog starts with its first usable snapshot as the baseline. Combined starts at the earliest catalog snapshot and carries forward each catalog’s last observation. When a catalog joins, its opening balance contributes to totals and appears as a baseline in monthly changes. Pace and release comparisons count changes after a catalog’s first snapshot. Lean statement metrics use catalogs that report them.</p>
         <p class="trend-finding">The resolved share rose from <strong>$first_share to $last_share</strong>. The database grew by $total_delta problems; unresolved problems went from $first_open to $last_open.</p>

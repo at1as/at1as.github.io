@@ -7,6 +7,7 @@ const { JSDOM } = require('jsdom');
 const site = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(site, 'index.html'), 'utf8');
 const script = fs.readFileSync(path.join(site, 'analytics.js'), 'utf8');
+const projectLinks = fs.readFileSync(path.join(site, '../../assets/js/project-links.js'), 'utf8');
 const config = fs.readFileSync(path.join(site, '..', '..', '_config.yml'), 'utf8');
 const measurementId = config.match(/^google_analytics:\s*"([^"]+)"/m)[1];
 const productionURL = 'https://www.jasonwillems.com/sites/erdos/';
@@ -17,6 +18,7 @@ function boot(url = productionURL, id = measurementId) {
   const el = dom.window.document.getElementById('analytics-config');
   el.textContent = JSON.stringify({ ...JSON.parse(el.textContent), measurementId: id });
   dom.window.eval(script);
+  dom.window.eval(projectLinks);
   return dom;
 }
 
@@ -57,25 +59,63 @@ test('analytics is disabled for local previews, unrelated hosts, and absent IDs'
   apex.window.close();
 });
 
-test('links back to Jason’s site record their placement without blocking navigation', () => {
+test('return links record placement once without blocking navigation', () => {
   const dom = boot();
   const w = dom.window;
-  for (const placement of ['breadcrumb', 'header', 'footer']) {
+  assert.equal(w.document.querySelectorAll('script[type="module"][src="/assets/js/project-links.js"]').length, 1);
+  for (const [placement, text, path] of [
+    ['breadcrumb', 'Jason Willems', '/'],
+    ['header-blog', 'Blog', '/blog/'],
+    ['header', 'More from Jason', '/'],
+    ['footer', 'Explore my site', '/'],
+    ['footer-author', 'Jason Willems', '/'],
+  ]) {
     const link = w.document.querySelector(`[data-site-link="${placement}"]`);
     const event = new w.MouseEvent('click', { bubbles: true, cancelable: true });
     w.document.addEventListener('click', e => {
       assert.equal(e.defaultPrevented, false, 'Analytics must not intercept the link');
       e.preventDefault(); // Avoid attempting navigation in JSDOM.
     }, { once: true });
+    const before = w.dataLayer.length;
     (link.querySelector('span') || link).dispatchEvent(event);
+    assert.equal(w.dataLayer.length, before + 1);
     const call = w.dataLayer.at(-1);
     assert.equal(call[0], 'event');
     assert.equal(call[1], 'site_visit');
-    assert.equal(call[2].link_location, placement);
-    assert.equal(call[2].link_url, 'https://www.jasonwillems.com/');
+    assert.deepEqual({ ...call[2] }, {
+      source_project: 'erdos',
+      link_location: placement,
+      link_placement: placement.split('-')[0],
+      link_text: text,
+      link_url: 'https://www.jasonwillems.com' + path,
+    });
   }
   assert.equal(w.dataLayer.filter(call => call[0] === 'config').length, 1);
   dom.window.close();
+});
+
+test('only active production links send events, without query strings or fragments', () => {
+  const calls = [];
+  for (const url of ['http://localhost:4000/sites/erdos/', 'https://preview.jasonwillems.com/sites/erdos/', productionURL]) {
+    const dom = boot(url);
+    const w = dom.window;
+    w.gtag = (...args) => calls.push(args);
+    const link = w.document.querySelector('[data-site-link="header-blog"]');
+    const middleClick = () => link.dispatchEvent(new w.MouseEvent('auxclick', { bubbles: true, button: 1 }));
+    link.addEventListener('click', event => event.preventDefault());
+    link.click();
+    link.dispatchEvent(new w.MouseEvent('auxclick', { bubbles: true, button: 2 }));
+    link.href = 'https://example.org/';
+    middleClick();
+    link.href = 'https://www.jasonwillems.com/sites/fusion/';
+    middleClick();
+    assert.equal(calls.length, 0);
+    link.href = 'https://www.jasonwillems.com/blog/?q=private#fragment';
+    middleClick();
+    assert.equal(calls.length, url === productionURL ? 1 : 0);
+    dom.window.close();
+  }
+  assert.equal(calls[0][2].link_url, 'https://www.jasonwillems.com/blog/');
 });
 
 test('generated page exposes consistent metadata, source attribution, and content without JavaScript', () => {

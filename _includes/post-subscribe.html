@@ -1,0 +1,29 @@
+{% assign subscribe_context = include.context | default: "post" %}
+<section class="{{ subscribe_context }}-subscribe" aria-labelledby="{{ subscribe_context }}-subscribe-title" data-nosnippet>
+  {% if subscribe_context == "chapter" %}
+  <h3 id="chapter-subscribe-title">Enjoyed this guide?</h3>
+  <p>Occasional essays on engineering, AI, and building products — no spam, unsubscribe anytime</p>
+  {% else %}
+  <h2 id="post-subscribe-title">Get my next essay by email</h2>
+  {% endif %}
+  <form id="{{ subscribe_context }}-newsletter" class="subscribe-form" method="post"
+        action="https://buttondown.com/api/emails/embed-subscribe/jasonwillems">
+    <input type="hidden" name="metadata__source" value="{{ page.url | escape }}">
+    <div class="form-row">
+      <input type="email" name="email" aria-label="Email address" autocomplete="email" placeholder="you@example.com" required>
+      <button type="submit">Subscribe</button>
+    </div>
+  </form>
+  <div class="post-follow">
+    <a id="{{ subscribe_context }}-follow-x" href="https://x.com/{{ site.twitter.username }}" rel="me">
+      {% include icon.html name="x-twitter" %} Follow me on X (Twitter)
+    </a>
+    <a href="{{ '/feed.xml' | relative_url }}" type="application/rss+xml" {% if subscribe_context == "chapter" %}id="chapter-rss"{% else %}data-content-type="rss"{% endif %}>
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+        <circle cx="5" cy="19" r="2.5"/>
+        <path d="M3 10a11 11 0 0 1 11 11M3 3a18 18 0 0 1 18 18" fill="none" stroke="currentColor" stroke-width="3"/>
+      </svg>
+      RSS feed
+    </a>
+  </div>
+</section>

@@ -114,7 +114,8 @@ def evidence_link(kind, url, scope, *, record_url=None, verification=(), date=No
 def bloom_tao_evidence(formal_status, formal):
     if proof := formal_status.get('url'):
         checked = formal == 'lean'
-        return [evidence_link('lean_proof', BLOOM_TAO_PROOF_PINS.get(proof, proof),
+        kind = 'verification_record' if proof.startswith('https://palomar-registry.org/') else 'lean_proof'
+        return [evidence_link(kind, BLOOM_TAO_PROOF_PINS.get(proof, proof),
                               'full' if checked else 'unspecified', verification=['lean'] if checked else [])]
     if match := BLOOM_TAO_REPRODUCTION.search(formal_status.get('note') or ''):
         return [evidence_link('lean_proof', match[1], 'unspecified')]
@@ -122,14 +123,19 @@ def bloom_tao_evidence(formal_status, formal):
 
 
 def bloom_tao(repo, snapshot, dates, history):
-    rows = yaml.load(git(repo, 'show', f'{snapshot["commit"]}:data/problems.yaml'), Loader=LOADER)
+    raw = git(repo, 'show', f'{snapshot["commit"]}:data/problems.yaml')
+    rows = yaml.load(raw, Loader=LOADER)
+    # Link to the actual status row even when no proof artifact is cited.
+    nodes = yaml.compose(raw, Loader=LOADER).value
+    lines = {int(row['number']): node.start_mark.line + 1 for row, node in zip(rows, nodes)}
     records = {}
     for number, row in unique_rows(rows).items():
         status, formal = primitive_states(row)
         statement = (row.get('formalized') or {}).get('state', '').lower()
         evidence = bloom_tao_evidence(row.get('formal_status') or {}, formal)
         records[number] = dict(status=status.replace(' ', '_'), lean_statement={'yes': True, 'no': False}.get(statement),
-                               lean_solution=formal == 'lean', evidence=evidence, **dates.get(number, {}))
+                               lean_solution=formal == 'lean', evidence=evidence,
+                               record_line=lines[number], **dates.get(number, {}))
     revision = snapshot['commit']
     return dict(id='bloom-tao', label='Bloom–Tao', date=snapshot['as_of'],
                 revision=revision, url=snapshot['source'], repository=BLOOM_TAO,
@@ -177,8 +183,12 @@ def plasma_claim_evidence(metadata, revision):
         if not kind or not url.startswith(('https://', 'http://')):
             continue
         verification = []
-        if kind == 'lean_proof' and 'formalized' in tags:
-            verification.append('lean')
+        if kind == 'lean_proof':
+            if 'formalized' in tags:
+                verification.append('lean')
+            else:
+                # A posting can be listed without serving as acceptance evidence.
+                kind = 'formalization'
         if kind == 'paper' and 'refereed' in tags:
             verification.append('refereed')
         evidence.append(evidence_link(kind, url, scope, record_url=record_url,
@@ -238,6 +248,7 @@ def read_plasma(archive, *, include_evidence=True):
         records[number] = dict(status=status, lean_statement=None, lean_solution=covers_problem(lean, parts))
         if include_evidence:
             records[number]['evidence'] = evidence[number]
+            records[number]['record_path'] = f'wiki/{page["name"]}/_index.md'
     return dict(id='plasma', label='Plasma', date=datetime.fromtimestamp(root.mtime, timezone.utc).date().isoformat(),
                 revision=revision, url=f'{PLASMA}/tree/{revision}/wiki/problems', repository=PLASMA,
                 repository_created_at='2026-10-08T21:38:12Z', website_url='https://erdosproblems.ai/',
@@ -317,6 +328,26 @@ def plasma(repo=None):
 SECONDARY_SOURCES = {'plasma': plasma}
 
 
+def validate_records(source, records):
+    """The lookup and charts must agree on the last observation, problem by problem."""
+    history = source['history']
+    if not history or (history[-1]['date'], history[-1]['commit']) != (source['date'], source['revision']):
+        raise ValueError(f'{source["label"]} history does not end at the catalog revision')
+    current = {}
+    for observation in history:
+        for number, rows in observation['changes'].items():
+            if rows is None:
+                current.pop(int(number), None)
+            else:
+                current[int(number)] = rows
+    for number in sorted(current.keys() | records.keys()):
+        record = records.get(number)
+        if not record or current.get(number) != [metric_state(
+                record['status'] in source['resolved_statuses'],
+                record['lean_solution'], record['lean_statement'])]:
+            raise ValueError(f'{source["label"]} lookup and history differ for #{number}')
+
+
 def collect(repo, snapshot, bloom_tao_dates, bloom_tao_history, previous, *, refresh=False, repositories=None):
     sources = [bloom_tao(repo, snapshot, bloom_tao_dates, bloom_tao_history)]
     saved = {source['id']: source for source in previous.get('sources', [])}
@@ -331,6 +362,7 @@ def collect(repo, snapshot, bloom_tao_dates, bloom_tao_history, previous, *, ref
                                          for row in previous['problems'] if key in row['sources']}))
     by_number = defaultdict(dict)
     for source, records in sources:
+        validate_records(source, records)
         for number, record in records.items():
             by_number[number][source['id']] = record
     return dict(schema_version=SCHEMA_VERSION, sources=[source for source, _ in sources],

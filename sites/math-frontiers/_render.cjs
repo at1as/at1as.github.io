@@ -34,7 +34,7 @@ const slots = {
   EVENT_SUPPORT_URL: escape(current.supportUrl || ''),
   EVENT_SUPPORT_LABEL: escape(current.supportLabel || 'Supporting source'),
   EVENT_SUPPORT_HIDDEN: current.supportUrl ? '' : 'hidden',
-  AI_NOTE: escape(current.ai ? 'AI contribution · ' + current.ai : 'No AI contribution is documented for this milestone in this collection.'),
+  AI_NOTE: escape(current.ai ? 'AI contribution · ' + current.ai : ''),
   INTERPRETATION: escape(problem.interpretation),
   EXTRA_NOTE: problem.note || '',
   EXTRA_HIDDEN: problem.note ? '' : 'hidden',
@@ -45,7 +45,6 @@ const slots = {
   LEGEND: chart.legend,
   UNIT: escape(chart.unit),
   NOTE: escape(chart.note),
-  MILESTONES_DENSE: String(list.length > 7),
   MILESTONES: V.milestones(problem, list, index, true),
 };
 process.stdout.write(JSON.stringify(slots));

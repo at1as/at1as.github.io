@@ -90,16 +90,14 @@
     } else {
       leanSource.removeAttribute('href');
     }
-    $('region-ai-note').hidden = !$('show-ai').checked;
-    $('region-ai-note').textContent = region.ai ? 'AI contribution · ' + region.ai : 'The Riemann hypothesis was formulated in 1859; this comparison does not represent an AI result.';
+    $('region-ai-note').hidden = !$('show-ai').checked || !region.ai;
+    $('region-ai-note').textContent = region.ai ? 'AI contribution · ' + region.ai : '';
     $('permitted-legend').hidden = onLine;
     $('critical-legend-line').className = 'legend-line' + (verified ? ' verified' : '');
     const latest = rows().at(-1);
-    $('region-proportion-comparison').textContent = latest.status === 'verified'
-      ? `Full RH places ${latest.display} of nontrivial zeros on the critical line.`
-      : `${latest.display} of zeros lie at β = ½, asymptotically (${statusText[latest.status].toLowerCase()}).`;
+    $('region-proportion-comparison').textContent = 'A proportion counts zeros on the line. Even if that share tends to 100%, a sparse set of exceptions could remain.';
     $('region-proportion-source').href = latest.supportUrl || latest.url;
-    $('region-location-comparison').textContent = verified ? 'Every nontrivial zero lies on β = ½. The permitted strip has width zero.' :
+    $('region-location-comparison').textContent = verified ? 'The strip has width zero. A single zero off the line would contradict the theorem.' :
       conjecture ? 'Full RH would place every nontrivial zero on β = ½, with no exceptions.' :
       `The ${region.label} preprint reports that every nontrivial zero lies in ${range}.`;
 
@@ -149,16 +147,19 @@
     const original = problem.milestones[0].unknown;
     const unresolved = new Set(current.unknown);
     const reported = new Set(current.reported || []);
-    let grid = '<p class="grid-intro">Each square is one order: 4, 8, 12, …, 2,000. Read left to right.</p><div class="order-grid" aria-hidden="true">';
+    let grid = '<div class="order-grid" aria-hidden="true">';
     for (let order = 4; order <= 2000; order += 4) {
       grid += `<span class="order-cell${unresolved.has(order) ? ' unknown' : reported.has(order) ? ' resolved' : ''}" data-cell-order="${order}" data-tooltip="${escape(M.orderText(current, order))}"></span>`;
     }
-    grid += '</div><p class="grid-intro">Inspect the orders that were open in the first snapshot:</p><div class="grid-cases">' +
+    grid += '</div><p class="grid-intro">Orders still open in 2007</p><div class="grid-cases">' +
       original.map(n => `<button type="button" data-order="${n}" data-tooltip="${escape(M.orderText(current, n))}" aria-pressed="false">${n}</button>`).join('') +
-      '</div><p class="grid-detail" id="grid-detail" aria-live="polite">Hover over a cell for its order and status, or select an order above.</p>';
+      '</div><p class="grid-detail" id="grid-detail" aria-live="polite">Select an order to find it in the grid.</p>';
     $('chart').innerHTML = grid;
-    $('chart-unit').textContent = 'Admissible orders through 2,000 · 500 cases';
-    $('chart-legend').innerHTML = '<span class="legend-item">■ Known construction</span><span class="legend-item" style="color:var(--amber)">□ Unresolved</span><span class="legend-item" style="color:var(--amber)">▧ Reported construction</span>';
+    $('chart-unit').textContent = '500 orders, read left to right from 4 to 2,000 in steps of 4';
+    const swatch = (style, label) => `<span class="legend-item"><i class="order-cell ${style}"></i>${label}</span>`;
+    $('chart-legend').innerHTML = swatch('', 'Known construction') +
+      (unresolved.size ? swatch('unknown', 'Unresolved') : '') +
+      (reported.size ? swatch('resolved', '2026 constructions · independently checked') : '');
     $('chart-note').textContent = problem.chartNote;
   }
 
@@ -204,8 +205,8 @@
     $('interpretation').textContent = !includeReports && problem.interpretationPublished
       ? problem.interpretationPublished
       : problem.interpretation;
-    $('ai-note').hidden = !$('show-ai').checked;
-    $('ai-note').textContent = m.ai ? 'AI contribution · ' + m.ai : 'No AI contribution is documented for this milestone in this collection.';
+    $('ai-note').hidden = !$('show-ai').checked || !m.ai;
+    $('ai-note').textContent = m.ai ? 'AI contribution · ' + m.ai : '';
     const showExtra = Boolean(problem.note) && (!problem.noteRequiresReports || includeReports);
     $('extra-note').hidden = !showExtra;
     $('extra-note').innerHTML = showExtra ? problem.note : '';
@@ -218,11 +219,10 @@
     $('scale-toggle').hidden = !['primes', 'matrix'].includes(problem.id);
     $('scale-toggle').textContent = problem.id === 'primes'
       ? (mode === 'linear' ? 'Use log scale' : 'Use linear scale')
-      : (mode === 'detail' ? 'Show full range' : 'Zoom 2.371–2.373 plateau');
+      : (mode === 'detail' ? 'Show full range' : 'Zoom to 2.371–2.373');
     $('scale-toggle').setAttribute('aria-pressed', String(mode !== 'full'));
     if (!$('progress-view').hidden) renderChart(list);
     if (!$('region-view').hidden) renderRegion();
-    $('milestone-list').dataset.dense = String(list.length > 7);
     $('milestone-list').innerHTML = V.milestones(problem, list, index, $('show-ai').checked);
   }
 
@@ -309,7 +309,16 @@
     $(view === 'proportion' ? 'proportion-tab' : 'regions-tab').focus();
   });
   $('region-controls').addEventListener('click', e => { const button = e.target.closest('[data-region]'); if (button && !button.disabled) { regionId = button.dataset.region; renderRegion(); } });
-  $('problem-nav').addEventListener('click', e => { const b = e.target.closest('[data-problem]'); if (b) { switchProblem(b.dataset.problem); $('problem-nav').querySelector(`[data-problem="${problem.id}"]`).focus({ preventScroll: true }); } });
+  $('problem-nav').addEventListener('click', e => {
+    const button = e.target.closest('[data-problem]');
+    if (!button) return;
+    switchProblem(button.dataset.problem);
+    $('problem-nav').querySelector(`[data-problem="${problem.id}"]`).focus({ preventScroll: true });
+    if (e.detail && $('explorer').getBoundingClientRect().top > window.innerHeight * .45) {
+      const target = window.matchMedia('(max-width: 700px)').matches ? $('explorer') : $('collection-title');
+      target.scrollIntoView({ block: 'start' });
+    }
+  });
   $('milestone-list').addEventListener('click', e => { const b = e.target.closest('[data-index]'); if (b) { select(Number(b.dataset.index)); $('milestone-list').querySelector(`[data-index="${index}"]`).focus({ preventScroll: true }); } });
   $('chart').addEventListener('click', e => {
     const point = e.target.closest('[data-index]');
@@ -318,7 +327,9 @@
     if (order) {
       const n = Number(order.dataset.order), m = rows()[index];
       $('chart').querySelectorAll('[data-order]').forEach(b => b.setAttribute('aria-pressed', String(b === order)));
-      $('grid-detail').textContent = `Order ${n}: ${m.unknown.includes(n) ? 'no construction known in this snapshot' : (m.reported || []).includes(n) ? 'construction reported in August 2026; the source records an independent check for order 668' : 'a construction is known in this snapshot'}.`;
+      $('chart').querySelector('.order-cell.selected')?.classList.remove('selected');
+      $('chart').querySelector(`[data-cell-order="${n}"]`).classList.add('selected');
+      $('grid-detail').textContent = `Order ${n} · ${M.orderStatus(m, n)} · ${m.label}`;
     }
   });
   $('milestone-slider').addEventListener('input', e => select(Number(e.target.value)));

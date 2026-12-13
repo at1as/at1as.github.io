@@ -20,6 +20,7 @@
   };
   const evidenceLabels = {
     lean_proof: 'Lean proof',
+    formalization: 'Formalization link',
     paper: 'Paper',
     preprint: 'Preprint',
     claim: 'Catalog claim',
@@ -29,6 +30,10 @@
 
   const isResolved = (problem, source) => source.resolved_statuses.includes(problem.sources[source.id]?.status);
   const hasDisagreement = problem => new Set(sources.map(source => isResolved(problem, source))).size > 1;
+  const oppositeAnswers = problem => {
+    const labels = sources.map(source => problem.sources[source.id]?.status);
+    return labels.includes('proved') && labels.includes('disproved');
+  };
   const hasClaimed = problem => sources.some(source => problem.sources[source.id]?.status === 'claimed');
   const hasLean = problem => sources.some(source => Boolean(problem.sources[source.id]?.lean_solution));
 
@@ -51,11 +56,14 @@
     if (!result) return cell('td', 'No source record');
     const status = result.status;
     const label = labels[status] || status.charAt(0).toUpperCase() + status.slice(1);
-    const url = source.problem_url?.replace('{number}', number) || source.url;
+    const url = result.record_line ? `${source.url}#L${result.record_line}` :
+      result.record_path ? `${source.repository}/blob/${source.revision}/${result.record_path}` :
+      source.problem_url?.replace('{number}', number) || source.url;
     const td = cell('td', link(url, label));
     if (status === 'claimed') td.classList.add('status-claimed');
     const evidence = result.evidence || [];
-    const fullLean = evidence.filter(item => item.kind === 'lean_proof' && item.scope === 'full' && item.verification?.includes('lean'));
+    const fullLean = evidence.filter(item => ['lean_proof', 'verification_record'].includes(item.kind) &&
+      item.scope === 'full' && item.verification?.includes('lean'));
     if (result.lean_solution) td.append(' · ', link((fullLean.find(item => item.revision) || fullLean[0])?.url, 'Lean'));
     const metadata = document.createElement('div');
     metadata.className = 'source-result-meta';
@@ -80,9 +88,10 @@
         const rows = evidence.map(item => {
           const row = document.createElement('li');
           const title = item.kind === 'lean_proof' && item.scope === 'unspecified' ? 'Lean contribution' :
+            item.kind === 'lean_proof' && !item.verification?.includes('lean') ? 'Formalization link' :
             evidenceLabels[item.kind] || 'Source link';
           row.append(link(item.url, title), ` (${item.scope})`);
-          if (item.record_url) row.append(' · ', link(item.record_url, 'Catalog claim'));
+          if (item.record_url && item.record_url !== item.url) row.append(' · ', link(item.record_url, 'Catalog claim'));
           return row;
         });
         document.getElementById('source-evidence-items').replaceChildren(...rows);
@@ -99,21 +108,17 @@
       { id: 'resolved', label: 'Resolved', match: p => sources.some(s => isResolved(p, s)) }
     ];
     if (sources.length > 1) {
-      defs.push({ id: 'disagreements', label: 'Disagreements', match: hasDisagreement });
-      const plasmaSource = sources.find(s => s.id === 'plasma');
-      const bloomSource = sources.find(s => s.id === 'bloom-tao');
-      if (plasmaSource && bloomSource) {
-        defs.push({
-          id: 'plasma-only',
-          label: 'Plasma only',
-          match: p => isResolved(p, plasmaSource) && !isResolved(p, bloomSource)
-        });
+      defs.push({ id: 'disagreements', label: 'Resolved by one', match: hasDisagreement });
+      for (const source of sources) {
+        defs.push({ id: source.id + '-only', label: source.label + ' only',
+          match: p => isResolved(p, source) && sources.every(s => s === source || !isResolved(p, s)) });
       }
+      if (problems.some(oppositeAnswers)) defs.push({ id: 'opposite', label: 'Opposite answers', match: oppositeAnswers });
     }
     if (problems.some(hasClaimed)) {
       defs.push({ id: 'claimed', label: 'Pending claims', match: hasClaimed });
     }
-    defs.push({ id: 'lean', label: 'Lean proofs', match: hasLean });
+    defs.push({ id: 'lean', label: 'Lean solutions', match: hasLean });
     return defs.map(def => ({ ...def, count: problems.filter(def.match).length }));
   }
 
@@ -131,7 +136,6 @@
       button.addEventListener('click', () => {
         activeFilter = def.id;
         input.value = '';
-        renderFilterChips();
         renderRows();
       });
       return button;
@@ -145,11 +149,17 @@
     const rows = query
       ? problems.filter(problem => /^\d+$/.test(query) && problem.number === Number(query))
       : problems.filter(activeDef.match);
+    for (const chip of filterBar.children) chip.setAttribute('aria-pressed', String(!query && chip.dataset.filter === activeFilter));
+    const resolved = rows.filter(p => sources.some(s => isResolved(p, s))).length;
+    const prefix = query || activeFilter !== 'resolved' ? `${numberFormat.format(rows.length)} ${rows.length === 1 ? 'problem' : 'problems'} · ` : '';
+    count.textContent = `${prefix}${numberFormat.format(resolved)} resolved · ${numberFormat.format(rows.filter(hasLean).length)} with a Lean solution`;
     const latest = problem => sources.map(source => {
       const record = problem.sources[source.id];
       return record?.terminal_on || record?.terminal_by || '';
     }).sort().at(-1);
-    rows.sort((a, b) => Number(hasDisagreement(b)) - Number(hasDisagreement(a)) || latest(b).localeCompare(latest(a)) || a.number - b.number);
+    rows.sort((a, b) => Number(oppositeAnswers(b)) - Number(oppositeAnswers(a)) ||
+      Number(hasDisagreement(b)) - Number(hasDisagreement(a)) || latest(b).localeCompare(latest(a)) || a.number - b.number);
+    document.getElementById('source-comparison-table').scrollTop = 0;
     body.replaceChildren(...rows.map(problem => {
       const tr = document.createElement('tr');
       tr.append(
@@ -170,9 +180,10 @@
     problems = catalog.problems;
     count.textContent = `${numberFormat.format(latest.resolved)} resolved · ${numberFormat.format(latest.resolved_lean)} with a Lean solution`;
     if (intro) {
+      const shared = problems.filter(p => sources.every(s => isResolved(p, s))).length;
       intro.textContent = sources.length > 1
-        ? 'Compare both catalogs side by side, browse disagreements and pending claims, or look up any problem number.'
-        : 'Filter problems or search by number to inspect status and proof links. Switch Source to Combined to compare catalogs side by side.';
+        ? `Both catalogs count ${numberFormat.format(shared)} problems as resolved. “Opposite answers” shows where one says proved and the other disproved. Check the linked statements for differences in wording.`
+        : 'Select Combined to compare the two catalogs. Status links open the records used for these counts.';
     }
     headings.replaceChildren(cell('th', 'Problem', 'col'), ...sources.map(source => cell('th', source.label, 'col')));
     const revisions = document.getElementById('source-revisions');

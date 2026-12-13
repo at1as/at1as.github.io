@@ -102,6 +102,14 @@ def validate(data):
             raise ValueError(f"Lean count exceeds {key} count.")
     if sum(data["lean"].values()) > data["attributes"]["solutions"]:
         raise ValueError("Resolved Lean solutions exceed all Lean solutions.")
+    # The published summary supplies only the three resolved subdivisions.
+    # YAML imports can also account for every Lean solution outside those groups.
+    if "unresolved_lean" in data:
+        other = data["unresolved_lean"]
+        if (set(other) != {key for key, *_ in OPEN} or
+                any(type(n) is not int or not 0 <= n <= data["statuses"][k] for k, n in other.items()) or
+                sum(data["lean"].values()) + sum(other.values()) != data["attributes"]["solutions"]):
+            raise ValueError("Lean solution counts do not reconcile across statuses.")
     for key in ("prize", "statements", "solutions", "oeis_linked", "oeis_possible", "ambiguous", "literature", "oeis_inprogress", "oeis_submitted"):
         if data["attributes"][key] > data["total"]:
             raise ValueError(f"Attribute {key} exceeds total problems.")
@@ -153,15 +161,16 @@ def cards(data):
     return '\n'.join(output)
 
 
-def table(data):
-    def cell(value, denominator):
-        percent = f'{100 * value / denominator:.1f}%' if denominator else '—'
-        return f'<span class="table-count">{value:,}</span> <span class="percentage">({percent})</span>'
+def cell(value, denominator):
+    percent = f'{100 * value / denominator:.1f}%' if denominator else '—'
+    return f'<span class="table-count">{value:,}</span> <span class="percentage">({percent})</span>'
 
+
+def table(data):
     rows = []
     for key, label, *_ in RESOLVED + OPEN:
         count = data["statuses"][key]
-        lean = data["lean"].get(key)
+        lean = data["lean"].get(key, data.get("unresolved_lean", {}).get(key))
         yes, no = (cell(lean, count), cell(count - lean, count)) if lean is not None else ('—', '—')
         rows.append(f'<tr data-status="{key}"><th scope="row"><a href="{escape(link(status=key), quote=True)}">{label}</a></th><td>{cell(count, data["total"])}</td><td>{yes}</td><td>{no}</td></tr>')
     return '\n'.join(rows)
@@ -277,6 +286,10 @@ def main():
         total=f'{data["total"]:,}', date=date, iso_date=data['as_of'],
         resolved=f'{sum(data["statuses"][key] for key in ("proved", "disproved", "solved")):,}',
         solutions=f'{data["attributes"]["solutions"]:,}',
+        resolved_lean=f'{sum(data["lean"].values()):,}',
+        extra_lean=f'{data["attributes"]["solutions"] - sum(data["lean"].values()):,}',
+        lean_total=cell(data["attributes"]["solutions"], data["total"]),
+        other_total=cell(data["total"] - data["attributes"]["solutions"], data["total"]),
         diagram=svg, problem_grid=grid, cards=cards(data), rows=table(data),
         releases=script_json(releases), structured_data=script_json(structured_data),
         analytics_config=script_json(analytics_config), site_home=escape(site_home, quote=True),

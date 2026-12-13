@@ -96,7 +96,7 @@ function render(data) {
       .node-label { paint-order: stroke; stroke: #fdfdfe; stroke-width: 6px; stroke-linejoin: round; }
       .flow { fill: none; stroke-opacity: .38; }
       .flow:hover { stroke-opacity: .65; }
-      [data-empty="true"] { display: none; }
+      [data-empty] { display: none; }
       a:hover .node-title, a:focus .node-title { text-decoration: underline; }
       a:focus { outline: none; }
       a:focus .node-bar { stroke: #17253c; stroke-width: 2px; }

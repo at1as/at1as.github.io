@@ -5,10 +5,30 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from _problem_sources import (bloom_tao_evidence, covers_problem, observe_bloom_tao,
-                              plasma_claim_evidence, plasma_resolution_dates)
+                              plasma_claim_evidence, plasma_resolution_dates, validate_records)
 
 
 class ProblemSourceTests(unittest.TestCase):
+    def test_catalog_records_must_match_history_by_number_even_if_counts_match(self):
+        observation = dict(date='2026-12-01', commit='a' * 40, changes={1: [['lean']], 2: [['resolved']]})
+        source = dict(label='Test', history=[observation], date=observation['date'],
+                      revision=observation['commit'], resolved_statuses=['proved'])
+        records = {1: dict(status='open', lean_solution=True, lean_statement=None),
+                   2: dict(status='proved', lean_solution=False, lean_statement=None)}
+        validate_records(source, records)
+        with self.assertRaisesRegex(ValueError, 'differ for #1'):
+            validate_records(source, {1: records[2], 2: records[1]})
+
+    def test_formalization_link_alone_is_not_lean_acceptance_evidence(self):
+        claim = dict(name='problems/example/E0001/claims/accepted', scope='full',
+                     evidence=['reviewed'], links=[dict(kind='formalization', url='https://example.org/proof')])
+        [record] = plasma_claim_evidence(claim, 'a' * 40)
+        self.assertEqual(record['kind'], 'formalization')
+        self.assertNotIn('verification', record)
+        [registry] = bloom_tao_evidence({'url': 'https://palomar-registry.org/entry.html?id=X'}, 'lean')
+        self.assertEqual(registry['kind'], 'verification_record')
+        self.assertEqual(registry['verification'], ['lean'])
+
     def test_bloom_tao_reproduction_note_retains_link_without_upgrading_lean_scope(self):
         pin = 'c' * 40
         link = f'https://github.com/author/proof/blob/{pin}/README.md'

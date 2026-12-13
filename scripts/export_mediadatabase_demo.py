@@ -142,7 +142,7 @@ RIBBON_CSS = """
 
 RIBBON_HTML = (
     '<div class="github-fork-ribbon-wrap">'
-    f'<a class="corner-ribbon projects-ribbon" href="{PROJECTS_URL}" '
+    f'<a class="corner-ribbon projects-ribbon" href="{PROJECTS_URL}" data-site-link="ribbon" '
     'aria-label="View Jason Willems\'s other projects">Other Projects</a>'
     f'<a class="corner-ribbon github-fork-ribbon" href="{REPO_URL}" target="_blank" '
     'rel="noopener noreferrer" aria-label="Fork Media Database on GitHub">'
@@ -160,7 +160,8 @@ GA4_SNIPPET = f"""    <script>
         s.src = "https://www.googletagmanager.com/gtag/js?id={GA_MEASUREMENT_ID}";
         document.head.appendChild(s);
       }}
-    </script>"""
+    </script>
+    <script type="module" src="/assets/js/project-links.js"></script>"""
 
 
 def _votes(item: dict) -> int:
@@ -504,6 +505,7 @@ def postprocess_html(
     html = re.sub(r"(<body\b[^>]*>)", r"\1" + body_injection, html, count=1)
 
     if is_about:
+        html = html.replace(f'<a href="{SITE_ORIGIN}/"', f'<a href="{SITE_ORIGIN}/" data-site-link="content"')
         # Update old repo name IMDB-Scrape -> Media-Database and note this is a hosted sample
         html = html.replace("https://github.com/at1as/IMDB-Scrape", REPO_URL)
         html = html.replace(
