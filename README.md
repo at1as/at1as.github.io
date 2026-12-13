@@ -150,9 +150,14 @@ reader actions by article, use GA4's page path and these events.
 | Reader action | Event | Filter or detail |
 | --- | --- | --- |
 | Saw at least half of the post CTA | `post_cta_view` | Once per page load |
+| Clicked a share link or copied the article URL | `share` | `method` is `X`, `LinkedIn`, `email` or `copy_link`. `content_type` is `article` and `item_id` is the article path. |
 | Opened the X profile from a post | `click` | `link_id = post-follow-x` |
 | Started or submitted the newsletter form | `form_start` or `form_submit` | `form_id = post-newsletter` |
 | Chose an essay, project or RSS feed | `select_content` | `content_type` is `post`, `project` or `rss`. `content_id` is the destination path. |
+
+Count only `share` events when comparing methods. GA4 can also record an
+outbound `click` on the same link. X, LinkedIn and email indicate intent to
+share. Copy link counts only successful clipboard writes.
 
 Keep outbound clicks and form interactions enabled in [GA4 Enhanced Measurement](https://support.google.com/analytics/answer/9216061).
 Those events are automatic. Register event-scoped custom dimensions for parameters
@@ -186,9 +191,10 @@ as a module alongside the existing Google tag. It records ordinary, keyboard
 and middle clicks only on the production site and omits destination queries
 and fragments. Kurzweil manages its own blog clicks in the source app.
 
-After a production build, run `node scripts/test-project-links.cjs` with Chrome
-and the Node `playwright` package available. The test serves the local build
-in memory and intercepts all external requests. To use a separate Playwright
+After a production build, run `node scripts/test-project-links.cjs` and
+`node scripts/test-post-sharing.cjs` with Chrome and the Node `playwright`
+package available. Both tests use local files and intercept external requests.
+To use a separate Playwright
 installation, set `NODE_PATH` to its `node_modules` directory.
 
 ## Sitemap and search metadata

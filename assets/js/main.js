@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', function() {
       try {
         await navigator.clipboard.writeText(copyLink.dataset.copyUrl);
         status.textContent = 'Link copied';
+        copyLink.dispatchEvent(new Event('post-link-copied'));
       } catch {
         status.textContent = 'Copy failed';
       }
