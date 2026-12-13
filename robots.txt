@@ -8,4 +8,3 @@ Sitemap: https://www.jasonwillems.com/sitemap.xml
 Disallow: /_site/
 Disallow: /vendor/
 Disallow: /.git/
-Disallow: /feed.xml

@@ -34,6 +34,18 @@ class PageMetadataTests(unittest.TestCase):
         self.assertEqual(page.value("og:description"), "Summary")
         self.assertEqual(page.value("twitter:description"), "Summary")
 
+    def test_rss_discovery_is_distinct_from_atom_and_visible_links(self):
+        page = self.parse(
+            '<link rel="alternate" type="application/rss+xml" href="/feed.xml">'
+            '<link rel="alternate" type="application/atom+xml" href="/atom.xml">',
+            '<a href="/feed.xml" type="application/rss+xml">RSS feed</a>',
+        )
+        self.assertEqual(page.feeds, [
+            ("application/rss+xml", "/feed.xml"),
+            ("application/atom+xml", "/atom.xml"),
+        ])
+        self.assertEqual(page.links, ["/feed.xml"])
+
     def test_same_identifier_on_one_element_is_counted_once(self):
         page = self.parse(
             '<meta name="DESCRIPTION" property="description" content="Summary">'
