@@ -44,7 +44,7 @@ layout: default
         {% assign earlier_posts = site.posts | where_exp: 'post', 'post.date < page.date' | sort: 'date' | reverse %}
         {% for post in earlier_posts %}
           {% unless post.hidden %}
-          <a class="prev-post" href="{{ post.url }}">
+          <a class="prev-post" href="{{ post.url }}" data-content-type="post">
             <span class="nav-label">{% include icon.html name="arrow-left" %} Previous</span>
             <span class="post-title">{{ post.title }}</span>
           </a>
@@ -55,7 +55,7 @@ layout: default
         {% assign later_posts = site.posts | where_exp: 'post', 'post.date > page.date' | sort: 'date' %}
         {% for post in later_posts %}
           {% unless post.hidden %}
-          <a class="next-post" href="{{ post.url }}">
+          <a class="next-post" href="{{ post.url }}" data-content-type="post">
             <span class="nav-label">Next {% include icon.html name="arrow-right" %}</span>
             <span class="post-title">{{ post.title }}</span>
           </a>

@@ -1,10 +1,4 @@
-<!-- Google Analytics -->
-{% if site.google_analytics %}
-<script async src="https://www.googletagmanager.com/gtag/js?id={{ site.google_analytics }}"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', '{{ site.google_analytics }}');
-</script>
+{% if jekyll.environment == 'production' and site.google_analytics %}
+<script defer src="{{ '/assets/js/analytics.js' | relative_url }}"
+        data-origin="{{ site.url | escape }}" data-measurement-id="{{ site.google_analytics | escape }}"></script>
 {% endif %}
