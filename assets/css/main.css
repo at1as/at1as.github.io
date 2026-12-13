@@ -727,6 +727,28 @@ img {
   margin-bottom: 15px;
 }
 
+.post-header .post-title {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+@media (max-width: 480px) {
+  .post-header .post-title {
+    font-size: clamp(1.5rem, 7.5vw, 2.2rem);
+  }
+
+  .post-header .post-meta {
+    gap: 0.5rem 0.75rem;
+    font-size: 0.9rem;
+  }
+
+  .post-header .post-categories,
+  .post-header .post-tags-meta {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+}
+
 .post-meta {
   color: var(--text-light);
   margin-bottom: 20px;
