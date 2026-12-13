@@ -1,0 +1,660 @@
+#usb-fit-demo {
+  margin: 36px 0;
+  --paper: #f9faf8;
+  --field: #fff;
+  --ink: #25312c;
+  --muted: #56665d;
+  --faint: #dce3db;
+  --edge: #cbd5cc;
+  --pine: #40594c;
+  --selected: #fff;
+  --ok: #266449;
+  --bad: #a33d2b;
+  --slow: #905609;
+  --guide: #a3afa7;
+  --wire: #363a3c;
+  --thread: #676b6c;
+  --body: #40484b;
+  border: 1px solid var(--faint);
+  border-radius: 11px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 14px/1.4 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  container-type: inline-size;
+  isolation: isolate;
+  overflow: hidden;
+  text-align: left;
+  letter-spacing: 0;
+}
+
+#usb-fit-demo *,
+#usb-fit-demo *::before,
+#usb-fit-demo *::after {
+  box-sizing: border-box;
+}
+
+#usb-fit-demo[hidden],
+#usb-fit-demo [hidden] {
+  display: none !important;
+}
+
+#usb-fit-demo :is(button, select) {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+}
+
+#usb-fit-demo button {
+  border: 0;
+  box-shadow: none;
+  min-width: 0;
+  background: none;
+  padding: 0;
+  border-radius: 0;
+}
+
+#usb-fit-demo :is(button, select):focus-visible {
+  outline: 2px solid var(--pine);
+  outline-offset: 3px;
+}
+
+#usb-fit-demo .u-in {
+  padding: clamp(10px, 3cqw, 20px) clamp(10px, 3cqw, 20px) 0;
+}
+
+#usb-fit-demo .u-aim {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  background: #e9ede7;
+  border-radius: 8px;
+  padding: 3px;
+  gap: 3px;
+}
+
+#usb-fit-demo .u-aim button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  gap: 7px;
+  min-height: 36px;
+  font-weight: 550;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+#usb-fit-demo .u-aim button:hover {
+  background: color-mix(in srgb, var(--field) 60%, transparent);
+  color: var(--ink);
+}
+
+#usb-fit-demo .u-aim button[aria-pressed=true] {
+  background: var(--pine);
+  color: var(--selected);
+  box-shadow: 0 1px 2px #0001;
+}
+
+#usb-fit-demo .u-aim svg,
+#usb-fit-demo .u-cue svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  width: 16px;
+  height: 16px;
+}
+
+#usb-fit-demo .u-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding-top: 15px;
+}
+
+#usb-fit-demo label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+  min-width: 0;
+}
+
+#usb-fit-demo select {
+  width: 100%;
+  height: 38px;
+  min-width: 0;
+  border-radius: 6px;
+  border: 1px solid var(--edge);
+  background: var(--field);
+  color: var(--ink);
+  padding: 0 7px;
+  font-size: 14px;
+  font-weight: 450;
+}
+
+#usb-fit-demo select:hover {
+  border-color: var(--pine);
+}
+
+/* The port targets and device drawings share the cable’s coordinate system. */
+#usb-fit-demo .u-bench {
+  width: 100%;
+  height: clamp(179px, 32cqw, 222px);
+  position: relative;
+  isolation: isolate;
+  user-select: none;
+  -webkit-user-select: none;
+  --portX: 54%;
+  --jackW: clamp(32px, 6.1cqw, 44px);
+  --gripW: clamp(34px, 7.4cqw, 50px);
+}
+
+#usb-fit-demo .u-object {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  display: block;
+}
+
+#usb-fit-demo .u-appliance {
+  left: 0;
+  width: 28%;
+  aspect-ratio: 192/150;
+}
+
+#usb-fit-demo .u-computer {
+  right: 0;
+  width: 34%;
+  aspect-ratio: 236/166;
+}
+
+#usb-fit-demo .u-object svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+#usb-fit-demo .u-legend {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: -4%;
+  width: 108%;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.26;
+  color: var(--muted);
+}
+
+#usb-fit-demo .u-object {
+  margin-top: -8px;
+}
+
+#usb-fit-demo[data-notebook=g14] #uf-model {
+  top: calc(100% + 11px);
+}
+
+#usb-fit-demo.u-moving #uf-picture {
+  visibility: hidden;
+}
+
+#usb-fit-demo.u-moving #uf-drive-led {
+  fill: #313e40;
+}
+
+#usb-fit-demo[data-grade=works]:not(.u-moving) .u-blank {
+  visibility: hidden;
+}
+
+#usb-fit-demo.u-moving .u-reading {
+  --signal: var(--muted);
+  position: relative;
+}
+
+#usb-fit-demo.u-moving .u-reading>* {
+  visibility: hidden;
+}
+
+#usb-fit-demo.u-moving .u-reading::after {
+  content: "Unplugged";
+  position: absolute;
+  inset-inline: 0;
+  text-align: center;
+  font: 600 18px/1.27 Georgia, serif;
+  color: var(--muted);
+}
+
+#usb-fit-demo .u-blank {
+  position: absolute;
+  left: 0;
+  top: 37.33%;
+  width: 100%;
+  transform: translateY(-50%);
+  color: #edf3f4;
+  font: 500 clamp(11px, 2cqw, 13px)/1.25 Inter, -apple-system, sans-serif;
+  text-align: center;
+}
+
+#usb-fit-demo .u-cord {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+#usb-fit-demo .u-pin {
+  position: absolute;
+  left: var(--portX);
+  transform: translate(-50%, -50%);
+  width: 80px;
+  height: 72px;
+  border-radius: 9px;
+  outline-offset: 0;
+  touch-action: none;
+  z-index: 2;
+}
+
+#usb-fit-demo .u-pin[data-pin="0"] {
+  top: 30%;
+}
+
+#usb-fit-demo .u-pin[data-pin="1"] {
+  top: 73%;
+}
+
+#usb-fit-demo .u-pinname {
+  position: absolute;
+  font-size: 12.5px;
+  font-weight: 550;
+  line-height: 1.25;
+  bottom: calc(50% + 19px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  color: var(--muted);
+  background: var(--paper);
+  padding-inline: 2px;
+}
+
+#usb-fit-demo .u-socket {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: var(--jackW);
+  height: calc(var(--jackW)*.425);
+  border-radius: 25px;
+  border: 2px solid #a2a9ad;
+  background: linear-gradient(#0e1214, #252a2d);
+  box-shadow: inset 0 2px 3px #0009, 0 1px 1px #0002;
+}
+
+#usb-fit-demo .u-socket::before {
+  content: "";
+  position: absolute;
+  left: 13%;
+  right: 13%;
+  height: 25%;
+  top: 37.5%;
+  border-radius: 2px;
+  background: linear-gradient(#bdc3c6, #6c7680);
+}
+
+#usb-fit-demo .u-socket::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border: 1px dashed var(--guide);
+  border-radius: 20px;
+}
+
+#usb-fit-demo .u-pin:is(:hover, :focus-visible, .u-over) .u-socket::after {
+  border: 2px solid var(--pine);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--pine) 12%, transparent);
+}
+
+#usb-fit-demo:not(.u-moving) .u-pin[aria-pressed=true] .u-socket::after {
+  border: 2px solid var(--signal);
+}
+
+#usb-fit-demo:not(.u-moving) .u-pin[aria-pressed=true] .u-pinname {
+  color: var(--signal);
+  font-weight: 650;
+}
+
+/* The transparent hit area extends beyond the visible wire. */
+#usb-fit-demo .u-hit {
+  pointer-events: stroke;
+  stroke: transparent;
+  stroke-width: 25px;
+  cursor: grab;
+  touch-action: none;
+}
+
+#usb-fit-demo .u-plug {
+  position: absolute;
+  transform: translate(-100%, -50%);
+  width: var(--gripW);
+  height: 48px;
+  touch-action: none;
+  cursor: grab;
+  z-index: 3;
+}
+
+#usb-fit-demo .u-plug::before {
+  position: absolute;
+  content: "";
+  top: calc(50% - 6px);
+  right: 0;
+  width: 23%;
+  height: 12px;
+  border: 1px solid #858e92;
+  border-radius: 3px;
+  background: linear-gradient(#97a5ac, #fdfdfd 29%, #bac5ce 58%, #89959b);
+  box-shadow: 0 1px 1px #14192326;
+}
+
+#usb-fit-demo .u-plug::after {
+  position: absolute;
+  content: "";
+  right: 19%;
+  top: 50%;
+  height: clamp(17px, 3.4cqw, 23px);
+  transform: translateY(-50%);
+  width: 81%;
+  border: 1px solid color-mix(in srgb, var(--body), #111 32%);
+  border-radius: 4px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--body), white 27%) 0%, var(--body) 28%, color-mix(in srgb, var(--body), black 9%) 80%, color-mix(in srgb, var(--body), black 26%));
+  box-shadow: 0 2px 3px #202f381f;
+}
+
+#usb-fit-demo .u-ribs {
+  position: absolute;
+  height: 10px;
+  width: 10px;
+  top: 50%;
+  left: 40%;
+  transform: translate(-50%, -50%);
+  background: repeating-linear-gradient(90deg, #0004 0px 1px, #fff6 1px 2px, transparent 2px 4px);
+  z-index: 1;
+}
+
+#usb-fit-demo .u-plug:hover::after {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--pine) 17%, transparent);
+}
+
+#usb-fit-demo.u-moving .u-bench,
+#usb-fit-demo.u-moving .u-plug {
+  cursor: grabbing;
+}
+
+#usb-fit-demo.u-moving .u-plug {
+  pointer-events: none;
+}
+
+#usb-fit-demo .u-mark {
+  position: absolute;
+  z-index: 4;
+  transform: translate(-50%, -50%);
+  width: 22px;
+  height: 22px;
+  text-align: center;
+  font: 600 18px/22px -apple-system, sans-serif;
+  pointer-events: none;
+  color: var(--paper);
+  background: var(--signal);
+  box-shadow: 0 0 0 3px var(--paper);
+  border-radius: 50%;
+}
+
+#usb-fit-demo .u-cue {
+  margin: 0 0 13px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 12.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  line-height: 1.4;
+}
+
+#usb-fit-demo .u-cue svg {
+  width: 15px;
+  height: 15px;
+}
+
+#usb-fit-demo[data-grade=works] {
+  --signal: var(--ok);
+}
+
+#usb-fit-demo[data-grade=fails] {
+  --signal: var(--bad);
+}
+
+#usb-fit-demo[data-grade=limited] {
+  --signal: var(--slow);
+}
+
+#usb-fit-demo .u-reading {
+  border-top: 1px solid var(--faint);
+  padding: 13px clamp(12px, 3cqw, 20px) 14px;
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 10px;
+  align-items: center;
+  min-height: 79px;
+  background: color-mix(in srgb, var(--signal) 5%, var(--paper));
+}
+
+#usb-fit-demo .u-sign {
+  color: var(--signal);
+  width: 27px;
+  height: 27px;
+  border: 1.8px solid currentColor;
+  border-radius: 50%;
+  text-align: center;
+  font: 600 20px/23px -apple-system, sans-serif;
+}
+
+#usb-fit-demo .u-title {
+  color: var(--signal);
+  font: 600 18px/1.27 Georgia, serif;
+}
+
+#usb-fit-demo .u-msg {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+#usb-fit-demo[data-lead=charge] {
+  --wire: #aaaead;
+  --thread: #e8e9e7;
+  --body: #f7f7f4;
+}
+
+#usb-fit-demo[data-lead=only] {
+  --wire: #434449;
+  --thread: #707278;
+  --body: #50555d;
+}
+
+#usb-fit-demo[data-notebook=neo] {
+  --metal1: #e2e9f6;
+  --metal2: #aebdcd;
+  --keys: #edf4f7;
+  --keyedge: #8b9aa5;
+  --rim: #8595a6;
+}
+
+#usb-fit-demo[data-notebook=pro] {
+  --metal1: #c9c9cc;
+  --metal2: #9b9ba0;
+  --keys: #252629;
+  --keyedge: #525556;
+  --rim: #6b6c70;
+}
+
+#usb-fit-demo[data-notebook=g14] {
+  --metal1: #676974;
+  --metal2: #41444b;
+  --keys: #252832;
+  --keyedge: #787c89;
+  --rim: #232732;
+}
+
+@container (max-width:540px) {
+  #usb-fit-demo .u-choices {
+    grid-template-columns: 1fr;
+    gap: 7px;
+    padding-top: 12px;
+  }
+
+  #usb-fit-demo label {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    align-items: center;
+  }
+
+  #usb-fit-demo .u-aim {
+    grid-template-columns: 1fr 1fr 1.5fr;
+  }
+
+  #usb-fit-demo .u-aim button {
+    gap: 4px;
+    font-size: 13px;
+  }
+
+  #usb-fit-demo .u-legend {
+    font-size: 12px;
+    top: calc(100% + 6px);
+  }
+
+  #usb-fit-demo .u-pinname {
+    font-size: 12px;
+  }
+
+  #usb-fit-demo .u-pin {
+    width: 68px;
+  }
+
+  #usb-fit-demo .u-bench {
+    --portX: 55%;
+    --gripW: 32px;
+  }
+
+  #usb-fit-demo .u-mark {
+    width: 18px;
+    height: 18px;
+    font-size: 16px;
+    line-height: 18px;
+    box-shadow: 0 0 0 2px var(--paper);
+  }
+
+  #usb-fit-demo .u-msg {
+    font-size: 13px;
+  }
+
+  #usb-fit-demo .u-sign {
+    align-self: start;
+  }
+
+  #usb-fit-demo .u-reading {
+    min-height: 96px;
+  }
+}
+
+@container (max-width:385px) {
+  #usb-fit-demo .u-aim button svg {
+    display: none;
+  }
+
+  #usb-fit-demo .u-appliance {
+    width: 29%;
+  }
+
+  #usb-fit-demo .u-computer {
+    width: 32%;
+  }
+
+  #usb-fit-demo .u-legend {
+    font-size: 11.5px;
+  }
+
+  #usb-fit-demo .u-pinname {
+    font-size: 11.5px;
+    bottom: calc(50% + 17px);
+  }
+
+  #usb-fit-demo .u-legend#uf-device {
+    width: 114%;
+    left: -7%;
+  }
+
+  #usb-fit-demo .u-title {
+    font-size: 17px;
+  }
+
+  #usb-fit-demo .u-reading {
+    min-height: 109px;
+  }
+
+  #usb-fit-demo select {
+    padding: 0 4px;
+    font-size: 13.5px;
+  }
+}
+
+@media (max-width: 480px) {
+  #usb-fit-demo {
+    margin-inline: -20px;
+  }
+}
+
+@container (max-width: 315px) {
+  #usb-fit-demo .u-choices {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  #usb-fit-demo label {
+    display: flex;
+    gap: 2px;
+  }
+
+  #usb-fit-demo .u-aim button {
+    font-size: 12px;
+  }
+
+  #usb-fit-demo .u-legend {
+    font-size: 11px;
+  }
+
+  #usb-fit-demo .u-bench {
+    --gripW: 28px;
+    --jackW: 28px;
+  }
+
+  #usb-fit-demo .u-pinname {
+    font-size: 11px;
+  }
+}
+
+@media (pointer:coarse) {
+
+  #usb-fit-demo .u-aim button,
+  #usb-fit-demo select {
+    min-height: 44px;
+  }
+}
