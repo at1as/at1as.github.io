@@ -35,10 +35,13 @@ def research_data():
     for section, key in (
         ('claims', 'claims_add'),
         ('funding_events', 'funding_events_add'),
+        ('records', 'records_add'),
     ):
         if key in corrections:
             data[section].extend(corrections[key])
             data['meta']['counts'][section] = len(data[section])
+    # Backfilled shots belong in date order within their facility.
+    data['records'].sort(key=lambda row: (row['entity_id'], row['date']))
     data['sources'].extend(corrections['sources'])
     data['meta']['counts']['sources'] = len(data['sources'])
     data['meta']['corrections_reviewed_at'] = corrections['reviewed_at']

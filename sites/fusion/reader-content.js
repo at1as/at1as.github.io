@@ -108,14 +108,15 @@ export const glossaryCopy = {
   },
   ignition: {
     definition: "A point at which heat from fusion reactions becomes sufficient to sustain or spread the fusion burn under the experiment’s stated conditions.",
-    note: "Target gain above one or net electricity. These measure different achievements.",
+    noteLabel: "At NIF",
+    note: "Hot-spot ignition occurred in 2021. The lab also uses ignition for the target gain threshold first crossed in 2022. Neither measures electricity.",
   },
   burning_plasma: {
     definition: "A plasma heated substantially by its own fusion reactions, usually more than by external heating systems.",
     note: "A power plant producing continuous electricity.",
   },
   triple_product: {
-    definition: "Fuel density × temperature × energy confinement time. It combines how much fuel is packed together, how hot it is, and how well it retains heat.",
+    definition: "Ion density × ion temperature × time. For magnetic plasmas the Atlas uses energy confinement time. For laser shots it uses the duration of the burn in the hot spot.",
     note: "A score made by combining records from different experiments. All three quantities must describe the same plasma conditions.",
   },
   confinement_time: {

@@ -20,7 +20,7 @@ export const approaches = [
       },
       {
         title: "Heat and confine",
-        text: "External heating raises the temperature. Charged fusion products can then help heat the fuel; magnetic field lines guide charged-particle motion.",
+        text: "Follow the blue lines around the ring. Charged particles spiral along the field. Heat still leaks out as particles drift across it, so the plasma needs heating.",
       },
       {
         title: "Handle the exhaust",
@@ -272,7 +272,7 @@ export const approaches = [
       },
       {
         title: "Compress with X-rays",
-        text: "X-rays from the heated walls ablate the capsule’s outer layer. The reaction force implodes the fuel.",
+        text: "X-rays boil away the capsule’s surface. Material flies out and pushes the fuel inward from all sides. Try an uneven implosion to see why symmetry matters.",
       },
       {
         title: "Burn, clear, and replace",
@@ -1100,12 +1100,13 @@ function target(s) {
   return out;
 }
 
-function laser(kind, s, fastIgnition = false) {
+function laser(kind, s, fastIgnition, uneven) {
   const indirect = kind === "indirect-laser",
     hybrid = kind === "hybrid-laser";
   const cx = 380,
     cy = 230,
     compressed = s >= 2;
+  const distorted = indirect && compressed && uneven;
   const targetRadius = compressed ? 17 : 35;
   const capsuleRadius = targetRadius + 8;
   let out =
@@ -1154,7 +1155,7 @@ function laser(kind, s, fastIgnition = false) {
   });
   if (showHohlraum && s === (hybrid ? 1 : 2)) {
     [-1, 1].forEach((side) =>
-      [-44, 0, 44].forEach(
+      (distorted && side < 0 ? [-44, 44] : [-44, 0, 44]).forEach(
         (dx) =>
           (out += arrow(
             cx + dx,
@@ -1174,12 +1175,21 @@ function laser(kind, s, fastIgnition = false) {
       'text-anchor="middle"',
     );
   }
-  out +=
-    circle(cx, cy, capsuleRadius, "machine-capsule") +
-    circle(cx, cy, targetRadius, "machine-plasma-fill") +
-    particles(cx, cy, targetRadius * 0.75, targetRadius * 0.75, 13);
+  if (distorted) {
+    // An illustrative weak drive from above. The less compressed upper
+    // surface lags behind the sides. No radial burn arrows in this example.
+    out += `<g transform="translate(380 230) scale(${s === 3 ? 1.28 : 1})">
+      <path d="M-27 -14 Q-20 -48 3 -41 Q23 -36 27 -13 C37 33 -35 40 -27 -14Z" class="machine-capsule"/>
+      <path d="M-20 -13 Q-13 -42 3 -34 Q16 -27 20 -12 C29 24 -29 30 -20 -13Z" class="machine-plasma-fill"/>
+      ${particles(0, -8, 15, 20, 13)}</g>`;
+  } else {
+    out +=
+      circle(cx, cy, capsuleRadius, "machine-capsule") +
+      circle(cx, cy, targetRadius, "machine-plasma-fill") +
+      particles(cx, cy, targetRadius * 0.75, targetRadius * 0.75, 13);
+  }
   if (s === 2 && !showHohlraum && !fast) out += burst(cx, cy, 64, 8);
-  if (s === 3)
+  if (s === 3 && !distorted)
     out += burst(cx, cy, 106, 14) + circle(cx, cy, 9, "machine-fusion-core");
   if (fast && s === 2)
     out +=
@@ -1189,7 +1199,7 @@ function laser(kind, s, fastIgnition = false) {
     "M398 221L493 135H663",
     527,
     122,
-    compressed ? "Compressed fuel" : "Fuel capsule",
+    distorted ? (s === 2 ? "Uneven compression" : "Fuel expands") : compressed ? "Compressed fuel" : "Fuel capsule",
     "machine-label-plasma",
   );
   out += text(62, 90, "Laser drivers", "machine-label-energy");
@@ -1357,6 +1367,19 @@ function electrostatic(s) {
   return out;
 }
 
+export function operatingStep(approach, stage, opts) {
+  if (approach.id === "indirect-laser" && opts.uneven && stage >= 2) {
+    return stage === 2 ? {
+      title: "Uneven compression",
+      text: "In this example, less energy reaches the top of the capsule. That side falls behind as the rest of the shell moves inward. The fuel heats unevenly.",
+    } : {
+      title: "The burn dies out",
+      text: "The fuel expands before helium can heat the surrounding layer enough for the burn to spread. Switch back to uniform compression to compare the two outcomes.",
+    };
+  }
+  return approach.stages[stage];
+}
+
 /** opts.fastIgnition selects a visibly separate ignition beam for direct-laser only. */
 export function renderMachine(id, stage = 0, opts = {}) {
   if (id === "tokamak" && opts.fieldOverview) return renderTokamakOverview(opts);
@@ -1396,7 +1419,7 @@ export function renderMachine(id, stage = 0, opts = {}) {
     case "indirect-laser":
     case "direct-laser":
     case "hybrid-laser":
-      drawing = laser(approach.id, s, Boolean(opts.fastIgnition));
+      drawing = laser(approach.id, s, Boolean(opts.fastIgnition), opts.uneven);
       break;
     case "hybrid-ignition":
       drawing = hybridIgnition(s);
@@ -1427,9 +1450,10 @@ export function renderMachine(id, stage = 0, opts = {}) {
     !hasEnergy ? "" : key(toroidal ? 222 : 296, "machine-energy",
       toroidal ? (s === 3 ? "Heating / exhaust" : "Heating") : "Driver / energy"),
   ].join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" class="machine-svg" viewBox="0 0 760 470" role="img" aria-label="${esc(approach.name + ": " + approach.stages[s].title)}">
-    <title>${esc(approach.name + " — " + approach.stages[s].title)}</title>
-    <desc>${esc(approach.stages[s].text)} ${colorNotes}</desc>
+  const step = operatingStep(approach, s, opts);
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="machine-svg" viewBox="0 0 760 470" role="img" aria-label="${esc(approach.name + ": " + step.title)}">
+    <title>${esc(approach.name + " — " + step.title)}</title>
+    <desc>${esc(step.text)} ${colorNotes}</desc>
     <style>
       .machine-svg{display:block;width:100%;height:auto;background:${C.ink};font-family:Arial,Helvetica,sans-serif}
       .machine-svg path,.machine-svg ellipse,.machine-svg rect{vector-effect:non-scaling-stroke}

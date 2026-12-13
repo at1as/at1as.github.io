@@ -20,13 +20,15 @@
   {% seo %}
   {% if page.hidden or page.noindex %}
   <meta name="robots" content="noindex, follow">
+  {% else %}
+  <meta name="robots" content="max-image-preview:large">
   {% endif %}
 
   <!-- Structured Data -->
   {% include structured-data.html %}
 
   <!-- Feed -->
-  {% feed_meta %}
+  <link rel="alternate" type="application/rss+xml" href="{{ '/feed.xml' | absolute_url | escape }}" title="{{ site.title | escape }}">
 
   <!-- JavaScript -->
   <script src="/assets/js/main.js" defer></script>

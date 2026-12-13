@@ -10,6 +10,7 @@ serve:
 
 check-seo:
 	python3 scripts/test_check_seo.py
+	python3 scripts/test_post_visibility.py
 	python3 scripts/check-seo.py --site-dir _site
 
 .PHONY: help serve check-seo

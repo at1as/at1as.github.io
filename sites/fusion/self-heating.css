@@ -1,0 +1,100 @@
+#self-heating {
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #cbd5c8;
+  font-size: 12px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.heating-summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 11px;
+}
+.heating-share,
+.heating-q {
+  white-space: nowrap;
+  font-weight: 600;
+}
+.heating-share {
+  display: inline-block;
+  color: #93431f;
+}
+.heating-q::before,
+.heating-track i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #182630;
+}
+.heating-q::before {
+  content: "";
+  display: inline-block;
+  margin-right: 5px;
+}
+.heating-scale {
+  margin: 0 27px 0 17px;
+  font-size: 11.5px;
+}
+.heating-track {
+  position: relative;
+  height: 4px;
+  background: #b4c4b8;
+  color: #4f6058;
+}
+.heating-track i,
+.heating-track span {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.heating-track i {
+  left: var(--current-q);
+  transform: translate(-50%, -50%);
+}
+.heating-track span:first-child { right: calc(100% + 9px); }
+.heating-max { left: calc(100% + 9px); }
+.heating-mark {
+  position: relative;
+  font-weight: 500;
+}
+.heating-half {
+  --mark: var(--half-q);
+  color: #93431f;
+  padding-bottom: 12px;
+}
+.heating-grid {
+  color: #24543f;
+  padding-top: 12px;
+}
+.heating-mark span {
+  /* Anchor at the same fraction of the label as the tick on the scale.
+     Even a mark at either endpoint keeps its full label in bounds. */
+  display: block;
+  position: relative;
+  width: fit-content;
+  left: var(--mark);
+  transform: translateX(calc(-1 * var(--mark)));
+  text-align: center;
+  text-wrap: balance;
+}
+.heating-mark:not(.off-scale)::after {
+  content: "";
+  position: absolute;
+  left: var(--mark);
+  height: 10px;
+  width: 2px;
+  transform: translateX(-50%);
+  background: currentColor;
+}
+.heating-half::after { bottom: 0; }
+.heating-grid::after { top: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .heating-grid::after,
+  .heating-grid span {
+    transition: left 180ms ease-out, transform 180ms ease-out;
+  }
+}

@@ -8,6 +8,7 @@ layout: default
       <header class="post-header">
         <h1 class="post-title">{{ page.title }}</h1>
         <div class="post-meta">
+          <a href="{{ '/' | relative_url }}" rel="author">{{ site.author.name | escape }}</a>
           <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %-d, %Y" }}</time>
           {% if page.categories.size > 0 %}
             <span class="post-categories">
@@ -43,7 +44,7 @@ layout: default
         {% assign earlier_posts = site.posts | where_exp: 'post', 'post.date < page.date' | sort: 'date' | reverse %}
         {% for post in earlier_posts %}
           {% unless post.hidden %}
-          <a class="prev-post" href="{{ post.url }}">
+          <a class="prev-post" href="{{ post.url }}" data-content-type="post">
             <span class="nav-label">{% include icon.html name="arrow-left" %} Previous</span>
             <span class="post-title">{{ post.title }}</span>
           </a>
@@ -54,7 +55,7 @@ layout: default
         {% assign later_posts = site.posts | where_exp: 'post', 'post.date > page.date' | sort: 'date' %}
         {% for post in later_posts %}
           {% unless post.hidden %}
-          <a class="next-post" href="{{ post.url }}">
+          <a class="next-post" href="{{ post.url }}" data-content-type="post">
             <span class="nav-label">Next {% include icon.html name="arrow-right" %}</span>
             <span class="post-title">{{ post.title }}</span>
           </a>

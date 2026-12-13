@@ -7,7 +7,7 @@ const orange = "#ffb17b", blue = "#91dafa", paper = "#f4f6f4", silver = "#c0d2de
 const label = (x, y, value, size = 24, color = paper, weight = 550) =>
   `<text x="${x}" y="${y}" font-size="${size}" fill="${color}" font-weight="${weight}">${value}</text>`;
 
-const particlePaints = prefix => `
+export const particlePaints = prefix => `
   <radialGradient id="${prefix}-proton" cx=".32" cy=".23" r=".78">
     <stop stop-color="#ffdaa4"/><stop offset=".36" stop-color="#ff9853"/>
     <stop offset=".75" stop-color="#c55024"/><stop offset=".93" stop-color="#933517"/><stop offset="1" stop-color="#dc713f"/>
@@ -46,7 +46,7 @@ const particles = {
   p: [["p", 0, 0]],
   n: [["n", 0, 0]],
 };
-function nucleus(type, x, y, r, prefix = "dt") {
+export function nucleus(type, x, y, r, prefix = "dt") {
   return `<g transform="translate(${x} ${y}) scale(${r})">${particles[type].map(([kind, dx, dy]) => {
     const proton = kind === "p";
     return `<g transform="translate(${dx} ${dy})">

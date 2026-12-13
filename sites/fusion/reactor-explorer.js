@@ -1,7 +1,7 @@
 import * as THREE from "./assets/vendor/three.module.min.js?v=e2b5ee6b";
 import { buildReactor, applyReactorLayers } from "./reactor-geometry.js?v=f1d36b82";
 import { getReactorContent } from "./reactor-content.js?v=39f8c5b3";
-import { renderMachine } from "./diagrams.js?v=6165f748";
+import { renderMachine } from "./diagrams.js?v=e236ee4c";
 const esc = (v) =>
   String(v ?? "").replace(
     /[&<>"']/g,

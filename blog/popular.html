@@ -26,7 +26,7 @@ stylesheets:
         {% unless post.hidden %}
           {% assign visible_posts = true %}
           <article class="blog-post">
-            <h2 class="post-title"><a href="{{ post.url }}">{{ post.title }}</a></h2>
+            <h2 class="post-title"><a href="{{ post.url }}" data-content-type="post">{{ post.title }}</a></h2>
 
             <div class="post-meta">
               <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%B %-d, %Y" }}</time>
@@ -53,7 +53,7 @@ stylesheets:
 
             {% include post-preview.html post=post %}
 
-            <a href="{{ post.url }}" class="read-more" aria-label="Read More — {{ post.title | strip_html | escape }}">Read More {% include icon.html name="arrow-right" %}</a>
+            <a href="{{ post.url }}" class="read-more" data-content-type="post" aria-label="Read More — {{ post.title | strip_html | escape }}">Read More {% include icon.html name="arrow-right" %}</a>
           </article>
         {% endunless %}
       {% endfor %}

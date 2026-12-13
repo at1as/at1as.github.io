@@ -8,6 +8,7 @@ layout: default
       <header class="post-header">
         <h1 class="post-title">{{ page.title }}</h1>
         <div class="post-meta">
+          <a href="{{ '/' | relative_url }}" rel="author">{{ site.author.name | escape }}</a>
           <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %-d, %Y" }}</time>
           {% if page.categories.size > 0 %}
             <span class="post-categories">
@@ -54,7 +55,7 @@ layout: default
         {% endcomment %}
 
         {% if page.next and page.next.hidden != true %}
-          <a class="next-post" href="{{ page.next.url }}">
+          <a class="next-post" href="{{ page.next.url }}" data-content-type="post">
             <span class="nav-label">Next {% include icon.html name="arrow-right" %}</span>
             <span class="post-title">{{ page.next.title }}</span>
           </a>
@@ -62,7 +63,7 @@ layout: default
           {% assign next_posts = site.posts | where_exp:"post", "post.hidden != true and post.date > page.date" | sort: 'date' %}
           {% if next_posts.size > 0 %}
             {% assign next_post = next_posts | first %}
-            <a class="next-post" href="{{ next_post.url }}">
+            <a class="next-post" href="{{ next_post.url }}" data-content-type="post">
               <span class="nav-label">Next {% include icon.html name="arrow-right" %}</span>
               <span class="post-title">{{ next_post.title }}</span>
             </a>

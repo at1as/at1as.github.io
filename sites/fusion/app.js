@@ -3,17 +3,20 @@ import {
   massBeforeU,
   massDifferenceU,
 } from "./reaction-physics.js?v=a1261bb9";
-import { fuelPairDrawing, renderReaction } from "./reaction-diagrams.js?v=c5c7d91b";
+import { fuelPairDrawing, renderReaction } from "./reaction-diagrams.js?v=28ad48d6";
 import { renderGainDiagram } from "./gain-diagram.js?v=530ca638";
+import { mountPlasmaExperiment } from "./plasma-experiment.js?v=a8ca3590";
+import { mountDensityScale, mountPhysicsHistory } from "./physics-history.js?v=637b774d";
+import { renderSelfHeating } from "./self-heating.js?v=c3173970";
 import {
   atlasFamilies, atlasFamilyId, atlasFamilyLabel, matchesApproach,
   readApproachFilters, claimSourceLabels, sourceTypeLabel,
 } from "./atlas-metadata.js?v=25096282";
 import { engineeringDiagram } from "./engineering-diagrams.js?v=2cdefa92";
 import { engineeringPanels } from "./engineering-content.js?v=58f3c44b";
-import { approaches, renderMachine } from "./diagrams.js?v=6165f748";
+import { approaches, operatingStep, renderMachine } from "./diagrams.js?v=e236ee4c";
 import { balance, defaults, readScenario, targetCost } from "./model.js?v=e68462d3";
-import { fuelCopy, recordCopy, glossaryCopy } from "./reader-content.js?v=29da6b12";
+import { fuelCopy, recordCopy, glossaryCopy } from "./reader-content.js?v=7ade9df4";
 import { comparisonClaims, comparisonAssessment } from "./comparison-content.js?v=561ff1ae";
 import { learningScenarios, matchingLesson, targetsPerDay } from "./learning-guide.js?v=04f66d83";
 import {
@@ -95,7 +98,7 @@ function citations(ids = []) {
     .filter((id) => sourceMap?.has(id))
     .map((id) => {
       const s = sourceMap.get(id);
-      const label = s.publisher
+      const label = id === "COR_NIF_SHOTS" ? "Abu-Shawareb et al." : s.publisher
         .replace("U.S. Department of Energy", "DOE")
         .replace("Department of Energy", "DOE")
         .replace("Lawrence Livermore National Laboratory", "LLNL")
@@ -190,7 +193,7 @@ function mountReactor(host, id, options = {}) {
     mount.observer?.disconnect();
     try {
       if (!reactorFactory) {
-        const module = await import("./reactor-explorer.js?v=50d97885");
+        const module = await import("./reactor-explorer.js?v=e3f0cb07");
         reactorFactory = module.createReactorExplorer;
       }
       if (mount.cancelled || !host.isConnected) return;
@@ -290,7 +293,7 @@ const reactionSteps = [
   ],
   [
     "Heat and confine the fuel",
-    "Heat gives nuclei a better chance of fusing when they collide. Packing more nuclei into the same volume makes collisions more frequent. If the plasma loses heat too quickly, it cools and fusion slows.",
+    "The two positively charged nuclei repel each other. Most pairs scatter. Heating the fuel gives them a better chance of fusing, and packing them closer together makes them meet more often. If heat escapes too fast, fusion slows.",
   ],
   [
     "Release energy",
@@ -315,6 +318,8 @@ function reaction() {
   $("#reaction-scene").innerHTML = renderReaction(s);
   $("#reaction-caption").innerHTML =
     `<h3>${reactionSteps[s][0]}</h3><p>${reactionSteps[s][1]}</p>`;
+  if (s === 1 || s === 3)
+    $("#reaction-caption").innerHTML += '<button type="button" class="plasma-jump">Try heating the plasma ↓</button>';
   if (s === 2)
     $("#reaction-caption").innerHTML +=
       `<details class="mass-calculation"><summary>Mass calculation and source</summary><p>Nuclear rest masses, excluding electrons. Before: ${nuclearMassU.deuterium.toFixed(9)} u (deuterium) + ${nuclearMassU.tritium.toFixed(9)} u (tritium). After: ${nuclearMassU.helium4.toFixed(9)} u (helium-4) + ${nuclearMassU.neutron.toFixed(9)} u (neutron). The difference is ${((massDifferenceU / massBeforeU) * 100).toFixed(3)}% of the starting mass.</p><a href="https://physics.nist.gov/cuu/Constants/Table/allascii.txt" target="_blank" rel="noopener">NIST · 2022 CODATA masses ↗</a></details>`;
@@ -389,6 +394,7 @@ function machineId(e) {
 }
 function setMachineMode(mode, { focus = false } = {}) {
   machineMode = mode === "cycle" ? "cycle" : "cutaway";
+  updateCompressionControl();
   if (machineMode !== "cycle") stopMachine();
   $("#machine-panel-cutaway").hidden = machineMode !== "cutaway";
   $("#machine-panel-cycle").hidden = machineMode !== "cycle";
@@ -403,15 +409,22 @@ function setMachineMode(mode, { focus = false } = {}) {
     mountReactor($("#reactor-explorer"), approach, { fastIgnition });
   }
 }
+function updateCompressionControl() {
+  $("#compression-control").hidden = approach !== "indirect-laser" || machineMode !== "cycle";
+}
+function cycleOptions() {
+  return { fastIgnition, uneven: approach === "indirect-laser" && $("#uneven-compression").checked };
+}
 function machine() {
   if (!approaches.some((a) => a.id === approach)) approach = "tokamak";
   const a = approaches.find((a) => a.id === approach);
   machineStage = Math.min(machineStage, a.stages.length - 1);
   $("#fast-ignition-control").hidden = approach !== "direct-laser";
   $("#fast-ignition").checked = fastIgnition;
-  $("#machine-diagram").innerHTML = renderMachine(a.id, machineStage, {
-    fastIgnition,
-  });
+  updateCompressionControl();
+  const options = cycleOptions();
+  const stage = operatingStep(a, machineStage, options);
+  $("#machine-diagram").innerHTML = renderMachine(a.id, machineStage, options);
   if (machineMode === "cutaway") {
     mountReactor($("#reactor-explorer"), a.id, { fastIgnition });
   }
@@ -420,19 +433,20 @@ function machine() {
   $("#machine-stage-count").textContent =
     `Stage ${machineStage + 1} of ${a.stages.length}`;
   $("#machine-stage-title").textContent = `STAGE 0${machineStage + 1}`;
-  $("#machine-stage-heading").textContent = a.stages[machineStage].title;
-  $("#machine-stage-text").textContent = a.stages[machineStage].text;
+  $("#machine-stage-heading").textContent = stage.title;
+  $("#machine-stage-text").textContent = stage.text;
   $("#machine-constraint").textContent = a.constraint;
   const focusedStageButton = document.activeElement?.closest?.("[data-machine-stage]");
   const stageFocus = focusedStageButton?.dataset.machineStage;
   const stageFocusHost = focusedStageButton?.closest?.("#machine-stage-list, #machine-stage-buttons")?.id;
-  $("#machine-stage-buttons").innerHTML = a.stages
+  const stages = a.stages.map((_, i) => operatingStep(a, i, options));
+  $("#machine-stage-buttons").innerHTML = stages
     .map(
       (s, i) =>
         `<button class="${i === machineStage ? "active" : ""}" data-machine-stage="${i}" aria-label="Stage ${i + 1}: ${esc(s.title)}" aria-pressed="${i === machineStage}">${i + 1}</button>`,
     )
     .join("");
-  $("#machine-stage-list").innerHTML = a.stages
+  $("#machine-stage-list").innerHTML = stages
     .map(
       (s, i) =>
         `<button type="button" class="${i === machineStage ? "active" : ""}" data-machine-stage="${i}" aria-pressed="${i === machineStage}"><span>0${i + 1}</span>${esc(s.title)}</button>`,
@@ -468,14 +482,20 @@ function stopMachine() {
   playMachine = null;
   $("#machine-play").textContent = "Play ▷";
 }
-function selectMachine(id) {
+function selectMachine(id, stage = 0) {
   stopMachine();
   approach = id;
   if (id !== "direct-laser") fastIgnition = false;
-  machineStage = 0;
+  $("#uneven-compression").checked = false;
+  machineStage = stage;
   machine();
   updateURL({ approach: id, variant: fastIgnition ? "fast-ignition" : "" });
 }
+$("#uneven-compression").onchange = () => {
+  stopMachine();
+  machineStage = Math.max(2, machineStage);
+  machine();
+};
 $("#fast-ignition").onchange = (e) => {
   fastIgnition = e.target.checked;
   machine();
@@ -525,7 +545,7 @@ const boundaryData = [
   {
     title: "Plasma Q",
     formula: "Fusion power ÷ external heating delivered to the plasma",
-    text: "The magnetic-confinement equivalent: wraps the plasma itself, comparing fusion power against external heating (excluding self-heating).",
+    text: "In a D–T plasma, helium nuclei carry about a fifth of the fusion power. If they deposit all that energy in the plasma, they supply half its heating at Q = 5 and two thirds at Q = 10.",
     caveatLabel: "Outside this box",
     caveat: "Electricity lost generating that heat, magnet and cooling loads, and turbine conversion losses.",
   },
@@ -615,7 +635,7 @@ function calcControls() {
   $("#calc-context").innerHTML =
     mode === "inertia"
       ? `<strong>PUBLISHED EXAMPLE · Inertia Phase I roadmap</strong><p>Starting values from Inertia’s proposed Phase I plant design</p><details class="scenario-background"><summary>Published inputs and source</summary><p>Phase I roadmap inputs: target gain 25, 10 MJ per shot at 10 Hz, 12% laser efficiency, 45% heat-to-electric efficiency, and 5 MJ of other electricity use per shot (50 MW at 10 Hz). Unrounded arithmetic gives 241.7 MW versus the roadmap’s ~250 MW headline. Inertia’s separate Thunderwall unit target (10% wall-plug efficiency) and 1.5 GW commercial plant goal come from different development phases.</p>${citations(["ALT_INERTIA_PHASE1"])}</details>`
-      : "Example inputs for a hypothetical plant";
+      : mode === "continuous" ? "Hypothetical D–T plant · Q compares fusion power with external plasma heating" : "Hypothetical pulsed plant · Try doubling the firing rate. How many fresh targets would it need each day?";
   const keys = [
     "gain",
     ...(mode === "continuous" ? ["heating"] : ["energy", "rate"]),
@@ -655,17 +675,19 @@ function calc() {
   $("#net-number").innerHTML =
     `${r.net > 0 ? "+" : ""}${fmt(r.net)}<small>MW</small><span>${r.net < 0 ? "Net consumption" : r.net > 0 ? "Net electricity to the grid" : r.gross === 0 && r.consumption === 0 ? "No electricity generated or consumed" : "Electrical break-even"}</span>`;
   const lesson = matchingLesson(p);
+  renderSelfHeating($("#self-heating"), p, r);
+  $("#threshold").hidden = p.mode === "continuous";
   $$("[data-lesson]").forEach(button => button.setAttribute("aria-pressed", button.dataset.lesson === lesson));
   $("#calc-lesson-note").hidden = !lesson;
   $("#calc-lesson-note").textContent = lesson === "loss"
-    ? "Q = 10, but at 25% heating efficiency the heating system draws 200 MW to deliver 50 MW to the plasma. Gross generation is 200 MW, so another 50 MW of plant demand leaves a 50 MW electrical deficit."
-    : lesson === "surplus" ? "At Q = 10 and 50% heating efficiency, the heaters draw 100 MW to deliver 50 MW to the plasma. Of the 200 MW generated, another 50 MW runs the rest of the plant, leaving 50 MW for the grid." : "";
+    ? "The heaters consume all 200 MW generated. The grid supplies the other 50 MW the plant needs."
+    : lesson === "surplus" ? "The heaters draw 100 MW. After another 50 MW runs the plant, 50 MW reaches the grid." : "";
   if ($("#target-throughput")) $("#target-throughput").textContent = `${fmt(targetsPerDay(p.rate))} targets per 24 hours of continuous firing at this rate`;
   const max = Math.max(r.fusion, r.gross, r.driver, r.aux, 1);
   $("#power-flow").innerHTML = [
     ["Fusion power", r.fusion, "fusion"],
     ["Gross electricity", r.gross, ""],
-    ["Driver demand", r.driver, "demand"],
+    [p.mode === "continuous" ? "Electricity for heating" : "Driver demand", r.driver, "demand"],
     ["Other plant demand", r.aux, "demand"],
   ]
     .map(
@@ -749,7 +771,7 @@ function records() {
   );
   let svg = "";
   if (mode === "nif") {
-    const min = Date.parse("2022-01-01"),
+    const min = Date.parse("2021-01-01"),
       max = Date.parse("2027-01-01");
     // Percentage x positions keep the time scale continuous. Vertical positions,
     // type and markers stay in CSS pixels even on a narrow phone.
@@ -760,16 +782,25 @@ function records() {
         <text x="-10" y="${y(v) + 4}" text-anchor="end">${v}</text>`)
       .join("");
     svg += `<text x="100%" y="${y(1) + 20}" text-anchor="end" fill="#365e49">Target gain = 1</text>`;
-    svg += [2022, 2023, 2024, 2025, 2026, 2027]
-      .map((v) => `<text x="${x(v + "-01-01")}" y="255" text-anchor="middle">${v}</text>`)
+    svg += [2021, 2022, 2023, 2024, 2025, 2026, 2027]
+      .map((v) => `<text x="${x(v + "-01-01")}" y="270" class="${v % 2 ? "" : "fine-tick"}" text-anchor="middle">${v}</text>`)
       .join("");
     svg += rows
-      .map((r) => `<circle cx="${x(r.date)}" cy="${y(r.value)}" r="4.5" fill="#b45b34"/>
-        <text x="${x(r.date)}" y="${y(r.value) - 11}" fill="#904428" font-weight="650" text-anchor="middle">${esc((r.reported_display || String(r.value)).replace("approximately ", "≈"))}</text>`)
+      .map((r) => {
+        const ignition = r.date === "2021-08-08", crossover = r.date === "2022-12-05";
+        const position = x(r.date), height = y(r.value);
+        const value = esc((r.reported_display || String(r.value)).replace("approximately ", "≈"));
+        const label = ignition ? "Hot-spot ignition" : "First gain above 1";
+        const callout = ignition || crossover;
+        const offset = ignition ? 21 : crossover ? -68 : -11;
+        return `<circle cx="${position}" cy="${height}" r="4.5" fill="#b45b34"/>
+          ${callout ? `<line x1="${position}" x2="${position}" y1="${height + (ignition ? 6 : -6)}" y2="${height + offset + (ignition ? -10 : 6)}" stroke="#ab5530"/>` : ""}
+          <text x="${position}" y="${height + offset}" fill="#904428" font-weight="650" text-anchor="${callout ? "start" : "middle"}">${value}${callout ? `<tspan class="shot-label"> · ${label}</tspan>` : ""}</text>`;
+      })
       .join("");
     $("#record-chart").innerHTML =
       `<p class="record-context">The National Ignition Facility (NIF) at Lawrence Livermore National Laboratory in California uses powerful lasers to compress tiny fuel targets. A target gain of 1 means fusion released as much energy as the lasers delivered to the target.</p>
-       <svg height="264" role="img" aria-label="Selected NIF target gains from December 2022 to June 2026. Values and sources are in the table below." font-size="12" fill="#51665b">${svg}</svg>
+       <svg height="280" role="img" aria-label="Selected NIF target gains. Hot-spot ignition at 0.69 in August 2021, target break-even exceeded at 1.54 in December 2022. The table below lists results through June 2026." font-size="12" fill="#51665b">${svg}</svg>
        <p class="quiet">Selected published shots only. An inconsistent October 2025 LLNL entry is excluded from this series.</p>`;
   } else
     $("#record-chart").innerHTML =
@@ -1341,6 +1372,20 @@ function fuelDetail() {
 document.addEventListener("click", (e) => {
   const b = e.target.closest("button,[data-cluster],a[data-goto-machine],.hero-explore");
   if (!b) return;
+  if (b.matches(".plasma-jump, #follow-gain")) {
+    const plasma = b.matches(".plasma-jump");
+    if (plasma) stopReaction();
+    else {
+      $("#record-select").value = "nif";
+      records();
+    }
+    const panel = plasma ? $("#plasma") : $("#results");
+    panel.open = true;
+    if (location.hash !== "#" + panel.id) history.pushState(null, "", "#" + panel.id);
+    panel.querySelector("summary").focus({ preventScroll: true });
+    panel.scrollIntoView({ block: "start" });
+    return;
+  }
   if (b.dataset.gotoMachine || b.matches(".hero-explore")) {
     // Preserve ordinary link behavior for a new tab or window.
     if (b.tagName === "A" && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) return;
@@ -1350,12 +1395,12 @@ document.addEventListener("click", (e) => {
       lastFocus = picker;
       $("#detail-dialog").close();
     }
-    // Only the illustration and profile links specify a particular machine.
+    const cycle = b.hasAttribute("data-cycle-stage");
     if (b.dataset.gotoMachine) {
       fastIgnition = b.dataset.fast === "true";
-      selectMachine(b.dataset.gotoMachine);
+      selectMachine(b.dataset.gotoMachine, cycle ? +b.dataset.cycleStage : 0);
     }
-    setMachineMode("cutaway");
+    setMachineMode(cycle ? "cycle" : "cutaway");
     // A repeat visit may already have #machines in the URL. Always position
     // the actual controls and model below the sticky chapter bar.
     if (location.hash !== "#machines") history.pushState(null, "", "#machines");
@@ -1445,9 +1490,11 @@ document.addEventListener("click", (e) => {
   if (b.dataset.milestone) milestoneDetails(b.dataset.milestone);
   if (b.dataset.open === "diagram") {
     const a = approaches.find((a) => a.id === approach);
+    const options = cycleOptions();
+    const stage = operatingStep(a, machineStage, options);
     modal(
       "MECHANISM DETAIL",
-      `<h2>${esc(a.name)}</h2><div class="expanded-cycle">${renderMachine(a.id, machineStage, { fastIgnition })}</div><h3>${esc(a.stages[machineStage].title)}</h3><p>${esc(a.stages[machineStage].text)}</p>${citations(getReactorContent(a.id, { fastIgnition }).sourceIds)}`,
+      `<h2>${esc(a.name)}</h2><div class="expanded-cycle">${renderMachine(a.id, machineStage, options)}</div><h3>${esc(stage.title)}</h3><p>${esc(stage.text)}</p>${citations(getReactorContent(a.id, { fastIgnition }).sourceIds)}`,
     );
   }
   if (b.dataset.open === "hero-diagram") {
@@ -1555,6 +1602,12 @@ $("#source-search").oninput = () => {
 async function init() {
   highlightAtlasView();
   const initialHash = location.hash;
+  function openLesson() {
+    if (["#plasma", "#progress", "#results"].includes(location.hash))
+      $(location.hash).open = true;
+  }
+  openLesson();
+  addEventListener("hashchange", openLesson);
   const anchorListeners = new AbortController();
   let readerHasNavigated = false;
   for (const event of [
@@ -1570,17 +1623,20 @@ async function init() {
     });
   reaction();
   boundaries();
+  mountDensityScale($("#density-power"));
+  mountPlasmaExperiment($("#plasma-experiment"));
   const options = groupedDesignOptions(approaches);
   $("#approach-select").innerHTML = options;
   machine();
   calcControls();
   try {
-    const response = await fetch("./data.json?v=e9ff1244", { cache: "no-cache" });
+    const response = await fetch("./data.json?v=97bade18", { cache: "no-cache" });
     if (!response.ok) throw Error("Dataset failed to load");
     data = await response.json();
     sourceMap = new Map(data.sources.map((s) => [s.id, s]));
     sourceNumbers = new Map(data.sources.map((s, i) => [s.id, i + 1]));
     entityMap = new Map(data.entities.map((e) => [e.id, e]));
+    mountPhysicsHistory($("#physics-history"), { esc, citations, sourceUrl: sourceMap.get("PHY_007").url });
     const initialFunding = readFundingState(params, fundingRows(data.entities));
     Object.assign(fundingFilters, initialFunding.filters);
     Object.assign(tableSort.funding, initialFunding.sort);
@@ -1650,7 +1706,7 @@ async function init() {
       ["phy_history_1934", "Deuterium fusion in the lab"],
       ["phy_history_1957", "Lawson’s fusion criterion"],
       ["phy_history_1997", "Plasma gain of 0.67 at JET"],
-      ["phy_history_2021", "NIF ignites its fuel"],
+      ["phy_history_2021", "Hot-spot ignition at NIF"],
       ["phy_history_2022", "NIF passes target break-even"],
       ["phy_history_nif2025", "NIF’s target gain reaches 4.13"],
     ]
@@ -1672,13 +1728,13 @@ async function init() {
     await document.fonts.ready;
     if (initialHash.length > 1 && !eid && !readerHasNavigated && initialHash === location.hash) {
       const target = document.getElementById(initialHash.slice(1));
-      if (target?.matches("main > section[id]"))
+      if (target?.matches("main > section[id], #plasma, #lawson, #progress, #results"))
         target.scrollIntoView({ behavior: "instant", block: "start" });
     }
   } catch (e) {
     console.error(e);
     $("#atlas-content").innerHTML =
-      '<p>The dataset could not load. Reload this page, or <a href="./fusion_atlas.json?v=37f2fb1b">download the canonical dataset</a>.</p>';
+      '<p>The dataset could not load. Reload this page, or <a href="./fusion_atlas.json?v=a25eb5eb">download the canonical dataset</a>.</p>';
   } finally {
     anchorListeners.abort();
   }

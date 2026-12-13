@@ -8,7 +8,7 @@ layout: null
     <description>{% if site.description %}{{ site.description | xml_escape }}{% endif %}</description>
     <link>{{ site.url }}</link>
     <atom:link href="{{ site.url }}/feed.xml" rel="self" type="application/rss+xml" />
-    {% assign feed_posts = site.posts | where_exp: 'post', 'post.hidden != true' %}
+    {% assign feed_posts = site.posts | where_exp: 'post', 'post.hidden != true and post.noindex != true and post.sitemap != false' %}
     {% for post in feed_posts limit:10 %}
     <item>
       <title>{{ post.title | strip_html | xml_escape }}</title>

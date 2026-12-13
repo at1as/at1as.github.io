@@ -21,6 +21,7 @@ class PageMetadata(HTMLParser):
         self.language = ""
         self.h1_count = 0
         self.canonicals = []
+        self.feeds = []
         self.meta = {}
         self.links = []
         self.jsonld = []
@@ -41,8 +42,12 @@ class PageMetadata(HTMLParser):
             self.h1_count += 1
         if tag == "a" and attrs.get("href"):
             self.links.append(attrs["href"])
-        if self.in_head and tag == "link" and "canonical" in attrs.get("rel", "").split():
-            self.canonicals.append(attrs.get("href", ""))
+        if self.in_head and tag == "link":
+            rel = attrs.get("rel", "").split()
+            if "canonical" in rel:
+                self.canonicals.append(attrs.get("href", ""))
+            if "alternate" in rel and attrs.get("type") in ("application/rss+xml", "application/atom+xml"):
+                self.feeds.append((attrs["type"], attrs.get("href", "")))
         if self.in_head and tag == "meta":
             # A single element may identify both Twitter and Open Graph metadata.
             keys = {attrs.get(attr, "").lower() for attr in ("name", "property", "http-equiv")} - {""}
@@ -119,6 +124,15 @@ def check(site_dir):
     listed = set(urls)
     metadata = {}
 
+    feed_url = origin + "/feed.xml"
+    feed = ElementTree.parse(site_dir / "feed.xml").getroot()
+    require(feed.tag == "rss" and feed.get("version") == "2.0", "Expected an RSS 2.0 feed")
+    require(crawl_allowed(robots, feed_url), "robots.txt blocks the blog feed")
+    feed_links = [item.findtext("link") for item in feed.findall("channel/item")]
+    require(feed_links and len(feed_links) == len(set(feed_links)), "Empty or duplicate RSS items")
+    for link in feed_links:
+        require(link in listed, f"RSS item missing from sitemap: {link}")
+
     def read_page(file):
         if file not in metadata:
             head = PageMetadata()
@@ -193,6 +207,12 @@ def check(site_dir):
             except json.JSONDecodeError:
                 require(False, f"Invalid JSON-LD: {route}")
         if head.value("og:type") == "article":
+            require(head.feeds == [("application/rss+xml", feed_url)],
+                    f"Missing, duplicate or incorrect RSS discovery link: {route}")
+            require("/feed.xml" in head.links, f"Missing visible RSS link: {route}")
+            handle = head.value("twitter:site").lstrip("@")
+            require(handle and f"https://x.com/{handle}" in head.links,
+                    f"Missing X profile link matching twitter:site: {route}")
             types = {schema.get("@type") for schema in schemas if isinstance(schema, dict)}
             require("BlogPosting" in types, f"Missing article schema: {route}")
             breadcrumbs = [s for s in schemas if isinstance(s, dict)

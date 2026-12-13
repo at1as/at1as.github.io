@@ -7,7 +7,7 @@ import {
   reactionEnergyMeV,
 } from "./reaction-physics.js";
 import { balance, defaults, readScenario, targetCost } from "./model.js";
-import { approaches, renderMachine } from "./diagrams.js";
+import { approaches, operatingStep, renderMachine } from "./diagrams.js";
 import { torusPoint, torusPointVisible } from "./schematic-torus.js";
 import { coil, divertor, field } from "./tokamak-overview.js";
 import { renderGainDiagram } from "./gain-diagram.js";
@@ -252,6 +252,16 @@ assert.deepEqual(fastFrames.map(f => f.includes('class="machine-laser"')), [fals
 assert.deepEqual(fastFrames.map(f => f.includes("Ignition pulse")), [false, false, true, false]);
 assert.ok(!fastFrames.some(f => f.includes(">Field</text>")));
 assert.ok(!renderMachine("direct-laser", 2).includes("Ignition pulse"));
+const indirect = approaches.find(a => a.id === "indirect-laser");
+const uneven = { uneven: true };
+assert.match(renderMachine(indirect.id, 3), /class="machine-fusion-core"/);
+for (const stage of [2, 3]) {
+  const frame = renderMachine(indirect.id, stage, uneven);
+  const step = operatingStep(indirect, stage, uneven);
+  assert.notEqual(step.title, indirect.stages[stage].title);
+  assert.ok(frame.includes(step.title) && frame.includes(step.text));
+  assert.doesNotMatch(frame, /class="machine-fusion-core"|NaN|undefined/);
+}
 for (const [id, shape] of [
   ["tokamak", heroTorus],
   ["spherical", { R: 98, r: 53, h: 88, stellarator: false }],
@@ -297,6 +307,9 @@ assert.equal([...dipoleSection.matchAll(/<path d="[^"]+Z" class="machine-field"/
   "the dipole field closes around each side of the ring in section");
 for (const a of approaches) {
   const frames = a.stages.map((_, i) => renderMachine(a.id, i));
+  for (const [i, frame] of frames.entries()) {
+    if (a !== indirect || i < 2) assert.equal(renderMachine(a.id, i, uneven), frame);
+  }
   assert.equal(new Set(frames).size, a.stages.length);
   for (const f of frames) {
     assert.ok(f.includes('viewBox="0 0 760 470"'));
