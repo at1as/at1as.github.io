@@ -1,0 +1,209 @@
+/* Keep the comparison and the chart on the same type scale as the walkthrough. */
+.physics-panel {
+  margin-top: 18px;
+  padding: 16px 22px;
+  border: 1px solid #cbd5c7;
+  border-radius: 6px;
+  background: #fffef9;
+}
+.physics-panel > summary { min-height: 40px; }
+.lawson-lesson, .lawson-paths {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 16px clamp(24px,4vw,64px);
+  font-size: 14px;
+  color: #374e48;
+}
+.lawson-lesson {
+  margin-top: 38px;
+  align-items: center;
+}
+.lawson-lesson h3 {
+  color: #182630;
+  font-size: clamp(27px, 2.6vw, 34px);
+  line-height: 1.15;
+  margin-bottom: 12px;
+}
+.lawson-lesson p + p { margin-top: 8px; }
+.lawson-paths { margin-block: 22px; }
+.lawson-paths > div { border-top: 1px solid #c5cfc6; padding-top: 15px; }
+.lawson-paths h4 { color: #182630; font-weight: 650; margin-bottom: 6px; }
+.lawson-paths button, .plasma-jump, .point-link, #follow-gain {
+  padding: 7px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #924021;
+  border: 0;
+}
+:is(.lawson-paths button, .plasma-jump, .point-link, #follow-gain):hover {
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lawson-scale {
+  background: #101c29;
+  border-radius: 5px;
+  padding: 22px 24px 15px;
+  color: #f1f4ef;
+}
+.lawson-readings, .lawson-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.lawson-readings label { display: block; font-weight: inherit; }
+.lawson-readings div:last-child { text-align: right; }
+.lawson-readings output {
+  display: block;
+  margin-top: 4px;
+  font: 450 clamp(25px,2.6vw,34px)/1.25 Newsreader, Georgia, serif;
+  color: #ffb17b;
+}
+.lawson-readings div:last-child output { color: #91dafa; }
+#density-power {
+  cursor: pointer;
+  display: block;
+  margin: 8px 0;
+  width: 100%;
+  accent-color: #ffae78;
+}
+.lawson-ends button {
+  padding: 6px 10px;
+  border-color: #566775;
+}
+.lawson-ends button:hover { background: #263d4b; }
+.lawson-ends button[aria-pressed=true] { color: #101c29; background: #ffb17b; border-color: #ffb17b; }
+#density-note { color: #c2d3de; font-size: 12px; margin-top: 14px; }
+#physics-history { font-size: 13px; color: #304842; }
+.progress-controls, .progress-playback, .progress-key, .shot-comparison {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+}
+.progress-controls .segmented button {
+  font-size: 12px;
+  font-weight: 600;
+}
+#progress-filter, #progress-point {
+  padding-block: 9px;
+  font-size: 13px;
+}
+.projection-toggle { flex-direction: row; align-items: center; gap: 8px; font-weight: 500; }
+.projection-toggle input { width: 17px; height: 17px; margin: 0; }
+.projection-toggle:has(:disabled) { color: #62716d; }
+.plot-guide { margin: 12px 0 18px; }
+.progress-layout {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(295px,29%);
+  gap: 16px 28px;
+}
+.progress-plot { min-width: 0; container-type: inline-size; }
+#progress-svg {
+  display: block;
+  height: 268px;
+  width: calc(100% - 68px);
+  margin: 30px 23px 27px 45px;
+  overflow: visible;
+  font-size: 11.5px;
+}
+#progress-svg .plot-grid line { stroke: #dbe0d8; }
+#progress-svg .plot-grid text { fill: #4b6159; }
+#progress-svg .selected-observation { pointer-events: none; }
+#progress-svg .selected-observation text {
+  font: 650 12px Inter, Arial, sans-serif;
+  fill: #132c34;
+}
+#progress-svg [data-point] { cursor: pointer; }
+#progress-svg [data-point]:hover > circle { fill: #29473b28; }
+.progress-axis { font-size: 12px; font-weight: 600; }
+#horizontal-axis { text-align: center; }
+.progress-playback {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  margin-block: 12px 8px;
+}
+.progress-playback button {
+  min-width: 84px;
+  background: #29473b;
+  color: #fffef9;
+  border-color: #29473b;
+  font-size: 12px;
+}
+.progress-playback button:hover { background: #162e25; }
+.progress-playback input {
+  width: 100%;
+  accent-color: #375d4e;
+  cursor: pointer;
+  margin: 0;
+}
+.progress-playback output { font-weight: 650; font-variant-numeric: tabular-nums; }
+.progress-key, #point-details { font-size: 12px; }
+.progress-key { gap: 2px 14px; }
+#progress-count { margin-top: 4px; font-size: 12px; color: #53685c; }
+.progress-inspector { min-width: 0; padding: 18px; background: #eef1e9; border-radius: 4px; }
+#point-details dl { margin: 14px 0; }
+#point-details dl div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-block-start: 1px solid #cbd5c8;
+}
+#point-details dd { margin: 0; font-weight: 600; color: #172e41; font-variant-numeric: tabular-nums; }
+#point-details p { font-size: 13px; line-height: 1.55; }
+#point-details .point-approach { font-size: 12px; margin-top: 12px; }
+.point-source { margin-top: 10px; }
+#point-details .point-link { margin-top: 6px; }
+.shot-comparison {
+  justify-content: space-between;
+  border-top: 1px solid #d4dbd1;
+  margin-top: 16px;
+  padding-top: 16px;
+}
+.shot-comparison > div:first-child { flex: 1 1 520px; }
+.shot-comparison .learning-actions { margin: 0; gap: 8px; }
+.shot-comparison button { padding: 7px 11px; font-size: 12px; }
+.shot-comparison button[aria-pressed=true] { color: #fff; background: #29473b; border-color: #29473b; }
+#follow-gain { margin-left: 6px; }
+.physics-method { font-size: 13px; color: #3b5249; margin-top: 12px; }
+.physics-method summary { padding: 6px 0; font-weight: 550; }
+.physics-method p { margin: 8px 0 0; }
+#physics-download { text-decoration: underline; text-underline-offset: 3px; }
+#record-chart { container-type: inline-size; }
+#record-chart svg text { paint-order: stroke; stroke-width: 3px; stroke: #fffef9; }
+@container (max-width: 400px) {
+  #progress-svg .fine-tick, #record-chart .fine-tick { display: none; }
+  #progress-svg { height: 246px; }
+}
+@container (max-width: 288px) {
+  #record-chart .shot-label { display: none; }
+}
+@media (max-width: 860px) {
+  .progress-layout, .lawson-lesson { grid-template-columns: minmax(0,1fr); }
+  .lawson-lesson { margin-top: 26px; }
+  #point-details { min-height: 190px; }
+}
+@media (max-width: 580px) {
+  .physics-panel, .experimental-results, .calculator { padding: 12px; }
+  .lawson-paths { grid-template-columns: minmax(0,1fr); gap: 8px; }
+  .lawson-scale, .progress-inspector { padding: 15px; }
+  .progress-controls { gap: 10px; }
+  .progress-controls .segmented, #progress-filter { width: 100%; }
+  .progress-controls .segmented button { flex: 1; padding: 6px 2px; font-size: 12px; }
+  .progress-key { gap: 2px 10px; }
+  .progress-playback button { min-width: 70px; padding: 9px; }
+  .progress-playback { gap: 8px; }
+  #point-details dl div { padding: 6px 0; }
+  .calc-result { padding: 14px; }
+  #follow-gain { margin-left: 0; }
+}
+@media (pointer: coarse) {
+  .physics-panel button, .projection-toggle, .lawson-ends button, .lawson-paths button, .plasma-jump {
+    min-height: 44px;
+  }
+}

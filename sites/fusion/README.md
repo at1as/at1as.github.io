@@ -33,6 +33,9 @@ node sites/fusion/_reactor-test.mjs
 node sites/fusion/_map-test.mjs
 node sites/fusion/_atlas-exploration-test.mjs
 node sites/fusion/_comparison-guidance-test.mjs
+node sites/fusion/_physics-history-data-test.mjs
+node sites/fusion/_plasma-experiment-test.mjs
+node sites/fusion/_self-heating-test.mjs
 node sites/fusion/_version.mjs   # after any runtime edit; `--check` verifies
 JEKYLL_ENV=production bundle exec ruby -E UTF-8 -S jekyll build
 make check-seo
@@ -49,7 +52,7 @@ The validator checks the archived handoff, guarded corrections, canonical relati
 - Selected published results with compatible metric views and original reported precision. No inferred success rate.
 - The directory includes 42 organizations, 121 claims, 83 site-role records and 72 financing observations. Readers can compare up to three organizations. Distinct roles can share a physical location. Three records remain intentionally unmapped. Financing counts include only organizations with a matching observation.
 - Comparison aligns answers by question, keeping the selected organizations together under each question on mobile. `comparison-content.js` explicitly selects relevant evidence, technical milestones, and plant/electricity targets from the reviewed ledger; it does not infer strength or rank by recency. Organization assessments and sourced approach-level context are labeled separately. Commercial-plant context applies to developers and STEP, not experimental facilities or suppliers. Complete evidence and financing ledgers remain expandable.
-- Six themes of engineering questions, full history, 179 searchable sources in a section collapsed by default (eight initial references, with search and an option to show all), a 24-term glossary, ordinary source links and source detail dialogs that preserve the underlying profile.
+- Six themes of engineering questions, full history, 180 searchable sources in a section collapsed by default (eight initial references, with search and an option to show all), a 24-term glossary, ordinary source links and source detail dialogs that preserve the underlying profile.
 - Deep links preserve approach, fast-ignition variant, filters, financing currency/accounting basis/sort, selected organization and comparison. “Copy scenario link” includes model inputs. Closing a detail dialog clears the entity query.
 
 The directory opens with six examples spanning different approaches and roles. Readers can expand all 42 organizations or filter the full directory. Text and downloadable research remain available if JavaScript fails; interactive diagrams, filtering and the map require JavaScript. The map has a synchronized accessible list. No animation starts automatically; reduced-motion preferences disable smooth scrolling and any CSS motion.
@@ -60,6 +63,13 @@ size, while nearby records separate as the zoom increases; records sharing the
 same approximate coordinates remain grouped. Buttons and keyboard controls
 (arrows, +/−, Home) provide alternatives to dragging. Ctrl/Command + wheel and
 trackpad pinch zoom around the pointer; ordinary wheel scrolling moves the page.
+
+## Plasma physics and historical data · 12 December 2026
+
+- The scattering and fusion close-ups show two possible outcomes. Their relative frequency, the heating and loss bars, and the uneven implosion are illustrative. The density slider holds nτ at an example value of 10²⁰ s/m³.
+- `physics-history-data.js` and the CSV under the chart contain 63 selected results from 1957–2023 and two separately labeled design projections from [Wurzel and Hsu, Tables 1–3](https://arxiv.org/html/2505.03834v6). Preserve the published dates, footnotes and independently rounded products. The 2025 study supplies the projection dates. The plots use different time conventions for magnetic plasmas and laser hot spots.
+- The diagonal on the logarithmic Lawson diagram traces constant triple product. It cannot predict gain. Steps in the timeline show successive highs within each approach in this selection. They exclude projections.
+- The NIF target-gain series includes the August 2021 shot via `_corrections.json`. The 2022 result retains the original DOE figures. The continuous calculator assumes full deposition of the helium share of D–T fusion power. That energy is already counted in fusion output.
 
 ## Editorial boundaries
 

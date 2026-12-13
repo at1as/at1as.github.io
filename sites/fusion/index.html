@@ -65,7 +65,7 @@
             "name": "The paths to fusion power — Fusion Atlas",
             "description": "Explore how fusion machines work, what experiments have demonstrated, and the engineering between a fusion reaction and electricity on the grid.",
             "inLanguage": "en",
-            "dateModified": "2026-12-11",
+            "dateModified": "2026-12-12",
             "author": {
               "@type": "Person",
               "name": "Jason Willems",
@@ -97,7 +97,10 @@
     <link rel="icon" href="./assets/icon.svg?v=246fcd8f" type="image/svg+xml" />
     <link rel="stylesheet" href="./styles.css?v=678069fa" />
     <link rel="stylesheet" href="./reactor-explorer.css?v=42ce0d1d" />
-    <script type="module" src="./app.js?v=bf6c2cf8"></script>
+    <link rel="stylesheet" href="./physics.css?v=7ee02fbf" />
+    <link rel="stylesheet" href="./plasma-experiment.css?v=e85badd5" />
+    <link rel="stylesheet" href="./self-heating.css?v=b5cd8329" />
+    <script type="module" src="./app.js?v=77e8a110"></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -129,7 +132,7 @@
           </div>
           <div class="snapshot">
             <div class="snapshot-dates">
-              <span>Page updated <strong><time datetime="2026-12-11">11 Dec 2026</time></strong></span>
+              <span>Page updated <strong><time datetime="2026-12-12">12 Dec 2026</time></strong></span>
               <span>Research cutoff <strong><time datetime="2026-10-22">22 Oct 2026</time></strong></span>
             </div>
             <a class="hero-evidence" href="#landscape">Compare evidence from 42 organizations <span aria-hidden="true">→</span></a>
@@ -191,6 +194,16 @@
           </div>
           <div class="reaction-steps" id="reaction-steps"></div>
         </div>
+        <details class="physics-panel section-disclosure" id="plasma">
+          <summary>
+            <div class="summary-heading">
+              <h3>What keeps the plasma hot?</h3>
+              <span class="disclosure-teaser">Try switching off the external heating</span>
+            </div>
+          </summary>
+          <div id="plasma-experiment"></div>
+          <p class="citation" data-cites="PHY_002 PHY_003 PHY_006"></p>
+        </details>
         <div class="fusion-fuels-bar">
           <p>
             <strong>Why D–T?</strong> It fuses readily at lower temperatures than
@@ -623,6 +636,50 @@
             <span>View full </span>timeline ↗
           </button>
         </div>
+        <div id="lawson" class="lawson-lesson">
+          <div>
+            <h3>How long does the fuel have to stay hot?</h3>
+            <p>A tokamak can keep its fuel hot for seconds. A laser target comes apart in a fraction of a nanosecond. How can both give nuclei enough chances to fuse?</p>
+            <p>At the same temperature, doubling the fuel density doubles how often each nucleus meets a partner. It takes half as long to reach the same <strong>Lawson parameter</strong>, the product of density and time.</p>
+          </div>
+          <div class="lawson-scale">
+            <div class="lawson-readings">
+              <div><label for="density-power">Fuel density</label><output id="lawson-density" for="density-power"></output></div>
+              <div>Time required <output id="lawson-time" for="density-power"></output></div>
+            </div>
+            <input id="density-power" type="range" min="20" max="30" step="1" value="20" aria-describedby="density-note" />
+            <div class="lawson-ends">
+              <button type="button" data-density="20">Dilute plasma</button>
+              <button type="button" data-density="30">Dense capsule</button>
+            </div>
+            <p id="density-note">Each step multiplies density by ten. Here we hold density × time at 10²⁰ s/m³. The value needed for ignition depends on temperature.</p>
+          </div>
+        </div>
+        <div class="lawson-paths">
+          <div>
+            <h4>Magnetic confinement</h4>
+            <p>Magnetic fields slow the escape of heat from a thin plasma. A tokamak discharge can last minutes even if the plasma loses and replaces its stored heat every second.</p>
+            <button type="button" data-goto-machine="tokamak" data-cycle-stage="2">See how a tokamak holds heat →</button>
+          </div>
+          <div>
+            <h4>Inertial confinement</h4>
+            <p>Lasers compress a tiny capsule. At peak compression the fuel is so dense that it can burn before it expands. An uneven squeeze can leave it too cool to ignite.</p>
+            <button type="button" data-goto-machine="indirect-laser" data-cycle-stage="2">Try an uneven implosion →</button>
+          </div>
+        </div>
+        <details class="physics-panel section-disclosure" id="progress" open>
+          <summary><h3>How far have experiments come?</h3></summary>
+          <div id="physics-history"></div>
+          <details class="physics-method">
+            <summary>How to read the measurements and sources</summary>
+            <p>At a given temperature, the Lawson criterion tells us how large density × time must be to reach a particular fusion gain. Two plasmas with the same triple product can have different gains. The dashed line uses rounded coordinates, so its product can differ slightly from the study’s reported value.</p>
+            <p>Tap overlapping points again to cycle through them, or use the list under “Inspect a point.” The NIF series ends when the burn spread beyond the hot spot in 2021. Faster burning can push the fuel apart sooner, shortening the time in the triple product. The target-gain chart follows the later shots.</p>
+            <p>For magnetic devices, Wurzel and Hsu use central ion density and temperature and an effective energy confinement time. For laser shots, they use hot-spot density, a temperature weighted by neutron production and the width of the burn at half its peak rate. Values are rounded independently. Some quantities are inferred.</p>
+            <p>The plots show selected results across fuels from Tables 1–3 of Wurzel and Hsu (2025). Some experiments used other fuels, so these points alone cannot tell us the measured D–T gain. The SPARC and ITER dates are assumptions from that study.</p>
+            <p><a id="physics-download" download="fusion-plasma-conditions.csv">Download the measurements and projections (CSV) ↓</a></p>
+            <p class="citation" data-cites="PHY_006 PHY_007 PHY_008"></p>
+          </details>
+        </details>
       </section>
       <section id="machines" class="section machines-section">
         <div class="wrap">
@@ -691,6 +748,9 @@
               <p id="machine-description" aria-live="polite"></p>
               <div class="machine-options" id="fast-ignition-control" hidden>
                 <label><input id="fast-ignition" type="checkbox" /> Separate fast-ignition stage</label>
+              </div>
+              <div class="machine-options" id="compression-control" hidden>
+                <label><input id="uneven-compression" type="checkbox" /> Compare an uneven implosion</label>
               </div>
             </div>
             <div id="machine-panel-cutaway" role="tabpanel" aria-labelledby="machine-tab-cutaway">
@@ -885,7 +945,7 @@
           </div>
           <div id="calc-context"></div>
           <div class="calculator-guide" id="calculator-guide">
-            <p>Both examples deliver 50 MW of heat to the plasma. Only the heating efficiency changes.</p>
+            <p>Both heaters deliver 50 MW to the same plasma. Which one leaves power for the grid?</p>
             <div class="learning-actions">
               <button data-lesson="loss">25% heating efficiency</button>
               <button data-lesson="surplus">50% heating efficiency</button>
@@ -895,6 +955,7 @@
             <div id="net-number" aria-live="polite" aria-atomic="true"></div>
             <div class="calc-controls" id="calc-controls"></div>
             <div class="calc-result">
+              <div id="self-heating"></div>
               <div id="power-flow"></div>
               <div class="signed-axis" id="signed-axis"></div>
               <p id="threshold"></p>
@@ -917,6 +978,7 @@
           </div>
           <details class="model-notes">
             <summary>Assumptions, omissions, and target cost</summary>
+            <p>For continuous D–T operation, the model assumes the plasma absorbs all the external heating and the roughly 20% of fusion power carried by helium nuclei. Helium heating is already part of fusion power. At Q = 5 it supplies half the plasma heating. <a href="https://www.iter.org/faqs" target="_blank" rel="noopener">ITER on burning plasmas ↗</a></p>
             <p>
               The simplified balance omits recovery of external heating energy,
               lithium-blanket neutron multiplication (~1.1–1.2×), transient
@@ -931,7 +993,7 @@
             ></p>
           </details>
         </details>
-        <details class="experimental-results section-disclosure" open>
+        <details id="results" class="experimental-results section-disclosure" open>
           <summary>
             <h3>Experimental results</h3>
           </summary>
@@ -952,19 +1014,13 @@
               <div id="record-chart"></div>
             </div>
             <aside id="nif-record-note">
-              <h4>Ignition ≠ electrical break-even</h4>
-              <p>
-                NIF’s target gain excludes the electricity used by its lasers
-                and other systems. NIF does not generate electricity.
-              </p>
+              <h4>Why are there two ignition dates?</h4>
+              <p><strong>August 2021.</strong> Fusion heated the hot spot enough for the burn to spread. The shot released 1.30 MJ of fusion energy for 1.89 MJ of laser light delivered to the target.</p>
+              <p><strong>December 2022.</strong> Fusion released 3.15 MJ for 2.05 MJ of laser light. This was the first time the target gain exceeded one, the threshold LLNL uses for ignition.</p>
+              <p>Both measurements leave out the electricity needed to run the lasers. NIF has no generator.</p>
+              <p class="citation" data-cites="COR_NIF_SHOTS PHY_009 PHY_010"></p>
               <details class="record-background">
-                <summary>Ignition milestones and context</summary>
-                <p>
-                  NIF reached hot-spot ignition in August 2021, when fusion
-                  heating sustained the burn in the fuel’s hot center. Target
-                  gain exceeded one in December 2022. Neither milestone
-                  establishes net electricity.
-                </p>
+                <summary>Later shots and the full timeline</summary>
                 <p>
                   The latest listed NIF ignition at this snapshot, 20 June 2026,
                   had target gain ≈3.8. The latest result is not the listed maximum.
@@ -1133,10 +1189,11 @@
             </summary>
             <div class="sources-content">
               <p class="sources-snapshot snapshot-dates">
-                <span>Page updated <strong><time datetime="2026-12-11">11 Dec 2026</time></strong></span>
+                <span>Page updated <strong><time datetime="2026-12-12">12 Dec 2026</time></strong></span>
                 <span>Research cutoff <strong><time datetime="2026-10-22">22 Oct 2026</time></strong></span>
               </p>
-              <p>Targeted corrections were applied on 12 Nov and 23 Nov 2026 for fuel metadata, financing citations, CFS’s October CHIPS Act letter of intent, and OMEGA direct-drive milestones. Other evidence stays at the 22 Oct 2026 cutoff.</p>
+              <p>November corrections covered fuel metadata, financing citations, CFS’s October CHIPS Act letter of intent and OMEGA direct-drive milestones. The 12 Dec update added NIF’s August 2021 shot and historical plasma measurements. The research cutoff remains 22 Oct 2026.</p>
+              <p>Sam Wurzel’s <a href="https://www.fusionenergybase.com/articles/fusion-physics-part-2-plasma-physics-progress-towards-fusion-energy-lawson-criteria" target="_blank" rel="noopener">interactive introduction to the Lawson criteria ↗</a> inspired the plasma demonstrations. The <a href="#progress">historical charts</a> use data from the <a href="https://arxiv.org/html/2505.03834v6" target="_blank" rel="noopener">Wurzel and Hsu review ↗</a>. The CSV is available below the charts.</p>
               <h3>How to read the evidence</h3>
               <p>
                 Experiments report observations, models describe simulations or
@@ -1173,7 +1230,7 @@
                 currencies, dates, revisions, and conditions.
               </p>
               <div class="sources-downloads">
-                <a href="./fusion_atlas.json?v=37f2fb1b" download
+                <a href="./fusion_atlas.json?v=a25eb5eb" download
                   >Download the dataset ↓</a
                 >
                 <a href="./research-report.md?v=d56b5e6d" download
@@ -1208,7 +1265,7 @@
         Built by <a href="https://www.jasonwillems.com" data-site-link="footer">Jason Willems</a> ·
         <a href="/sites/" data-site-link="footer">More visual explorations ↗</a>
       </p>
-      <span>Page updated 11 Dec 2026 · Research cutoff 22 Oct 2026</span>
+      <span>Page updated 12 Dec 2026 · Research cutoff 22 Oct 2026</span>
     </footer>
     <dialog id="detail-dialog" aria-labelledby="detail-title">
       <div class="dialog-toolbar">
