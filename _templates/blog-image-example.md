@@ -4,7 +4,7 @@ title: "Example Post with Images"
 date: 2025-05-13 12:00:00 -0400
 categories: [tutorial]
 tags: [images, markdown, jekyll]
-published: true
+visible: false  # Set to true and commit when ready to publish
 ---
 
 This is an example of how to include images in your blog posts. The first paragraph will automatically get special styling with a drop cap.

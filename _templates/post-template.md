@@ -5,7 +5,7 @@ description: "A concise summary of this post for search results and social previ
 date: YYYY-MM-DD HH:MM:SS -0400
 categories: [category1, category2]
 tags: [tag1, tag2, tag3]
-published: true  # Set to false to hide this post
+visible: false  # Set to true and commit when ready to publish
 # hidden: true   # Keep the URL accessible but omit it from listings and search
 ---
 
