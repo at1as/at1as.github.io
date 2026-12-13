@@ -22,6 +22,23 @@
     });
   });
 
+  function trackShare(method) {
+    window.gtag('event', 'share', {
+      method,
+      content_type: 'article',
+      item_id: location.pathname
+    });
+  }
+
+  document.querySelectorAll('.post-share a[data-share-method]').forEach(link => {
+    link.addEventListener('click', () => trackShare(link.dataset.shareMethod));
+  });
+
+  // A clipboard request can be denied, so wait for a successful write.
+  document.querySelector('.post-share [data-copy-url]')?.addEventListener(
+    'post-link-copied', () => trackShare('copy_link')
+  );
+
   const cta = document.querySelector('.post-subscribe');
   if (cta && 'IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {

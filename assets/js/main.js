@@ -1,4 +1,26 @@
 document.addEventListener('DOMContentLoaded', function() {
+  const copyLink = document.querySelector('.post-share [data-copy-url]');
+  if (copyLink && navigator.clipboard?.writeText) {
+    const status = copyLink.parentElement.querySelector('[role="status"]');
+    let feedbackTimer;
+    copyLink.hidden = false;
+    copyLink.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(copyLink.dataset.copyUrl);
+        status.textContent = 'Link copied';
+        copyLink.dispatchEvent(new Event('post-link-copied'));
+      } catch {
+        status.textContent = 'Copy failed';
+      }
+      copyLink.dataset.feedback = status.textContent;
+      clearTimeout(feedbackTimer);
+      feedbackTimer = setTimeout(() => {
+        delete copyLink.dataset.feedback;
+        status.textContent = '';
+      }, 2000);
+    });
+  }
+
   // Mobile menu toggle
   const mobileMenuToggle = document.querySelector('.mobile-menu-toggle');
   const siteNav = document.querySelector('.site-nav');
