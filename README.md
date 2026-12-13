@@ -85,6 +85,30 @@ tags: [tag1, tag2]
 Your post content in Markdown format.
 ```
 
+Only posts committed and unchanged in Git's current `HEAD` are eligible for
+publication. New, staged and locally edited posts stay out of builds until
+committed. Set `visible: false` to keep a committed draft off the website.
+Anyone with repository access can still read the source. Omit that key or
+set it to `true` when the post is ready. These checks run before
+Jekyll generates pages, archives, navigation, the sitemap and RSS.
+
+`make serve` prints direct preview URLs for these drafts. Previews are marked
+`noindex`. Add `preview_in_blog: true` to list a draft on the first local blog
+page during development. This flag has no effect in production. Jekyll also supports `published: false`, which requires
+`--unpublished` for local previews. Files without front matter are skipped
+with a warning. Run builds from a Git checkout so the commit can be verified.
+
+For a custom social preview, add an `image` block with a local `path`, descriptive
+`alt` text and optional pixel `width` and `height`. Choose a representative landscape
+image at least 1200 pixels wide when available. Pages without an image use the
+square profile photo and a compact X card. The fallback never supplies dimensions
+or alt text for custom images.
+
+Both post layouts include `_includes/post-subscribe.html`. Keep `twitter.username`
+and `author.twitter` in `_config.yml` in sync. Buttondown receives the post path as
+`metadata__source`. The RSS 2.0 feed at `/feed.xml` includes the ten most recent
+public posts.
+
 ### Talks
 
 Add new talks directly to the `talks.html` file or create a collection in the `_talks` directory.
@@ -118,7 +142,24 @@ Review the export and `sites/index.html` link on a dedicated branch, record the 
 
 Jekyll generates compatibility pages for the retired v0.3 prediction URLs from the archived release data. They open the matching evidence drawer, use the surviving record for merged predictions, and carry forward the old reading selection. The redirect files live in the build output so copying a new Scorecard export does not remove them.
 
-## Analytics in exported sites
+## Analytics
+
+The shared Jekyll tag runs only on the production HTTPS origin. To compare
+reader actions by article, use GA4's page path and these events.
+
+| Reader action | Event | Filter or detail |
+| --- | --- | --- |
+| Saw at least half of the post CTA | `post_cta_view` | Once per page load |
+| Opened the X profile from a post | `click` | `link_id = post-follow-x` |
+| Started or submitted the newsletter form | `form_start` or `form_submit` | `form_id = post-newsletter` |
+| Chose an essay, project or RSS feed | `select_content` | `content_type` is `post`, `project` or `rss`. `content_id` is the destination path. |
+
+Keep outbound clicks and form interactions enabled in [GA4 Enhanced Measurement](https://support.google.com/analytics/answer/9216061).
+Those events are automatic. Register event-scoped custom dimensions for parameters
+such as `form_id` if needed in reports. The custom events never read form values.
+Use Buttondown for confirmed subscriptions. A profile click measures interest only.
+
+### Exported sites
 
 Kurzweil Scorecard and What If I Joined include the `G-Q5N6H3PVG2` tag in their
 source-app layouts. Their exports load it only at their production URLs on
@@ -169,8 +210,9 @@ it on pull requests and before publishing. `make check-seo` also runs metadata p
 regression tests. The checker inspects every sitemap target, then validates the main Jekyll
 pages and all registered static apps. Checks include coverage, canonical agreement,
 robots, document structure, headings, distinct titles/descriptions, social metadata,
-main-site internal links, and article/breadcrumb JSON-LD. Paginated blog archives share
-their description while keeping distinct titles and self-referencing canonicals.
+main-site internal links, RSS discovery and item URLs, post follow links, and
+article/breadcrumb JSON-LD. Paginated blog archives share their description while
+keeping distinct titles and self-referencing canonicals.
 No build timestamps are added as `lastmod`; only actual content dates should be used.
 
 `jekyll-seo-tag` 2.9.1 supplies both Twitter and Open Graph descriptions on one
@@ -181,8 +223,9 @@ adding another Twitter description in the shared header creates a duplicate.
 Give each page and post an explicit `description` in its front matter. The checker
 uses 180 characters as an editorial budget; Google chooses its own snippet length
 and may use text from the page instead. See Google's [SEO starter guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide).
-Use `hidden: true` for unlisted posts: the shared header adds `noindex, follow`, and
-the sitemap and post navigation omit them. Use `noindex: true` and `sitemap: false`
+Use `hidden: true` for unlisted posts that should remain accessible in production,
+including redirects. The shared header adds `noindex, follow`, and the sitemap
+and post navigation omit them. Use `noindex: true` and `sitemap: false`
 for accessible placeholders or error pages. Remove both when a chapter is ready
 to appear in search. These flags leave the content accessible at its URL.
 
