@@ -201,9 +201,11 @@ installation, set `NODE_PATH` to its `node_modules` directory.
 
 The static game uses the shared Google tag on the production origin only.
 Compare `eyeball_round_start` and `eyeball_round_complete` by `play_mode` to
-see how many daily rounds, extra sets and replays players start and finish.
+see how many daily rounds, extra sets, replays and category quizzes players start and finish.
 The daily round starts on the first game interaction. Choosing another five
 or replaying a set starts the next round. The fifth scored answer completes it.
+Category quizzes use `play_mode=category` and `category_name` and finish on the
+sixth scored answer. Resuming a quiz keeps its score and sends no new start event.
 
 Use `round_number` to count distinct sets within a page load. The daily set is
 1 and a replay keeps the same number. Each `eyeball_challenge_complete` event

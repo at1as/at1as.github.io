@@ -47,7 +47,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, #scene:focus-visible
   outline-offset: 5px;
   border-radius: 8px;
 }
-h1:focus { outline: none }
+#prompt:focus, #total:focus { outline: none }
 button svg {
   width: 20px;
   height: 20px;
@@ -60,7 +60,7 @@ button svg {
 header { border-bottom: 1px solid #ffffff15 }
 .nav {
   width: min(1080px, 91%);
-  height: 72px;
+  height: 64px;
   margin: auto;
   display: flex;
   align-items: center;
@@ -80,11 +80,18 @@ nav button, .quiet { color: #c1c2d3; font-size: 14px }
 nav button:hover, .quiet:hover { color: white }
 
 main {
+  /* Ease into the full desktop spacing between 800 and 1000px tall. */
+  --room: clamp(0px, 100svh - 800px, 200px);
   width: min(780px, 90%);
-  margin: clamp(32px, 6vh, 70px) auto 18px;
+  margin: calc(26px + .22 * var(--room)) auto 12px;
   text-align: center;
 }
 footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  column-gap: 8px;
   margin-top: auto;
   padding-bottom: max(12px, env(safe-area-inset-bottom));
   text-align: center;
@@ -127,8 +134,8 @@ footer a:hover, footer a:focus-visible { color: var(--text); text-decoration: un
 #status .quiet { min-height: 24px; gap: 6px; white-space: nowrap }
 #status .quiz-back { padding-right: 20px; border-right: 1px solid var(--line) }
 
-.heading { margin: clamp(34px, 6.6vh, 76px) auto 31px }
-h1 {
+.heading { margin: calc(28px + .24 * var(--room)) auto calc(22px + .045 * var(--room)) }
+#prompt, #total {
   font-size: clamp(29px, 4.3vw, 44px);
   line-height: 1.22;
   font-weight: 760;
@@ -152,7 +159,7 @@ em::after {
 #instructions {
   display: grid;
   align-items: center;
-  margin-top: 17px;
+  margin-top: calc(12px + .025 * var(--room));
   color: var(--soft);
   font-size: 17px;
   line-height: 1.45;
@@ -182,6 +189,9 @@ em::after {
 #scene[data-axis="order"]:active { cursor: grabbing }
 #scene[data-axis="y"] { cursor: ns-resize }
 #scene[data-axis="tiles"] rect { cursor: pointer }
+#scene[data-axis="sequence"] { cursor: default }
+#scene[data-axis="sequence"] circle { cursor: pointer }
+#scene[data-axis="sequence"] text { pointer-events: none }
 #scene text { font-family: Inter, system-ui, sans-serif; font-weight: 650; letter-spacing: -.03em }
 #scene .handle { filter: drop-shadow(0 3px 5px #10111a40) }
 .turn-demo { opacity: 0 }
@@ -244,7 +254,7 @@ em::after {
 }
 .swatch { width: 36%; height: 43%; border: 2px solid #fff5; border-radius: 20px }
 
-.actions { justify-content: center; gap: 14px; margin-top: 34px }
+.actions { justify-content: center; gap: 14px; margin-top: calc(24px + .05 * var(--room)) }
 .primary, .secondary {
   font-size: 17px;
   letter-spacing: -.02em;
@@ -264,12 +274,13 @@ em::after {
 .primary:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px #c9982f }
 .primary:disabled { background: #35374c; color: #c0c2da; box-shadow: 0 4px #252739 }
 .secondary { min-width: 0; color: #dfdff1; border: 1px solid #45475d }
-.secondary:hover, .count button:hover { background: #414461 }
+.secondary:disabled { opacity: .5 }
+.secondary:hover:not(:disabled), .count button:hover { background: #414461 }
 #keys {
   min-height: 24px;
   font-size: 13px;
   color: #999cb5;
-  margin-top: 28px;
+  margin-top: calc(19px + .045 * var(--room));
   justify-content: center;
   gap: 23px;
 }
@@ -331,7 +342,7 @@ dialog strong { color: var(--text) }
 .close { font-size: 27px; font-weight: 400; position: absolute; right: 14px; top: 16px; color: var(--soft); width: 44px; border-radius: 12px }
 .close:hover { background: #ffffff12 }
 #help .primary { margin: 24px auto 4px; display: flex; min-width: 150px }
-#library { width: min(94%, 850px) }
+#library { width: min(94%, 964px) }
 .library-header, .library-switch { display: flex; align-items: center }
 .library-header { justify-content: space-between; gap: 14px; padding-right: 50px }
 .library-switch { padding: 4px; background: var(--bg); border: 1px solid var(--line); border-radius: 13px }
@@ -362,7 +373,7 @@ dialog strong { color: var(--text) }
 .quiz-size { font-size: 13px; font-weight: 550; color: #c6bbff }
 .quiz-size.in-progress { color: var(--mint) }
 #categories button > svg:last-child { color: var(--sun) }
-#choices { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 22px }
+#choices { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-top: 22px }
 #choices button, #categories button {
   position: relative;
   border-radius: 14px;
@@ -372,15 +383,20 @@ dialog strong { color: var(--text) }
 }
 #choices button {
   gap: 4px;
-  padding: 12px 0;
+  padding: 11px 4px;
   font-size: 14px;
   flex-direction: column;
+  justify-content: flex-start;
+  text-wrap: balance;
 }
 #choices .check { color: var(--mint); position: absolute; top: 6px; right: 9px }
 #choices .new { color: var(--sun); position: absolute; top: 6px; right: 7px; font-size: 10px }
 #choices button:hover, #categories button:hover { border-color: var(--purple); background: #302f4c }
 .icon { width: 45px; height: 36px; stroke: none; flex-shrink: 0 }
 
+@media (min-width: 621px) and (max-width: 895px) {
+  #choices { grid-template-columns: repeat(4, 1fr) }
+}
 @media (max-width: 760px) {
   .nav { height: 62px }
   .brand { font-size: 21px; gap: 9px }
@@ -439,6 +455,7 @@ dialog strong { color: var(--text) }
   .practice span { display: none }
 }
 @media (max-width: 375px) {
+  footer { font-size: 12px; column-gap: 6px }
   .brand { font-size: 18px; gap: 6px }
   #eyes { width: 40px }
   nav button { width: 36px }
@@ -446,6 +463,9 @@ dialog strong { color: var(--text) }
   .primary, .secondary { padding: 0 15px }
   #choices .new { top: 2px; right: 3px }
   #choices .icon { width: 36px; height: 32px }
+}
+@media (max-width: 355px) {
+  footer .byline { display: none }
 }
 @media (max-height: 800px) {
   .nav { height: 60px }
@@ -456,9 +476,14 @@ dialog strong { color: var(--text) }
   .actions { margin-top: 24px }
   #keys, #feedback:not(:empty) { margin-top: 19px }
 }
+@media (max-height: 780px) and (min-width: 761px) {
+  main { margin-top: 20px }
+  #keys { margin-top: 14px }
+}
 @media (max-width: 480px) and (max-height: 680px) {
   .nav { height: 50px }
-  main { margin-top: 15px }
+  main { margin: 15px auto 6px }
+  footer { padding-bottom: max(8px, env(safe-area-inset-bottom)) }
   .heading { margin: 16px auto }
   #instructions { font-size: 15px; margin-top: 10px }
   .actions, #feedback:not(:empty) { margin-top: 15px }

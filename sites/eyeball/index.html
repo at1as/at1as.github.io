@@ -3,24 +3,57 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Can You Eyeball It?</title>
-  <meta name="description" content="Five quick challenges for your sense of space, colour and time. Make your best guess and see how close you got.">
-  <meta name="robots" content="noindex">
+  <title>Can You Eyeball It? – Daily Perception Game</title>
+  <meta name="description" content="Play five daily challenges that test your eye for angles, colour and motion. See how close you came, then practise any of 36 challenges.">
+  <meta name="author" content="Jason Willems">
+  <link rel="canonical" href="https://www.jasonwillems.com/sites/eyeball/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Jason Willems">
+  <meta property="og:url" content="https://www.jasonwillems.com/sites/eyeball/">
+  <meta property="og:title" content="Can You Eyeball It?">
+  <meta property="og:description" content="Five challenges a day. Estimate angles, match colours and predict motion. How close can you get?">
+  <meta property="og:image" content="https://www.jasonwillems.com/sites/eyeball/share-card.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Can You Eyeball It? A pair of eyes watches a slider fill a rectangle with purple stripes.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@jasonwillems">
+  <meta name="twitter:creator" content="@jasonwillems">
+  <meta name="twitter:title" content="Can You Eyeball It?">
+  <meta name="twitter:description" content="Five challenges a day. Estimate angles, match colours and predict motion. How close can you get?">
+  <meta name="twitter:image" content="https://www.jasonwillems.com/sites/eyeball/share-card.png">
+  <meta name="twitter:image:alt" content="Can You Eyeball It? A pair of eyes watches a slider fill a rectangle with purple stripes.">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "VideoGame",
+      "name": "Can You Eyeball It?",
+      "url": "https://www.jasonwillems.com/sites/eyeball/",
+      "image": "https://www.jasonwillems.com/sites/eyeball/share-card.png",
+      "description": "A daily perception game with five challenges drawn from a library of 36 across six categories.",
+      "author": {"@type": "Person", "name": "Jason Willems", "url": "https://www.jasonwillems.com/"},
+      "inLanguage": "en",
+      "genre": "Puzzle",
+      "gamePlatform": "Web browser",
+      "isAccessibleForFree": true
+    }
+  </script>
   <meta name="theme-color" content="#10111a">
   <link rel="icon" type="image/svg+xml" href="eyes.svg">
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=12">
   <script defer src="../../assets/js/analytics.js"
           data-origin="https://www.jasonwillems.com" data-measurement-id="G-Q5N6H3PVG2"></script>
   <script type="module">
     if (location.protocol === 'https:') await import('../../assets/js/project-links.js');
   </script>
-  <script defer src="challenges.js?v=8"></script>
-  <script defer src="game.js?v=9"></script>
+  <script defer src="challenges.js?v=10"></script>
+  <script defer src="game.js?v=11"></script>
 </head>
 <body>
   <header>
     <div class="nav">
-      <div class="brand">
+      <h1 class="brand">
         <svg id="eyes" viewBox="0 0 72 55" width="62" height="49" aria-hidden="true">
           <defs>
             <g id="pupil">
@@ -37,7 +70,7 @@
           <use href="#pupil" transform="translate(58 34)"/>
         </svg>
         Can You Eyeball It?
-      </div>
+      </h1>
       <nav aria-label="Game">
         <button data-action="library" aria-label="Challenge library">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
@@ -52,11 +85,14 @@
   </header>
 
   <main>
-    <noscript>Turn on JavaScript to play.</noscript>
-    <section id="game" aria-labelledby="prompt">
+    <noscript>
+      <p>Test your perception with five daily challenges. Estimate angles, remember colours and predict how objects move.</p>
+      <p>Turn on JavaScript to play.</p>
+    </noscript>
+    <section id="game" aria-labelledby="prompt" hidden>
       <div id="status"></div>
       <div class="heading">
-        <h1 id="prompt" tabindex="-1"></h1>
+        <h2 id="prompt" tabindex="-1"></h2>
         <p id="instructions"></p>
       </div>
       <div id="board">
@@ -67,6 +103,7 @@
       <button class="quiet" id="review" data-action="review" hidden></button>
       <div class="actions">
         <button id="submit" class="primary"></button>
+        <button id="undo" data-action="undo" class="secondary" hidden>Undo</button>
         <button id="more" data-action="library" class="secondary" hidden>Library</button>
       </div>
       <div id="keys"></div>
@@ -75,7 +112,9 @@
   </main>
 
   <footer>
-    A game by <a href="https://www.jasonwillems.com/" data-site-link="footer">Jason Willems <span aria-hidden="true">↗</span></a>
+    <span><span class="byline">A game by </span><a href="https://www.jasonwillems.com/" data-site-link="footer">Jason Willems <span aria-hidden="true">↗</span></a></span>
+    <span aria-hidden="true">·</span>
+    <a href="https://x.com/jasonwillems" aria-label="@jasonwillems on X">@jasonwillems</a>
   </footer>
 
   <dialog id="help" aria-labelledby="help-title">
@@ -87,7 +126,8 @@
       <li><strong>Lock in your guess.</strong> You get one shot per challenge. Check the reveal to see how close you came.</li>
       <li><strong>Aim for 100 per challenge.</strong> Smaller errors earn more, with room for error tuned to each challenge.</li>
     </ol>
-    <p>Play six rounds to try all 30 challenges. Or use the library to practise one challenge or play a full category quiz. Each quiz is worth 500 points. Refreshing clears your progress.</p>
+    <p>The daily five and extra rounds are worth 500 points each. Keep playing to try all 36 challenges before any repeat.</p>
+    <p>In the library, practise a single challenge or play all six in one category for 600 points. Refreshing clears your progress.</p>
     <button class="primary" data-action="close">Got it</button>
   </dialog>
 

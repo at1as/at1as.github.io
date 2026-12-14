@@ -4,6 +4,10 @@
     "exclude": []
   },
   {
+    "root": "/sites/eyeball/",
+    "exclude": []
+  },
+  {
     "root": "/sites/math-frontiers/",
     "exclude": []
   },

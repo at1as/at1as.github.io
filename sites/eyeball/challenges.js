@@ -783,7 +783,8 @@ const Eyeball = (() => {
           const fill = phase === 'show' ? violet : solved && signal ? mint : '#454965';
           if (solved && !signal && time >= 800) return '';
           const opacity = !solved ? 1 : signal ? .55 : 1 - time / 800;
-          return `<circle cx="${pretty(u)}" cy="${pretty(v)}" r="${4.5 * k}" fill="${fill}" opacity="${opacity}"/>`;
+          // Rounding drift adds up across the forty dots moving together.
+          return `<circle cx="${pretty(u, 2)}" cy="${pretty(v, 2)}" r="${4.5 * k}" fill="${fill}" opacity="${opacity}"/>`;
         }).join('');
         if (phase === 'show') return field;
         const arrow = (a, colour) => `<g transform="rotate(${a})">` +
@@ -1090,6 +1091,267 @@ const Eyeball = (() => {
     };
   }
 
+  function proportions(rand) {
+    const height = 146, target = rand(122, 264), scale = rand(55, 74) / 100;
+    const angle = rand(13, 22) * (rand(0, 1) ? 1 : -1);
+    const cx = 498, origin = 144, cos = Math.cos(angle * deg);
+    const min = 76, max = 298, reveal = 1450;
+    return {
+      prompt: 'Match the <em>aspect ratio</em>',
+      hint: 'Ignore the tilt. Drag the white handle until both rectangles have the same ratio of width to height.',
+      initial: target < 192 ? 248 : 137, min, max, step: 1, half: .15,
+      seek: x => clamp(origin + (x - cx) / cos, min, max),
+      reveal, review: ['Compare again', 'Stop replay'],
+      draw(g, solved, k, phase, elapsed = 0) {
+        const shape = (w, colour, fill) => rect(0, -height / 2, w, height, fill, 4, colour, 3.5 * k);
+        const left = 172 - target * scale / 2;
+        const ref = `<g transform="translate(${left} 0) scale(${scale})">` +
+          shape(target, yellow, '#ffdb6640') + '</g>';
+        const tilted = `<g transform="translate(${cx} 0) rotate(${angle}) translate(${-origin} 0)">` +
+          shape(g, violet, '#9684ff55') + (solved ? '' : grip(g, 0, k)) + '</g>';
+        if (!solved) return ref + tilted;
+        // Move a copy from the reference to the tilted rectangle's fixed edge.
+        const t = progress(phase, elapsed, reveal), u = t * t * (3 - 2 * t);
+        return ref + tilted +
+          `<g transform="translate(${left + (cx - left) * u} 0) rotate(${angle * u}) translate(${-origin * u} 0) scale(${scale + (1 - scale) * u})">` +
+          shape(target, mint, '#60efbd12') + '</g>';
+      },
+      evaluate(g) {
+        const error = Math.abs(g - target) / target;
+        return [error, `${percent(error)} too ${g < target ? 'narrow' : 'wide'}`,
+          'The mint outline is the yellow rectangle enlarged to the same height as yours.'];
+      }
+    };
+  }
+
+  function continuation(rand) {
+    const slope = rand(19, 34) / 100 * (rand(0, 1) ? 1 : -1);
+    const centre = rand(-12, 12), edge = rand(242, 292), handle = 556;
+    const at = x => centre + (x - 360) * slope;
+    const target = -at(handle), reveal = 1200;
+    return {
+      prompt: 'Continue the <em>line</em>',
+      hint: 'Slide the purple line up or down so it continues the yellow line behind the panel.',
+      input: 'y', initial: 0, min: -88, max: 88, half: 22, step: 1,
+      seek: (x, y, limit, k = 1) => clamp(-y / k, -88, 88),
+      reveal, review: ['Lift the panel again', 'Stop replay'],
+      draw(g, solved, k, phase, elapsed = 0) {
+        const right = 720 - edge, offset = target - g;
+        const t = solved ? progress(phase, elapsed, reveal) : 0;
+        const segment = (a, b, delta, colour, width) =>
+          line(a, (at(a) + delta) * k, b, (at(b) + delta) * k, colour, width * k);
+        const panel = `<clipPath id="panel-slot">${rect(edge - k, -117 * k, right - edge + 2 * k, 234 * k, white, 11 * k)}</clipPath>` +
+          `<g clip-path="url(#panel-slot)"><g transform="translate(0 ${-234 * k * t * t})">` +
+          rect(edge, -116 * k, right - edge, 232 * k, '#383d58', 10 * k, '#646986', 2 * k) +
+          [-1, 0, 1].map(i => line(360 + i * 13 * k, -13 * k, 360 + i * 13 * k, 13 * k, '#717897', 4 * k)).join('') + '</g></g>';
+        return segment(72, edge + 6, 0, yellow, 6) + segment(right - 6, 648, offset, violet, 6) +
+          (solved ? segment(edge, 648, 0, mint, 3.5) : grip(handle, -g * k, k, true)) +
+          (t < 1 ? panel : '');
+      },
+      evaluate(g) {
+        const error = Math.abs(g - target);
+        return [error, `${percent(error / 232)} too ${g > target ? 'high' : 'low'}`,
+          'The mint line continues straight through. The gap is measured against the panel’s height.'];
+      }
+    };
+  }
+
+  function blend(rand) {
+    const pairs = [
+      [['blue', [78, 139, 255]], ['pink', [255, 119, 176]]],
+      [['orange', [255, 135, 65]], ['pink', [220, 79, 190]]],
+      [['turquoise', [45, 212, 184]], ['purple', [158, 100, 245]]],
+      [['green', [57, 190, 123]], ['yellow', [255, 219, 87]]],
+      [['purple', [139, 90, 235]], ['peach', [255, 176, 126]]],
+      [['blue', [79, 116, 240]], ['turquoise', [67, 236, 201]]]
+    ];
+    const [[, a], [name, b]] = pairs[rand(0, pairs.length - 1)];
+    const mix = fraction => 'rgb(' + a.map((c, i) => Math.round(c + (b[i] - c) * fraction)).join(' ') + ')';
+    const target = rand(18, 82, 45, 55) / 100, reveal = 1600;
+    // Exactly 2,400 equal-area cells. Combine runs of one colour into a
+    // single path so dragging the slider doesn't create thousands of nodes.
+    const cells = shuffle(Array.from({length: 2400}, (_, i) => i < Math.round(target * 2400)), rand);
+    let pixels = '';
+    for (let i = 0; i < cells.length; i++) {
+      if (!cells[i]) continue;
+      const start = i;
+      while ((i + 1) % 60 && cells[i + 1]) i++;
+      pixels += `M${start % 60} ${Math.floor(start / 60)}h${i - start + 1}v1H${start % 60}Z`;
+    }
+    return {
+      prompt: 'Blend the <em>colours</em>',
+      hint: 'Move the slider to match the colour of all the squares blended together.',
+      initial: .5, half: .12, step: .01,
+      seek: x => along(x, 104, 616),
+      reveal, review: ['Blend again', 'Stop replay'],
+      draw(g, solved, k, phase, elapsed = 0) {
+        const t = solved ? progress(phase, elapsed, reveal) : 0;
+        const w = 252, h = w * 2 / 3, y = -19 * k - h / 2;
+        const field = (x, fill) => rect(x, y, w, h, fill, 10 * k);
+        const mosaic = t === 1 ? '' : `<clipPath id="mosaic">${field(80, white)}</clipPath>` +
+          `<g clip-path="url(#mosaic)" opacity="${1 - t * t}">` + field(80, mix(0)) +
+          `<path transform="translate(80 ${y}) scale(${w / 60})" d="${pixels}" fill="${mix(1)}" shape-rendering="crispEdges"/></g>`;
+        const x = f => 104 + 512 * f, track = 95 * k;
+        return field(80, mix(target)) + mosaic + field(388, mix(g)) +
+          label(206, y - 11 * k, solved ? 'Actual blend' : 'Mosaic', solved ? mint : grey, 18 * k) +
+          label(514, y - 11 * k, 'Your mix', white, 18 * k) +
+          `<linearGradient id="mix"><stop stop-color="${mix(0)}"/><stop offset="1" stop-color="${mix(1)}"/></linearGradient>` +
+          rect(104, track - 10 * k, 512, 20 * k, 'url(#mix)', 10 * k) +
+          (solved ? line(x(g), track - 18 * k, x(g), track + 18 * k, white, 4 * k) +
+            dot(x(target), track, 13 * k, mint, ink, 3 * k) : grip(x(g), track, k));
+      },
+      evaluate(g) {
+        const error = Math.abs(g - target);
+        return [error, pointsOff(error), `Your mix was ${percent(g)} ${name}. The mosaic was ${percent(target)} ${name}.`];
+      }
+    };
+  }
+
+  function sequence(rand) {
+    const letters = 'ABCD', order = [];
+    for (let i = 0; i < 5; i++) {
+      const choices = [0, 1, 2, 3].filter(n => n !== order[i - 1]);
+      order.push(choices[rand(0, choices.length - 1)]);
+    }
+    const lead = 260, beat = 710, count = order.length;
+    const x = i => 135 + i * 150, initial = {picks: [], cursor: -1};
+    function select(g, i = Math.max(0, g.cursor)) {
+      return g.picks.length === count ? g : {picks: [...g.picks, i], cursor: i};
+    }
+    return {
+      prompt: 'Remember the <em>sequence</em>',
+      hint: 'Watch five flashes, then tap the circles in order. Circles can repeat.',
+      watch: 'Remember the order of the flashes.',
+      recall: 'Tap the circles in order. Use Undo to take back a tap.',
+      input: 'sequence', initial, count, flash: lead + count * beat, animate: true,
+      review: ['Replay sequence', 'Stop replay'],
+      move: (g, dx) => ({...g, cursor: g.cursor < 0 ? (dx > 0 ? 0 : 3) : clamp(g.cursor + Math.sign(dx), 0, 3)}),
+      select,
+      undo: g => ({...g, picks: g.picks.slice(0, -1)}),
+      seek(px, py, limit, k = 1, g = initial) {
+        const i = Math.round((px - x(0)) / 150);
+        if (i < 0 || i >= 4 || Math.hypot(px - x(i), py + 33 * k) > Math.min(74, 58 * k)) return g;
+        return select(g, i);
+      },
+      draw(g, solved, k, phase, elapsed = 0) {
+        const scale = Math.min(1.48, k);
+        if (solved && phase !== 'review') {
+          const row = (y, title, values, colour) =>
+            label(114, y + 7 * k, title, colour, 19 * k) +
+            values.map((v, i) => {
+              const cx = 235 + i * 99;
+              const match = g.picks[i] === order[i];
+              return dot(cx, y, 29 * scale, match ? '#21443f' : dark, match ? mint : 'none', 2 * k) +
+                label(cx, y + 8 * scale, letters[v], match ? mint : colour, 24 * scale);
+            }).join('');
+          return row(-46 * k, 'Yours', g.picks, white) + row(46 * k, 'Actual', order, yellow);
+        }
+        const watching = phase === 'show' || phase === 'review';
+        const time = elapsed - lead, step = Math.floor(time / beat);
+        const active = watching && time >= 0 && time % beat < 490 ? order[step] : -1;
+        const pads = [...letters].map((letter, i) => {
+          const on = active === i, focus = !watching && g.cursor === i, cy = -33 * k;
+          return (on ? dot(x(i), cy, 49 * scale, '#ffdb6628') : '') +
+            dot(x(i), cy, 40 * scale, on ? yellow : focus ? violet : dark,
+              focus ? white : on ? yellow : '#555b78', 2.5 * k) +
+            label(x(i), cy + 10 * scale, letter, on || focus ? ink : white, 29 * scale);
+        }).join('');
+        return pads + order.map((_, i) => {
+          const cx = 360 + (i - 2) * 74 * scale, cy = 70 * k;
+          if (watching) return dot(cx, cy, 6 * k, i <= step ? yellow : dark);
+          return rect(cx - 26 * scale, cy - 26 * scale, 52 * scale, 52 * scale, '#23263a', 10 * k,
+            i === g.picks.length ? violet : dark, 2 * k) +
+            (i < g.picks.length ? label(cx, cy + 8 * scale, letters[g.picks[i]], white, 23 * scale) : '');
+        }).join('');
+      },
+      evaluate(g) {
+        if (g.picks.length !== count || g.picks.some(i => !Number.isInteger(i) || i < 0 || i > 3)) return [NaN];
+        const correct = order.filter((v, i) => g.picks[i] === v).length;
+        return [count - correct, `${correct} of ${count} in the right place`,
+          correct === count ? 'You remembered the whole sequence.' : 'Each correct step earns 20 points.'];
+      },
+      score: missed => 100 - 20 * missed
+    };
+  }
+
+  function meeting(rand) {
+    const left = 74, right = 646, target = rand(226, 494, 320, 400);
+    const duration = rand(3100, 3800), flash = Math.round(duration * .42);
+    const position = (start, t) => start + (target - start) * t;
+    const min = position(left, flash / duration), max = position(right, flash / duration);
+    return {
+      prompt: 'Where will they <em>meet?</em>',
+      hint: 'Watch two balls move towards each other at different speeds. The action will pause.',
+      watch: 'Watch how fast each ball moves.',
+      recall: 'Both balls keep their speed. Slide the line to where they’ll pass each other.',
+      initial: 360, min, max, step: 1, half: 43, flash, animate: true, start: 'Start moving',
+      reveal: duration + 350, review: ['Replay motion', 'Stop replay'],
+      seek: x => clamp(x, min, max),
+      draw(g, solved, k, phase, elapsed = 0) {
+        const t = phase === 'ready' ? 0 : phase === 'guess' ? flash / duration :
+          phase === 'show' || phase === 'review' ? clamp(elapsed / duration, 0, 1) : 1;
+        const lane = (start, y, colour) => {
+          const current = position(start, t);
+          return line(left, y, right, y, dark, 4 * k) +
+            line(start, y, current, y, colour, 2.5 * k, 'none', '3 9') +
+            dot(start, y, 5 * k, colour) + dot(current, y, 16 * k, colour, ink, 2 * k);
+        };
+        const choice = solved || phase === 'guess' ? divider(g, 90 * k, k, solved) : '';
+        return choice + (solved && t === 1 ? marker(target, 0, 103 * k, k) : '') +
+          lane(left, -47 * k, yellow) + lane(right, 47 * k, violet);
+      },
+      evaluate(g) {
+        const error = Math.abs(g - target);
+        return [error, `Off by ${percent(error / (right - left))} of the track`,
+          'The white line is your guess. The mint line shows where the balls pass each other.'];
+      }
+    };
+  }
+
+  function landing(rand) {
+    const flip = rand(0, 1), start = flip ? 638 : 82;
+    const end = flip ? rand(104, 296) : rand(424, 616);
+    const floor = 91, radius = 13, apex = rand(-96, -65);
+    const peak = rand(34, 47) / 100, pause = peak + rand(7, 14) / 100, reveal = 1600;
+    // Constant horizontal speed and vertical acceleration. The ball's lower
+    // edge reaches the floor at t = 1, regardless of the board's aspect ratio.
+    const x = t => start + (end - start) * t;
+    const y = t => apex + (floor - radius - apex) * ((t - peak) / (1 - peak)) ** 2;
+    const arrow = pause / 2;
+    return {
+      prompt: 'Predict the <em>landing</em>',
+      hint: 'The ball has just passed the top of its arc. Mark where it will hit the ground.',
+      initial: 360, min: 64, max: 656, half: 48, step: 1,
+      seek: px => clamp(px, 64, 656),
+      reveal, review: ['Replay flight', 'Stop replay'],
+      draw(g, solved, k, phase, elapsed = 0) {
+        const t = solved ? progress(phase, elapsed, reveal) : pause;
+        const ground = floor * k;
+        // The chord of a quadratic is parallel to the tangent at its midpoint.
+        const angle = Math.atan2((y(pause) - y(0)) * k, x(pause) - start) / deg;
+        const direction = `<g transform="translate(${x(arrow)} ${y(arrow) * k}) rotate(${angle}) scale(${k})">` +
+          path('M-7 -7L9 0 -7 7 -4 0Z', yellow, 2, yellow) + '</g>';
+        const arc = (a, b, colour) => {
+          const mid = (a + b) / 2, control = 2 * y(mid) - (y(a) + y(b)) / 2;
+          return path(`M${x(a)} ${y(a) * k}Q${x(mid)} ${control * k} ${x(b)} ${y(b) * k}`,
+            colour, 3.5 * k, 'none', '6 9');
+        };
+        return line(54, ground, 666, ground, grey, 5 * k) +
+          dot(start, y(0) * k, 6 * k, yellow) + arc(0, Math.min(t, pause), yellow) +
+          (t > arrow + .05 ? direction : '') +
+          (t > pause ? arc(pause, t, mint) : '') +
+          (solved ? line(g, ground - 20 * k, g, ground + 20 * k, white, 4 * k) : grip(g, ground, k)) +
+          dot(x(t), y(t) * k, radius * k, yellow, ink, 1.5 * k) +
+          (t === 1 ? dot(end, ground, 8 * k, mint, ink, 2 * k) : '');
+      },
+      evaluate(g) {
+        const error = Math.abs(g - end);
+        return [error, `Off by ${percent(error / 612)} of the ground width`,
+          'The ball keeps moving sideways at a steady speed as gravity pulls it down.'];
+      }
+    };
+  }
+
   // Small illustrations are reused in the library, flash prompts and round recap.
   const library = [
     ['Fill level', fill, rect(5, 12, 38, 16, dark, 2, grey) + rect(5, 12, 16, 16, violet, 2) + line(21, 9, 21, 31, white)],
@@ -1121,15 +1383,21 @@ const Eyeball = (() => {
     ['Find the glow', glow, [17, 13, 9, 5].map((r, i) => dot(24, 20, r, ['#393557', '#564e89', violet, yellow][i])).join('')],
     ['What changed?', change, dot(12, 20, 8, yellow) + path('M23 20h6m-4-4 4 4-4 4', white, 2) + path('M39 11l8 16H31Z', 'none', 0, violet)],
     ['Match the speed', speed, path('M5 12H21M28 28H43', grey, 2.5) + dot(31, 12, 7, yellow) + dot(17, 28, 7, violet)],
-    ['Cast the shadow', shadow, dot(8, 7, 5, yellow) + line(24, 18, 24, 32, white, 3) + line(5, 33, 24, 33, grey, 2) + line(24, 33, 44, 33, violet, 4) + line(13, 11, 44, 33, yellow, 1.6, 'none', '3 4')]
+    ['Cast the shadow', shadow, dot(8, 7, 5, yellow) + line(24, 18, 24, 32, white, 3) + line(5, 33, 24, 33, grey, 2) + line(24, 33, 44, 33, violet, 4) + line(13, 11, 44, 33, yellow, 1.6, 'none', '3 4')],
+    ['Match the proportions', proportions, rect(2, 14, 15, 11, yellow, 2) + '<g transform="rotate(-19 33 20)">' + rect(21, 11, 23, 17, dark, 2, violet, 2.5) + dot(44, 20, 3, white) + '</g>'],
+    ['Continue the line', continuation, line(3, 32, 19, 22, yellow, 4) + line(29, 16, 45, 6, violet, 4) + rect(16, 3, 16, 34, dark, 3, grey, 1.5)],
+    ['Blend the colours', blend, Array.from({length: 20}, (_, i) => rect(3 + i % 4 * 5, 8 + Math.floor(i / 4) * 5, 5, 5, (i + Math.floor(i / 4)) % 2 ? '#ff77b0' : '#4e8bff')).join('') + rect(26, 8, 19, 25, '#a782d8', 2)],
+    ['Remember the sequence', sequence, [violet, yellow, violet, violet].map((c, i) => dot(6 + i * 12, 18, 5, c)).join('') + path('M15 7l-2-4m8 4 2-4', yellow, 2) + line(12, 31, 36, 31, grey, 2, 'none', '2 4')],
+    ['Where will they meet?', meeting, line(3, 11, 12, 11, grey, 2.5) + dot(16, 11, 6, yellow) + line(35, 29, 45, 29, grey, 2.5) + dot(31, 29, 6, violet) + line(24, 4, 24, 36, white, 2, 'none', '3 4')],
+    ['Predict the landing', landing, path('M4 23Q14 1 26 12', yellow, 2.5, 'none', '3 5') + dot(27, 13, 6, yellow) + line(4, 34, 44, 34, grey, 2.5) + dot(38, 34, 4.5, violet)]
   ];
   const categories = [
-    ['Size & proportion', [fill, length, equal, split, gap]],
-    ['Geometry', [angle, centre, mirror, intersection, rotation]],
-    ['Colour & contrast', [gradient, contrast, colour, shades, glow]],
-    ['Memory & attention', [position, count, pattern, follow, change]],
-    ['Time & motion', [stopwatch, beat, motion, current, speed]],
-    ['Physics', [balance, pour, wheel, bounce, shadow]]
+    ['Size & proportion', [fill, length, equal, split, gap, proportions]],
+    ['Geometry', [angle, centre, mirror, intersection, rotation, continuation]],
+    ['Colour & contrast', [gradient, contrast, colour, shades, glow, blend]],
+    ['Memory & attention', [position, count, pattern, follow, change, sequence]],
+    ['Time & motion', [stopwatch, beat, motion, current, speed, meeting]],
+    ['Physics', [balance, pour, wheel, bounce, shadow, landing]]
   ].map(([name, types]) => ({
     name, entries: types.map(type => library.find(([, build]) => build === type))
   }));
@@ -1154,33 +1422,53 @@ const Eyeball = (() => {
     }
     return cards;
   }
+  const mod = (n, size) => (n % size + size) % size;
+  // Count appearances of one category, skipping its day off each rotation.
+  function appearances(n, rest) {
+    const size = categories.length;
+    return n - Math.floor(n / size) - Number(mod(n, size) > rest);
+  }
+  function deal(entries, turn, seed, first) {
+    const size = entries.length, batch = Math.floor(turn / size);
+    const pack = n => {
+      const opener = n <= 0 && first;
+      const cards = shuffle(entries.filter(entry => entry !== opener), random(seed + n * 1597334677));
+      if (opener) cards.unshift(opener);
+      return cards;
+    };
+    const cards = pack(batch);
+    // Keep the first two cards clear of the previous pack's last two.
+    // Only swap within the first four so the last two remain predictable.
+    const recent = pack(batch - 1).slice(-2);
+    for (let i = 0; i < 2; i++) {
+      if (!recent.includes(cards[i])) continue;
+      const j = recent.includes(cards[2]) ? 3 : 2;
+      [cards[i], cards[j]] = [cards[j], cards[i]];
+    }
+    return cards[mod(turn, size)];
+  }
   function round(day, set) {
     const rand = random(173 + day * 2654435761 + set * 1597334677);
-    const mod = (n, size) => (n % size + size) % size;
     const size = categories.length;
-    const cycle = Math.floor(day / size), today = mod(day, size);
-    const rotation = random(cycle * 2654435761);
-    const batch = Math.floor(set / size), slot = set % size;
-    const extra = random(day * 1597334677 + batch * 2654435761);
-    const cards = [];
+    const today = mod(day, size);
+    const cards = [], nextPack = [];
     categories.forEach(({entries}, i) => {
       // Colour sits out on day zero, preserving the original opening five.
       const rest = mod(2 - i, size);
-      const turn = today - Number(today > rest);
-      // Each category cycles through all five entries. Stagger the starting
-      // points between six-day blocks without repeating a type on adjacent days.
-      const offset = cycle === 0 ? 0 : cycle + rotation(0, 1);
-      const daily = today === rest ? null : entries[mod(-turn - offset, entries.length)];
-
-      // Shuffle the remaining types and rotate the break in reverse so
-      // the first extra round can't be tomorrow's lineup.
-      const deck = batch ? entries.slice() : entries.filter(entry => entry !== daily);
-      shuffle(deck, extra);
-      if (!batch && daily) deck.unshift(daily);
-      deck.splice(mod(today - rest, size), 0, null);
-      if (deck[slot]) cards.push(create(deck[slot], rand));
+      const extraRest = mod(today - rest, size);
+      if (set % size === extraRest) return;
+      const seed = (i + 1) * 2654435761;
+      const dailyTurn = appearances(day, rest);
+      const daily = today === rest ? null : deal(entries, dailyTurn, seed, entries[0]);
+      // Extras rotate the break backwards and shuffle around today's five.
+      const turn = set ? appearances(set, extraRest) : dailyTurn;
+      const entry = set ? deal(entries, turn, seed + day * 1597334677 + 173, daily) : daily;
+      // A 36-card pack can end partway through a five-question round.
+      const firstPack = Math.floor((set || day) * (size - 1) / library.length);
+      const pile = Math.floor(turn / entries.length) === firstPack ? cards : nextPack;
+      pile.push(create(entry, rand));
     });
-    return day || set ? shuffle(cards, rand) : cards;
+    return day || set ? shuffle(cards, rand).concat(shuffle(nextPack, rand)) : cards;
   }
   const freshRandom = () => random(Math.floor(Math.random() * 4294967296));
   function practise(index) {
@@ -1208,6 +1496,6 @@ const Eyeball = (() => {
     <rect width="20" height="20" fill="#8871fa"/>
     <path d="M-5 5L5 -5M-5 25L25 -5M15 25L25 15" stroke="#a390ff" stroke-width="7" opacity=".65"/>
     </pattern></defs>`;
-  const newest = library.slice(-5).map(([name]) => name);
+  const newest = library.slice(-6).map(([name]) => name);
   return {library, newest, categories, round, practise, quiz, grade, clamp, defs, hue};
 })();

@@ -176,6 +176,10 @@
     const key = name => `<kbd>${name}</kbd>`;
     if (q.phase === 'show') return '';
     const adjust = q.phase === 'guess' && q.input !== 'time';
+    if (adjust && q.input === 'sequence') {
+      return `<span>${key('A')}${key('B')}${key('C')}${key('D')} Pick</span>` +
+        `<span>${key('Backspace')} Undo</span><span>${key('Enter')} Lock in</span>`;
+    }
     const arrows = ['count', 'y'].includes(q.input) ? ['↑', '↓'] : ['xy', 'tiles'].includes(q.input) ? ['←','↑','↓','→'] : ['←','→'];
     const verb = {pick: 'Select', tiles: 'Move', order: 'Move', dial: 'Rotate'}[q.input] || 'Adjust';
     return (adjust ? `<span>${arrows.map(key).join('')} ${verb}</span>` : '') +
@@ -190,6 +194,16 @@
     const i = q.guess.cursor;
     const focus = i < 0 ? '' : ` Row ${Math.floor(i / 5) + 1}, column ${i % 5 + 1}, ${q.guess.picks.includes(i) ? 'selected' : 'unselected'}.`;
     scene.setAttribute('aria-label', `Use arrow keys to move and Space to toggle. ${q.count - left} of ${q.count} selected.${focus}`);
+    draw();
+  }
+  function updateSequence() {
+    const {picks, cursor} = q.guess;
+    const letters = picks.map(i => 'ABCD'[i]).join(' ');
+    const focus = cursor < 0 ? '' : ` Circle ${'ABCD'[cursor]} focused.`;
+    scene.setAttribute('aria-label', `Use A to D or arrows and Space to pick. Backspace to undo. ${picks.length} of ${q.count} chosen. ${letters}.${focus}`);
+    submit.disabled = picks.length < q.count;
+    submit.innerHTML = submit.disabled ? `${picks.length} of ${q.count} picked` : action();
+    $('undo').disabled = !picks.length;
     draw();
   }
   function render() {
@@ -217,6 +231,7 @@
     submit.innerHTML = action();
     submit.disabled = q.phase === 'show' || (q.input === 'pick' && q.phase === 'guess' && q.guess < 0);
     $('more').hidden = !practice || !q.result;
+    $('undo').hidden = !(q.input === 'sequence' && q.phase === 'guess');
     $('keys').innerHTML = shortcuts();
     if (isAiming()) {
       scene.setAttribute('tabindex', '0');
@@ -232,7 +247,8 @@
       scene.removeAttribute('data-axis');
     }
     customInput();
-    if (isAiming() && q.input === 'tiles') updateTiles();
+    if (isAiming() && q.input === 'sequence') updateSequence();
+    else if (isAiming() && q.input === 'tiles') updateTiles();
     else draw();
   }
 
@@ -338,7 +354,7 @@
       <button class="quiet" data-action="library">Browse the challenge library</button>`;
     $('summary').innerHTML = `
       <p>${title}</p>
-      <h1 id="total" tabindex="-1"><em>${total()}</em> <small>/ ${cards.length * 100}</small></h1>
+      <h2 id="total" tabindex="-1"><em>${total()}</em> <small>/ ${cards.length * 100}</small></h2>
       <div>${cards.map(card => `<div class="result">
         ${picture(card.icon)}<div><strong>${card.name}</strong><p>${card.result.miss}</p></div>
         ${points(card.result.score)}
@@ -410,6 +426,11 @@
         $('library').scrollTop = 0;
         break;
       case 'close': modalOpen().close(); break;
+      case 'undo':
+        q.guess = q.undo(q.guess);
+        updateSequence();
+        scene.focus({preventScroll: true});
+        break;
       case 'review': toggleReview(); break;
       case 'resume':
         interrupt();
@@ -438,6 +459,7 @@
     if (!Number.isFinite(x) || !Number.isFinite(y)) return;
     beginPlay();
     setGuess(q.seek(x, y, scene.viewBox.baseVal.height / 2 - pinMargin, boardScale, q.guess));
+    if (q.input === 'sequence') return updateSequence();
     if (q.input === 'tiles') return updateTiles();
     if (q.input === 'pick') submit.disabled = false;
     draw();
@@ -466,7 +488,7 @@
   scene.addEventListener('pointerdown', e => {
     if (!isAiming() || !e.isPrimary || e.button !== 0) return;
     // One toggle per tap, even if the finger moves across other tiles.
-    if (q.input === 'tiles') return aim(e);
+    if (q.input === 'tiles' || q.input === 'sequence') return aim(e);
     pointer = e.pointerId;
     scene.setPointerCapture(pointer);
     aim(e);
@@ -490,6 +512,9 @@
     const diff = dx || -dy;
     if (q.input === 'xy') {
       return place(q.guess[0] + dx * 2, q.guess[1] + dy * 2);
+    } else if (q.input === 'sequence') {
+      q.guess = q.move(q.guess, diff);
+      return updateSequence();
     } else if (q.input === 'tiles') {
       q.guess = q.move(q.guess, dx, dy);
       return updateTiles();
@@ -511,11 +536,18 @@
   }
   document.addEventListener('keydown', e => {
     if (!q || modalOpen() || e.altKey || e.metaKey || e.ctrlKey) return;
+    if (q.input === 'sequence' && q.phase === 'guess' && (e.key === 'Backspace' || /^[a-d]$/i.test(e.key))) {
+      e.preventDefault();
+      if (e.repeat) return;
+      q.guess = e.key === 'Backspace' ? q.undo(q.guess) : q.select(q.guess, 'abcd'.indexOf(e.key.toLowerCase()));
+      return updateSequence();
+    }
     if (e.key === 'Enter' || e.key === ' ') {
       if (e.target.closest('button') && e.target !== submit) return;
       e.preventDefault();
       if (e.key === ' ' && q.select && q.phase === 'guess') {
         if (!e.repeat) q.guess = q.select(q.guess);
+        if (q.input === 'sequence') return updateSequence();
         return q.input === 'tiles' ? updateTiles() : draw();
       }
       if (!e.repeat) advance();
