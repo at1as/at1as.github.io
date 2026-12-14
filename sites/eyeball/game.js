@@ -22,7 +22,7 @@
   const pinMargin = 36;
   let cards, index, set = 0, practice = null, q;
   let roundMode, roundStarted;
-  let pointer = null, started, frame, timer;
+  let pointer = null, started = 0, frame, timer;
   const total = () => cards.reduce((sum, card) => sum + (card.result?.score || 0), 0);
   const modalOpen = () => document.querySelector('dialog[open]');
   const isAiming = () => q?.phase === 'guess' && q.seek;
@@ -52,6 +52,7 @@
     if (mode !== 'daily') beginPlay();
   }
   function showCurrent() {
+    stopAnimation();
     pointer = null;
     q = practice || cards[index];
     $('summary').hidden = !!q;
@@ -92,8 +93,11 @@
     scene.setAttribute('viewBox', `0 ${-height / 2} 720 ${height}`);
     const content = q.phase === 'ready' && q.flash
       ? `<g transform="translate(360 0) scale(${3.7 * k}) translate(-24 -20)">${q.icon}</g>`
-      : q.draw(q.guess, !!q.result, k, q.phase);
+      : q.draw(q.guess, !!q.result, k, q.reviewing ? 'review' : q.phase, performance.now() - started);
     scene.innerHTML = Eyeball.defs + content;
+    if (q.result && !q.reviewing && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      scene.querySelector('animateMotion')?.beginElement();
+    }
   }
   new ResizeObserver(draw).observe($('board'));
 
@@ -115,7 +119,7 @@
   function action() {
     switch (q.phase) {
       case 'ready': return icon('play') + (q.start || 'Show me');
-      case 'show': return 'Memorize…';
+      case 'show': return q.animate ? 'Watch closely…' : 'Memorize…';
       case 'result':
         if (practice) return icon('retry') + 'Try again';
         return (index === 4 ? 'See results' : 'Next challenge') + icon('next');
@@ -127,7 +131,7 @@
     if (q.phase === 'show') return '';
     const adjust = q.phase === 'guess' && q.input !== 'time';
     const arrows = q.input === 'count' ? ['↑', '↓'] : q.input === 'xy' ? ['←','↑','↓','→'] : ['←','→'];
-    return (adjust ? `<span>${arrows.map(key).join('')} Adjust</span>` : '') +
+    return (adjust ? `<span>${arrows.map(key).join('')} ${q.input === 'pick' ? 'Select' : 'Adjust'}</span>` : '') +
       `<span>${key('Enter')} ${adjust ? 'Lock in' : q.phase === 'result' ? (practice ? 'Try again' : 'Continue') : q.phase === 'ready' ? 'Start' : q.action}</span>`;
   }
   function render() {
@@ -150,15 +154,17 @@
       }
     }
     $('feedback').innerHTML = q.result ? `<b>${q.result.miss}</b><p>${q.result.detail}</p>` : '';
+    $('review').hidden = !(q.review && q.result);
+    if (!$('review').hidden) $('review').textContent = q.review[q.reviewing ? 1 : 0];
     submit.innerHTML = action();
-    submit.disabled = q.phase === 'show';
+    submit.disabled = q.phase === 'show' || (q.input === 'pick' && q.phase === 'guess' && q.guess < 0);
     $('more').hidden = !practice || !q.result;
     $('keys').innerHTML = shortcuts();
     if (isAiming()) {
       scene.setAttribute('tabindex', '0');
       scene.removeAttribute('aria-hidden');
       scene.setAttribute('role', 'group');
-      scene.setAttribute('aria-label', hint + ' Use arrow keys to adjust.');
+      scene.setAttribute('aria-label', hint + ' Use arrow keys to ' + (q.input === 'pick' ? 'select.' : 'adjust.'));
       scene.dataset.axis = q.input;
     } else {
       scene.removeAttribute('tabindex');
@@ -169,17 +175,32 @@
     draw();
   }
 
+  function stopAnimation() {
+    cancelAnimationFrame(frame);
+    clearTimeout(timer);
+  }
   function animate() {
-    q.guess = performance.now() - started;
+    const clock = q.input === 'time';
+    if (clock) q.guess = performance.now() - started;
     draw();
-    if (q.guess < q.target * 1.15) frame = requestAnimationFrame(animate);
+    if (!clock || q.guess < q.target * 1.15) frame = requestAnimationFrame(animate);
+  }
+  function toggleReview() {
+    stopAnimation();
+    q.reviewing = !q.reviewing;
+    if (q.reviewing && q.animate) {
+      started = performance.now();
+      frame = requestAnimationFrame(animate);
+      timer = setTimeout(toggleReview, q.flash);
+    }
+    render();
   }
   // Interrupting a reveal or clock restarts just that question, never the round.
   function interrupt() {
     pointer = null;
+    if (q?.reviewing) return toggleReview();
     if (!q || !(q.phase === 'show' || (q.input === 'time' && q.phase === 'guess'))) return;
-    clearTimeout(timer);
-    cancelAnimationFrame(frame);
+    stopAnimation();
     prepare(q);
     render();
   }
@@ -195,16 +216,17 @@
     }
     beginPlay();
     if (q.phase === 'ready') {
+      started = performance.now();
+      if (q.animate) frame = requestAnimationFrame(animate);
       if (q.flash) {
         q.phase = 'show';
         timer = setTimeout(() => {
+          cancelAnimationFrame(frame);
           q.phase = 'guess';
           render();
         }, q.flash);
       } else {
         q.phase = 'guess';
-        started = performance.now();
-        if (q.animate) frame = requestAnimationFrame(animate);
       }
     } else {
       pointer = null;
@@ -237,7 +259,7 @@
         ${picture(card.icon)}<div><strong>${card.name}</strong><p>${card.result.miss}</p></div>
         ${points(card.result.score)}
       </div>`).join('')}</div>
-      <p>${left ? `${left} of ${Eyeball.library.length} challenge types left to try.` : 'You’ve tried all 15 types. Play again with new targets.'}</p>
+      <p>${left ? `${left} of ${Eyeball.library.length} challenge types left to try.` : `You’ve tried all ${Eyeball.library.length} types. Play again with new targets.`}</p>
       <div class="actions">
         <button class="primary" data-action="new">Play another five ${icon('next')}</button>
         <button class="secondary" data-action="retry">${icon('retry')} Replay this set</button>
@@ -248,7 +270,8 @@
   function showChoices() {
     $('choices').innerHTML = Eyeball.library.map(([name, , art], i) =>
       `<button data-pick="${i}">${picture(art)}${name}${
-        tried.has(name) ? '<span class="check" aria-label="Tried">✓</span>' : ''
+        tried.has(name) ? '<span class="check" aria-label="Tried">✓</span>' :
+        Eyeball.newest.includes(name) ? '<span class="new">New</span>' : ''
       }</button>`).join('');
   }
   for (const dialog of document.querySelectorAll('dialog')) {
@@ -276,6 +299,7 @@
         $(action).showModal();
         break;
       case 'close': modalOpen().close(); break;
+      case 'review': toggleReview(); break;
       case 'resume':
         interrupt();
         practice = null;
@@ -297,6 +321,7 @@
     if (!Number.isFinite(x) || !Number.isFinite(y)) return;
     beginPlay();
     q.guess = q.seek(x, y, scene.viewBox.baseVal.height / 2 - pinMargin);
+    if (q.input === 'pick') submit.disabled = false;
     draw();
   }
   function aim(e) {
@@ -328,6 +353,9 @@
     const diff = dx || -dy;
     if (q.input === 'xy') {
       return place(q.guess[0] + dx * 2, q.guess[1] + dy * 2);
+    } else if (q.input === 'pick') {
+      q.guess = q.move(q.guess, Math.sign(diff));
+      submit.disabled = false;
     } else if (q.input === 'count' || q.input === 'hue') {
       const input = controls.querySelector('input');
       input.value = clamp(q.guess + diff, Number(input.min), Number(input.max));

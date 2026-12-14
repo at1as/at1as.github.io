@@ -387,32 +387,262 @@ const Eyeball = (() => {
     };
   }
 
+  function centre(rand) {
+    const r = rand(77, 108);
+    const target = [rand(175, 545, 310, 410), rand(r - 122, 122 - r)];
+    const start = rand(0, 359), span = rand(85, 146);
+    const edge = a => [target[0] + r * Math.cos(a * deg), target[1] + r * Math.sin(a * deg)];
+    const a = edge(start), b = edge(start + span);
+    return {
+      ...pointChallenge(target), half: r * .32,
+      prompt: 'Find the <em>centre</em>',
+      hint: 'Imagine the full circle. Place the pin at its centre.',
+      draw(g, solved, k) {
+        const arc = path(`M${a}A${r} ${r} 0 0 1 ${b}`, yellow, 7 * k);
+        const rest = path(`M${b}A${r} ${r} 0 1 1 ${a}`, mint, 3 * k, 'none', '8 7');
+        return (solved ? rest : '') + arc + pin(g, k, solved) +
+          (solved ? comparePoints(g, target, k) : '');
+      }
+    };
+  }
+
+  function rotation(rand) {
+    // Rotate the entire outline and the marked point around the same origin.
+    const turn = rand(45, 180) * (rand(0, 1) ? 1 : -1);
+    // Keep the dot clear of the distinctive notch on the right edge.
+    const bearing = rand(35, 293), radius = rand(45, 65);
+    const point = a => [radius * Math.cos(a * deg), radius * Math.sin(a * deg)];
+    const source = point(bearing);
+    const [dx, dy] = point(bearing + turn);
+    const target = [526 + dx, dy];
+    const corners = [
+      [-109, -38], [rand(-47, -18), -109], [92, -72], [66, -20],
+      [110, rand(24, 43)], [30, 112], [-95, 63]
+    ];
+    const shape = 'M' + corners.join('L') + 'Z';
+    const direction = turn > 0 ? 'clockwise' : 'counterclockwise';
+    const base = pointChallenge(target);
+    return {
+      ...base, initial: [526, 0], half: 31,
+      seek: (x, y) => [clamp(x, 385, 665), clamp(y, -122, 122)],
+      prompt: 'Rotate the <em>dot</em>',
+      hint: 'Place the pin where the yellow dot would be after the turn.',
+      draw(g, solved, k) {
+        const tile = (x, angle, fill, edge) =>
+          `<g transform="translate(${x} 0) rotate(${angle})">` +
+          path(shape, edge, 3 * k, fill) +
+          (x === 194 ? dot(...source, 10 * k, yellow) : '') + '</g>';
+        const arrow = `<g transform="translate(360 0) scale(${turn > 0 ? 1 : -1} 1)">` +
+          path('M-20 10a22 22 0 1 1 40 0m-1-14 1 14 13-6', grey, 3 * k) + '</g>';
+        const demo = `<g class="turn-demo" style="--turn:${turn}deg">` +
+          path(shape, yellow, 3 * k, '#ffdb6620') + dot(...source, 10 * k, yellow) + '</g>';
+        return tile(194, 0, dark, grey) + arrow + tile(526, turn, '#403967', violet) +
+          pin(g, k, solved) + (solved ? comparePoints(g, target, k) + demo : '');
+      },
+      evaluate(g) {
+        const [err, miss] = base.evaluate(g);
+        return [err, miss, `The shape turned ${Math.abs(turn)}° ${direction}. The mint ring marks the dot.`];
+      }
+    };
+  }
+
+  function bounce(rand) {
+    // Reflect the finish line across the top rail and aim at the virtual hit.
+    const flip = rand(0, 1);
+    const start = flip ? rand(512, 628) : rand(92, 208);
+    const end = flip ? rand(102, 285) : rand(435, 618);
+    const y = rand(-14, 52), top = -92, bottom = 92;
+    const contact = start + (end - start) * (y - top) / (y - top + bottom - top);
+    return {
+      prompt: 'Predict the <em>bounce</em>',
+      hint: 'The ball travels up to the ceiling first. Mark where it hits the floor.',
+      initial: 360, step: 1, min: 64, max: 656, half: 56,
+      seek: x => clamp(x, 64, 656),
+      draw(g, solved, k) {
+        const a = top * k, b = bottom * k;
+        const rails = line(64, a, 656, a, grey, 6 * k) + line(64, b, 656, b, grey, 6 * k);
+        const angle = Math.atan2(a - y * k, contact - start) / deg;
+        const arrow = `<g transform="translate(${(start + contact) / 2} ${(y * k + a) / 2}) rotate(${angle}) scale(${k})">` +
+          path('M-10 -10L12 0 -10 10 -6 0Z', yellow, 2, yellow) + '</g>';
+        const incoming = line(start, y * k, contact, a, yellow, 4 * k) + arrow + dot(contact, a, 6 * k, yellow);
+        const travel = `M0 0L${contact - start} ${a - y * k}L${end - start} ${b - y * k}`;
+        const ball = `<circle cx="${start}" cy="${y * k}" r="${12 * k}" fill="${yellow}">` +
+          (solved ? `<animateMotion begin="indefinite" dur="1.15s" calcMode="paced" path="${travel}"/>` : '') + '</circle>';
+        const outgoing = line(contact, a, end, b, mint, 4 * k, 'none', '9 8') +
+          dot(end, b, 9 * k, mint, ink, 2 * k);
+        return rails + incoming + (solved
+          ? line(g, b - 22 * k, g, b + 22 * k, white, 4 * k) + outgoing
+          : grip(g, b, k)) + ball;
+      },
+      evaluate(g) {
+        const err = Math.abs(g - end);
+        return [err, `Off by ${percent(err / 592)} of the floor width`,
+          `You chose ${percent((g - 64) / 592)}. The ball lands at ${percent((end - 64) / 592)} from the left.`];
+      }
+    };
+  }
+
+  function contrast(rand) {
+    const target = rand(74, 185, 122, 136);
+    const lightFirst = rand(0, 1);
+    const greyAt = n => `rgb(${n} ${n} ${n})`;
+    return {
+      prompt: 'Match the <em>greys</em>',
+      hint: 'Use the slider to make the right inner square match the left.',
+      initial: target < 128 ? 194 : 64, step: 1, max: 255, half: 31,
+      seek: x => Math.round(255 * along(x, 106, 614)),
+      review: ['Show backgrounds', 'Compare squares'],
+      draw(g, solved, k, phase) {
+        const left = greyAt(target), right = greyAt(g);
+        if (solved && phase !== 'review') {
+          return rect(360 - 116 * k, -76 * k, 116 * k, 116 * k, left) +
+            rect(360, -76 * k, 116 * k, 116 * k, right) +
+            label(360 - 58 * k, 76 * k, 'Original', mint, 18 * k) +
+            label(360 + 58 * k, 76 * k, 'Yours', white, 18 * k);
+        }
+        const tile = (x, light, shade) => rect(x - 142, -119 * k, 284, 167 * k, light ? '#f4f4f4' : '#090909', 12 * k) +
+          rect(x - 36 * k, -72 * k, 72 * k, 72 * k, shade);
+        const track = '<linearGradient id="grey"><stop stop-color="black"/><stop offset="1" stop-color="white"/></linearGradient>' +
+          rect(106, 88 * k, 508, 12 * k, 'url(#grey)', 6 * k, grey, 1) +
+          grip(106 + 508 * g / 255, 94 * k, k);
+        return tile(205, lightFirst, left) + tile(515, !lightFirst, right) +
+          (solved ? label(360, 99 * k, 'With the original backgrounds', white, 18 * k) : track);
+      },
+      evaluate(g) {
+        const err = Math.abs(g - target);
+        return [err, `${pretty(err / 2.55)} points too ${g > target ? 'light' : 'dark'}`,
+          `On a scale from black (0) to white (100), you chose ${pretty(g / 2.55)}. The original was ${pretty(target / 2.55)}.`];
+      }
+    };
+  }
+
+  // Simulate equal-mass collisions at a fixed step. The same frames drive the
+  // original shuffle, the frozen choices and the highlighted replay.
+  function dotPaths(rand) {
+    const balls = Array.from({length: 7}, (_, i) => {
+      const angle = rand(22, 68) * deg, speed = rand(155, 207) / 60;
+      return {
+        x: 120 + i % 4 * 160 + (i < 4 ? 0 : 80), y: i < 4 ? -55 : 55,
+        vx: Math.cos(angle) * speed * (rand(0, 1) ? 1 : -1),
+        vy: Math.sin(angle) * speed * (rand(0, 1) ? 1 : -1)
+      };
+    });
+    const frames = [];
+    for (let step = 0; step <= 180; step++) {
+      frames.push(balls.map(b => [b.x, b.y]));
+      for (const b of balls) {
+        b.x += b.vx;
+        b.y += b.vy;
+        if (b.x < 61 || b.x > 659) {
+          b.vx = b.x < 61 ? Math.abs(b.vx) : -Math.abs(b.vx);
+          b.x = clamp(b.x, 61, 659);
+        }
+        if (Math.abs(b.y) > 95) {
+          b.vy = -Math.sign(b.y) * Math.abs(b.vy);
+          b.y = clamp(b.y, -95, 95);
+        }
+      }
+      for (let i = 0; i < balls.length; i++) {
+        const a = balls[i];
+        for (let j = i + 1; j < balls.length; j++) {
+          const b = balls[j], x = b.x - a.x, y = b.y - a.y;
+          const d = Math.hypot(x, y);
+          if (d >= 62) continue;
+          const nx = x / d, ny = y / d;
+          const closing = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+          if (closing > 0) {
+            a.vx -= closing * nx;
+            a.vy -= closing * ny;
+            b.vx += closing * nx;
+            b.vy += closing * ny;
+          }
+          const overlap = (62 - d) / 2;
+          a.x -= overlap * nx;
+          a.y -= overlap * ny;
+          b.x += overlap * nx;
+          b.y += overlap * ny;
+        }
+      }
+    }
+    return frames;
+  }
+
+  function follow(rand) {
+    const frames = dotPaths(rand), last = frames.at(-1);
+    const tracked = rand(0, last.length - 1);
+    const order = last.map((_, i) => i).sort((i, j) => last[i][0] - last[j][0]);
+    const lead = 1200;
+    return {
+      prompt: 'Follow the <em>dot</em>',
+      hint: 'Keep track of the yellow dot as it turns purple and moves.',
+      watch: 'Keep your eyes on the same dot.',
+      recall: 'Select the dot that started out yellow.',
+      input: 'pick', initial: -1, half: 94, flash: lead + 3000, animate: true,
+      start: 'Start tracking', review: ['Replay path', 'Stop replay'],
+      seek(x, y) {
+        const distances = last.map(([u, v]) => Math.hypot(x - u, y - v));
+        return distances.indexOf(Math.min(...distances));
+      },
+      move(g, dir) {
+        if (g === -1) return dir > 0 ? order[0] : order.at(-1);
+        return order[(order.indexOf(g) + dir + order.length) % order.length];
+      },
+      draw(g, solved, k, phase, elapsed = 0) {
+        const replay = phase === 'review', watching = phase === 'show' || replay;
+        const t = clamp(Math.floor((elapsed - lead) * .06), 0, frames.length - 1);
+        const positions = watching ? frames[t] : last;
+        return positions.map(([x, y], i) => {
+          const answer = solved && tracked === i;
+          const marked = phase === 'show' && elapsed < lead && tracked === i;
+          const selected = !watching && g === i;
+          const color = answer ? mint : marked ? yellow : solved && !selected ? '#59577e' : violet;
+          return dot(x, y, 15 * k, color) +
+            (selected || marked || (answer && !selected) ? dot(x, y, 21 * k, 'none', selected ? white : color, 3 * k) : '') +
+            (answer ? path(`M${x - 6 * k} ${y}l${4 * k} ${4 * k}l${8 * k} ${-9 * k}`, ink, 3 * k) : '');
+        }).join('');
+      },
+      evaluate(g) {
+        if (!last[g]) return [NaN];
+        const [x, y] = last[g], [u, v] = last[tracked];
+        const err = Math.hypot(x - u, y - v);
+        return [err, `Off by ${percent(err / 720)} of the board width`,
+          g === tracked ? 'You tracked the dot through the entire shuffle.' : 'The white ring is your pick. Follow the mint dot in the replay.'];
+      }
+    };
+  }
+
   // Small illustrations are reused in the library, flash prompts and round recap.
   const groups = [
     [
       ['Fill level', fill, rect(5, 12, 38, 16, dark, 2, grey) + rect(5, 12, 16, 16, violet, 2) + line(21, 9, 21, 31, white)],
       ['Bisection', split, path('M4 15L14 12 25 5 43 9 39 28 19 34 4 25Z', 'none', 0, violet) + line(25, 4, 25, 35, white)],
-      ['Equal area', equal, rect(3, 12, 16, 16, yellow) + dot(34, 20, 10, violet)]
+      ['Equal area', equal, rect(3, 12, 16, 16, yellow) + dot(34, 20, 10, violet)],
+      ['Find the centre', centre, dot(24, 20, 15, 'none', dark) + path('M9 20a15 15 0 0 1 26-10', yellow, 3.5) + dot(24, 20, 4, violet)]
     ], [
       ['Angles', angle, path('M38 8L7 31H42', violet, 3.5) + dot(38, 8, 4, white) + path('M23 31Q23 25 20 22', yellow, 2)],
       ['Reflection', mirror, line(29, 3, 19, 37, grey, 2, 'none', '4 4') + dot(12, 15, 6, yellow) + dot(36, 23, 6, violet)],
-      ['Line length', length, path('M6 12l10 6 9-12 15 10', yellow) + line(6, 29, 33, 29, violet) + dot(33, 29, 4, white)]
+      ['Line length', length, path('M6 12l10 6 9-12 15 10', yellow) + line(6, 29, 33, 29, violet) + dot(33, 29, 4, white)],
+      ['Mental rotation', rotation, path('M19 10l18 4-5 18-17-5Z', violet, 2.5, dark) + dot(24, 17, 3, yellow) + path('M8 21A17 17 0 0 1 26 4m-5-3 5 3-4 4', white, 2)]
     ], [
       ['Spot memory', position, dot(23, 20, 14, 'none', violet, 2.5) + dot(23, 20, 7, violet) + dot(34, 10, 4, yellow)],
       ['Colour recall', colour, dot(18, 23, 10, violet) + dot(30, 23, 10, '#79e1d4') + dot(24, 13, 10, yellow)],
-      ['Dot count', count, [[12,12],[23,17],[36,9],[34,26],[16,30],[6,22],[26,6]].map(([x,y],i) => dot(x,y,3.6,i%2?yellow:violet)).join('')]
+      ['Dot count', count, [[12,12],[23,17],[36,9],[34,26],[16,30],[6,22],[26,6]].map(([x,y],i) => dot(x,y,3.6,i%2?yellow:violet)).join('')],
+      ['True grey', contrast, rect(2, 10, 21, 21, '#080808', 3) + rect(25, 10, 21, 21, white, 3) + rect(9, 17, 7, 7, '#888') + rect(32, 17, 7, 7, '#888')]
     ], [
       ['Stopwatch', stopwatch, path('M24 8V3m-4 0h8m6 9 3-3', white, 2.5) + dot(24, 22, 13, 'none', violet, 3) + path('M24 14v9l5 2', yellow, 2.5)],
       ['Hidden motion', motion, path('M6 16h8M4 23h7M38 9v22', grey) + dot(23, 20, 8, violet) + path('M38 8v9l-9-4Z', yellow, 1, yellow)],
-      ['Rhythm', beat, [7,17,28,39].map((x,i) => line(x, [16,6,12,17][i], x, [24,34,28,23][i], i===1?yellow:violet, 5)).join('')]
+      ['Rhythm', beat, [7,17,28,39].map((x,i) => line(x, [16,6,12,17][i], x, [24,34,28,23][i], i===1?yellow:violet, 5)).join('')],
+      ['Follow the dot', follow, path('M6 28Q24 34 32 12', grey, 2, 'none', '2 4') + dot(32, 12, 6, yellow) + dot(12, 11, 5, violet) + dot(38, 29, 5, violet)]
     ], [
       ['Balance', balance, path('M24 24l-7 10h14Z', yellow, 1, yellow) + line(5, 21, 43, 21, white) + rect(8, 11, 8, 8, violet, 1) + rect(32, 4, 8, 15, violet, 1)],
       ['Intersection', intersection, path('M5 9l15 13m23-13-15 13', yellow) + dot(24, 26, 5, violet)],
-      ['Colour match', gradient, [violet, '#c296cb', '#dbaba0', yellow].map((color, i) => rect(4+i*10, 16, 10, 14, color)).join('') + dot(19, 8, 4, white)]
+      ['Colour match', gradient, [violet, '#c296cb', '#dbaba0', yellow].map((color, i) => rect(4+i*10, 16, 10, 14, color)).join('') + dot(19, 8, 4, white)],
+      ['One bounce', bounce, path('M4 6H44M4 34H44', grey, 2) + line(9, 23, 21, 6, yellow) + line(21, 6, 40, 34, violet, 2, 'none', '3 4') + dot(9, 23, 4, yellow)]
     ]
   ];
 
-  // One question per family. Rotate through all three before repeating a mechanic.
+  // One challenge per family. Step backwards so the first extra set on launch
+  // day previews the newest addition to each family.
   const library = groups.flat();
   function random(seed) {
     return (min, max, skipMin, skipMax) => {
@@ -430,13 +660,14 @@ const Eyeball = (() => {
   }
   function round(day, set) {
     const rand = random(173 + day * 2654435761 + set * 1597334677);
-    const cycleStart = day + 3 * Math.floor(set / 3);
+    const size = groups[0].length;
+    const cycleStart = day + size * Math.floor(set / size);
     const cards = groups.map((group, i) => {
       // Advance families at different intervals so the same five don't always
-      // appear together. Keep this offset fixed within each three-set cycle.
-      const offset = Math.floor(cycleStart / (3 + i));
-      const sequence = (day + set + offset) * (i % 2 ? 2 : 1);
-      return create(group[(sequence % 3 + 3) % 3], rand);
+      // appear together. Keep this offset fixed within each cycle.
+      const offset = Math.floor(cycleStart / (size + i));
+      const sequence = -(day + set + offset);
+      return create(group[(sequence % size + size) % size], rand);
     });
     for (let i = cards.length - 1; i > 0 && (day || set); i--) {
       const j = rand(0, i);
@@ -465,5 +696,6 @@ const Eyeball = (() => {
     <rect width="20" height="20" fill="#8871fa"/>
     <path d="M-5 5L5 -5M-5 25L25 -5M15 25L25 15" stroke="#a390ff" stroke-width="7" opacity=".65"/>
     </pattern></defs>`;
-  return {library, round, practise, grade, clamp, defs, hue};
+  const newest = groups.map(group => group.at(-1)[0]);
+  return {library, newest, round, practise, grade, clamp, defs, hue};
 })();

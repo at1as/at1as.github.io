@@ -176,6 +176,15 @@ em::after {
 #scene[data-axis="x"] { cursor: ew-resize }
 #scene text { font-family: Inter, system-ui, sans-serif; font-weight: 650; letter-spacing: -.03em }
 #scene .handle { filter: drop-shadow(0 3px 5px #10111a40) }
+.turn-demo { opacity: 0 }
+@media (prefers-reduced-motion: no-preference) {
+  .turn-demo { animation: rotate-tile 1.65s ease-in-out }
+  @keyframes rotate-tile {
+    0%, 12% { transform: translateX(194px); opacity: 1 }
+    74%, 84% { transform: translateX(526px) rotate(var(--turn)); opacity: 1 }
+    100% { transform: translateX(526px) rotate(var(--turn)); opacity: 0 }
+  }
+}
 #controls {
   position: absolute;
   inset: 0;
@@ -267,7 +276,10 @@ kbd {
 kbd:last-of-type { margin-right: 3px }
 
 #feedback:not(:empty) { margin-top: 23px }
-#feedback:not(:empty) + .actions { margin-top: 22px }
+#feedback:not(:empty) ~ .actions { margin-top: 22px }
+#review { color: #c6bbff; text-decoration: underline; text-underline-offset: 4px }
+#review:hover { color: white }
+#review:not([hidden]) + .actions { margin-top: 6px }
 #feedback b { color: var(--mint); font-size: 20px; letter-spacing: -.03em }
 #feedback p { color: #cccee0; margin-top: 6px; font-size: 15px; line-height: 1.4 }
 #summary { max-width: 580px; margin: auto }
@@ -309,8 +321,8 @@ dialog strong { color: var(--text) }
 .close { font-size: 27px; font-weight: 400; position: absolute; right: 14px; top: 16px; color: var(--soft); width: 44px; border-radius: 12px }
 .close:hover { background: #ffffff12 }
 #help .primary { margin: 24px auto 4px; display: flex; min-width: 150px }
-#library { width: min(94%, 600px) }
-#choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 22px }
+#library { width: min(94%, 740px) }
+#choices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 22px }
 #choices button {
   position: relative;
   border-radius: 14px;
@@ -323,6 +335,7 @@ dialog strong { color: var(--text) }
   letter-spacing: -.01em;
 }
 #choices .check { color: var(--mint); position: absolute; top: 6px; right: 9px }
+#choices .new { color: var(--sun); position: absolute; top: 6px; right: 7px; font-size: 10px }
 #choices button:hover { border-color: var(--purple); background: #302f4c }
 .icon { width: 45px; height: 36px; stroke: none; flex-shrink: 0 }
 
@@ -348,12 +361,13 @@ dialog strong { color: var(--text) }
   #summary .actions { flex-wrap: wrap }
   #keys { margin-top: 21px }
 }
-@media (max-width: 520px) {
+@media (max-width: 620px) {
   dialog { padding: 22px 15px }
   .close { top: 15px; right: 9px }
   dialog h2 { font-size: 23px }
-  #choices { gap: 6px }
-  #choices button { font-size: 12px; padding: 10px 0 }
+  #choices { gap: 6px; grid-template-columns: repeat(3, 1fr) }
+  #choices .new { top: 4px; right: 4px; font-size: 9px }
+  #choices button { font-size: 12px; padding: 7px 0 }
   .result { gap: 10px; font-size: 15px }
   .result p { font-size: 13px }
   #summary .actions { flex-direction: column }

@@ -8,14 +8,14 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#10111a">
   <link rel="icon" type="image/svg+xml" href="eyes.svg">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
   <script defer src="../../assets/js/analytics.js"
           data-origin="https://www.jasonwillems.com" data-measurement-id="G-Q5N6H3PVG2"></script>
   <script type="module">
     if (location.protocol === 'https:') await import('../../assets/js/project-links.js');
   </script>
-  <script defer src="challenges.js?v=2"></script>
-  <script defer src="game.js?v=3"></script>
+  <script defer src="challenges.js?v=5"></script>
+  <script defer src="game.js?v=4"></script>
 </head>
 <body>
   <header>
@@ -47,6 +47,7 @@
         <div id="controls"></div>
       </div>
       <div id="feedback" role="status"></div>
+      <button class="quiet" id="review" data-action="review" hidden></button>
       <div class="actions">
         <button id="submit" class="primary"></button>
         <button id="more" data-action="library" class="secondary" hidden>Library</button>
@@ -66,7 +67,7 @@
     <p>Try five different challenges each day. Everyone gets the same five on the same local date.</p>
     <ol>
       <li><strong>Go by feel.</strong> Drag, tap or use the arrow keys. Some challenges start with a short memory or timing test.</li>
-      <li><strong>Lock in your guess.</strong> You get one shot per challenge. The mint marker shows the answer.</li>
+      <li><strong>Lock in your guess.</strong> You get one shot per challenge. Check the reveal to see how close you came.</li>
       <li><strong>Aim for 500.</strong> Each guess earns up to 100 points. Smaller errors earn more, with room for error tuned to each challenge.</li>
     </ol>
     <p>Want more? Play a fresh set after your round or practise any challenge in the library. Refreshing clears your progress.</p>
