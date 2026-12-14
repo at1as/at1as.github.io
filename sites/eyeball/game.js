@@ -44,10 +44,11 @@
     <strong>${score} pts</strong></span>`;
   const tried = new Set();
   const pinMargin = 36;
-  let cards, index, set = 0, practice = null, q;
-  let roundMode, roundStarted;
+  // Keep the daily/extra round and each category's place for this page session.
+  const quizzes = new Map();
+  let mainRound, round, practice = null, q;
   let pointer = null, started = 0, frame, timer, boardScale = 1;
-  const total = () => cards.reduce((sum, card) => sum + (card.result?.score || 0), 0);
+  const total = () => round.cards.reduce((sum, card) => sum + (card.result?.score || 0), 0);
   const modalOpen = () => document.querySelector('dialog[open]');
   const isAiming = () => q?.phase === 'guess' && q.seek;
 
@@ -57,28 +58,36 @@
     return card;
   }
   function track(event, fields = {}) {
-    const context = practice ? {play_mode: 'practice'} : {play_mode: roundMode, round_number: set + 1};
+    const context = practice ? {play_mode: 'practice'}
+      : round.category ? {play_mode: 'category', category_name: round.category.name}
+      : {play_mode: round.mode, round_number: round.set + 1};
     window.gtag?.('event', event, {...context, ...fields});
   }
   // A page view alone isn't a play. Count the first interaction once, even
   // if the player visits the library or restarts a timed question.
   function beginPlay() {
-    if (practice || roundStarted) return;
-    roundStarted = true;
+    if (practice || round.started) return;
+    round.started = true;
     track('eyeball_round_start');
   }
-  function startRound(mode) {
-    roundMode = mode;
-    roundStarted = false;
-    cards = Eyeball.round(day, set).map(prepare);
-    index = 0;
+  function startRound(mode, set = 0) {
+    round = mainRound = {mode, set, cards: Eyeball.round(day, set).map(prepare), index: 0};
     showCurrent();
     if (mode !== 'daily') beginPlay();
+  }
+  function startQuiz(category) {
+    practice = null;
+    if (!quizzes.has(category)) {
+      quizzes.set(category, {category, cards: Eyeball.quiz(category).map(prepare), index: 0});
+    }
+    round = quizzes.get(category);
+    showCurrent();
+    beginPlay();
   }
   function showCurrent() {
     stopAnimation();
     pointer = null;
-    q = practice || cards[index];
+    q = practice || round.cards[round.index];
     $('summary').hidden = !!q;
     $('game').hidden = !q;
     if (q) {
@@ -91,14 +100,25 @@
     if (window.scrollY > 0) window.scrollTo(0, 0);
     $(q ? 'prompt' : 'total').focus({preventScroll: true});
   }
+  function quizLink(target) {
+    if (target.index === target.cards.length) {
+      const type = target.category ? 'category' : target.set ? 'round' : 'daily';
+      return icon('back') + `View ${type} results`;
+    }
+    if (!target.started) return icon('play') + 'Start daily quiz';
+    if (target.category) return icon('back') + 'Resume category quiz';
+    return icon('back') + (target.set ? 'Resume extra round' : 'Resume daily quiz');
+  }
   function status() {
+    const {cards, index, category} = round;
     if (practice) {
-      return `<button class="quiet" data-action="resume">${icon('back')}Back to round</button>
-        <span class="practice">Practice · ${q.name}</span>`;
+      return `<button class="quiet" data-action="resume">${quizLink(round)}</button>
+        <span class="practice">Practice<span>· ${q.name}</span></span>`;
     }
     const steps = cards.map((card, i) =>
       `<i class="${card.result ? 'done' : i === index ? 'active' : ''}"></i>`).join('');
-    return `<span>Challenge ${index + 1} <span class="of">of 5</span></span>
+    const back = category ? `<button class="quiet quiz-back" data-action="resume">${quizLink(mainRound)}</button>` : '';
+    return `${back}<span>${category ? category.name + ' ·' : 'Challenge'} ${index + 1} <span class="of">of ${cards.length}</span></span>
       <div class="steps" aria-hidden="true">${steps}</div>${points(total())}`;
   }
 
@@ -147,7 +167,7 @@
       case 'show': return q.animate ? 'Watch closely…' : 'Memorize…';
       case 'result':
         if (practice) return icon('retry') + 'Try again';
-        return (index === 4 ? 'See results' : 'Next challenge') + icon('next');
+        return (round.index === round.cards.length - 1 ? 'See results' : 'Next challenge') + icon('next');
       default: return q.input === 'time' ? icon('stop') + q.action : icon('lock') + 'Lock in guess';
     }
   }
@@ -247,7 +267,10 @@
     if (!q || submit.disabled || modalOpen()) return;
     if (q.phase === 'result') {
       if (practice) practice = prepare(Eyeball.practise(practice.index));
-      else index++;
+      else {
+        round.index++;
+        if (round.category && round.index === round.cards.length) quizzes.delete(round.category);
+      }
       showCurrent();
       return;
     }
@@ -282,30 +305,61 @@
       q.phase = 'result';
       tried.add(q.name);
       track('eyeball_challenge_complete', {challenge_name: q.name});
-      if (!practice && index === cards.length - 1) track('eyeball_round_complete');
+      if (!practice && round.index === round.cards.length - 1) track('eyeball_round_complete');
       if (q.reveal && !reducedMotion.matches) return toggleReview();
     }
     render();
   }
 
   function summary() {
+    const {category, set, cards} = round;
     const left = Eyeball.library.length - tried.size;
-    $('summary').innerHTML = `
-      <p>${set ? 'Extra round ' + set : 'Daily five · ' + date}</p>
-      <h1 id="total" tabindex="-1"><em>${total()}</em> <small>/ 500</small></h1>
-      <div>${cards.map(card => `<div class="result">
-        ${picture(card.icon)}<div><strong>${card.name}</strong><p>${card.result.miss}</p></div>
-        ${points(card.result.score)}
-      </div>`).join('')}</div>
+    const title = category ? category.name + ' · Quiz' : set ? 'Extra round ' + set : 'Daily five · ' + date;
+    const actions = category ? `
+      <div class="actions">
+        <button class="primary" data-action="categories">More categories ${icon('next')}</button>
+        <button class="secondary" data-action="quiz-again">${icon('retry')} Play again</button>
+      </div>
+      <button class="quiet" data-action="resume">${quizLink(mainRound)}</button>` : `
       <p>${left ? `${left} of ${Eyeball.library.length} challenge types left to try.` : `You’ve tried all ${Eyeball.library.length} types. Play again with new targets.`}</p>
       <div class="actions">
         <button class="primary" data-action="new">Play another five ${icon('next')}</button>
         <button class="secondary" data-action="retry">${icon('retry')} Replay this set</button>
       </div>
       <button class="quiet" data-action="library">Browse the challenge library</button>`;
+    $('summary').innerHTML = `
+      <p>${title}</p>
+      <h1 id="total" tabindex="-1"><em>${total()}</em> <small>/ ${cards.length * 100}</small></h1>
+      <div>${cards.map(card => `<div class="result">
+        ${picture(card.icon)}<div><strong>${card.name}</strong><p>${card.result.miss}</p></div>
+        ${points(card.result.score)}
+      </div>`).join('')}</div>
+      ${actions}`;
   }
 
-  function showChoices() {
+  function showChoices(view) {
+    const grouped = view === 'categories';
+    for (const button of $('library').querySelectorAll('[data-view]')) {
+      button.setAttribute('aria-pressed', button.dataset.view === view);
+    }
+    $('choices').hidden = grouped;
+    $('categories').hidden = !grouped;
+    $('library-hint').textContent = grouped
+      ? 'Choose a category to play all its challenges in one quiz.'
+      : 'Pick a challenge to practise. Your round will wait for you.';
+    if (grouped) {
+      $('categories').innerHTML = Eyeball.categories.map((category, i) => {
+        const {name, entries} = category;
+        const quiz = quizzes.get(category);
+        const label = quiz ? `Resume · ${quiz.index + 1} of ${entries.length}` : `${entries.length} challenges`;
+        return `<button data-quiz="${i}">
+          ${picture(entries[0][2])}
+          <span class="category-info"><strong>${name}</strong><span>${entries.map(([title]) => title).join('&nbsp;· ')}</span></span>
+          <span class="quiz-size${quiz ? ' in-progress' : ''}">${label}</span>${icon('next')}
+        </button>`;
+      }).join('');
+      return;
+    }
     $('choices').innerHTML = Eyeball.library.map(([name, , art], i) =>
       `<button data-pick="${i}">${picture(art)}${name}${
         tried.has(name) ? '<span class="check" aria-label="Tried">✓</span>' :
@@ -321,7 +375,12 @@
   document.addEventListener('click', e => {
     const button = e.target.closest('button');
     if (!button) return;
-    const {action, pick, step} = button.dataset;
+    const {action, pick, step, view, quiz} = button.dataset;
+    if (view) showChoices(view);
+    if (quiz !== undefined) {
+      $('library').close();
+      startQuiz(Eyeball.categories[quiz]);
+    }
     if (button === submit) advance();
     if (step) adjust(Number(step), 0);
     if (pick !== undefined) {
@@ -331,20 +390,27 @@
     }
     switch (action) {
       case 'help':
-      case 'library':
         interrupt();
-        if (action === 'library') showChoices();
-        $(action).showModal();
+        $('help').showModal();
+        break;
+      case 'library':
+      case 'categories':
+        interrupt();
+        showChoices(action === 'categories' ? 'categories' : 'all');
+        $('library').showModal();
+        $('library').scrollTop = 0;
         break;
       case 'close': modalOpen().close(); break;
       case 'review': toggleReview(); break;
       case 'resume':
         interrupt();
-        practice = null;
+        if (practice) practice = null;
+        else round = mainRound;
         showCurrent();
         break;
-      case 'new': set++; startRound('extra'); break;
-      case 'retry': startRound('replay'); break;
+      case 'quiz-again': startQuiz(round.category); break;
+      case 'new': startRound('extra', round.set + 1); break;
+      case 'retry': startRound('replay', round.set); break;
     }
   });
   controls.addEventListener('input', e => {

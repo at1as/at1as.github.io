@@ -893,6 +893,18 @@ const Eyeball = (() => {
   // One challenge per family. Step backwards so the first extra set on launch
   // day previews the newest addition to each family.
   const library = groups.flat();
+  // These quizzes group related skills independently of the daily rotation.
+  // The order here is also the order shown in the library and played in a quiz.
+  const categories = [
+    ['Size & proportion', [fill, length, equal, split, gap]],
+    ['Geometry', [angle, centre, mirror, intersection, rotation]],
+    ['Colour & contrast', [gradient, contrast, colour]],
+    ['Memory & attention', [position, count, pattern, follow]],
+    ['Time & motion', [stopwatch, beat, motion, current]],
+    ['Physics', [balance, pour, wheel, bounce]]
+  ].map(([name, types]) => ({
+    name, entries: types.map(type => library.find(([, build]) => build === type))
+  }));
   function random(seed) {
     return (min, max, skipMin, skipMax) => {
       let n;
@@ -924,8 +936,13 @@ const Eyeball = (() => {
     }
     return cards;
   }
+  const freshRandom = () => random(Math.floor(Math.random() * 4294967296));
   function practise(index) {
-    return {index, ...create(library[index], random(Math.floor(Math.random() * 4294967296)))};
+    return {index, ...create(library[index], freshRandom())};
+  }
+  function quiz(category) {
+    const rand = freshRandom();
+    return category.entries.map(entry => create(entry, rand));
   }
   function grade(q, g) {
     const [error, miss, detail] = q.input === 'time' ? timingResult(g, q.target) : q.evaluate(g);
@@ -946,5 +963,5 @@ const Eyeball = (() => {
     <path d="M-5 5L5 -5M-5 25L25 -5M15 25L25 15" stroke="#a390ff" stroke-width="7" opacity=".65"/>
     </pattern></defs>`;
   const newest = groups.map(group => group.at(-1)[0]);
-  return {library, newest, round, practise, grade, clamp, defs, hue};
+  return {library, newest, categories, round, practise, quiz, grade, clamp, defs, hue};
 })();

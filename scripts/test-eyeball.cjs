@@ -387,6 +387,7 @@ test('play five sets, practise, resume, replay and reload using only local files
   assert.equal(await page.locator('#choices button').count(), 25);
   assert.equal(await page.locator('#choices .new').count(), 5);
   await page.locator('#choices button').filter({hasText: 'Angles'}).click();
+  assert.equal(await page.innerText('#status [data-action=resume]'), 'Resume daily quiz');
   await press('ArrowRight');
   await press('Enter');
   await submit.click();
@@ -409,11 +410,11 @@ test('play five sets, practise, resume, replay and reload using only local files
     for (const q of cards.slice(set === 0 ? 2 : 0)) {
       assert.equal(await prompt.innerText(), q.prompt.replace(/<\/?em>/g, ''));
       if (q.flash || q.input === 'time') {
-        const before = await submit.boundingBox();
+        // Measure layout without the button's one-pixel hover transition.
+        const before = await submit.evaluate(button => button.offsetTop);
         await submit.click();
         await page.clock.fastForward(q.flash || q.target);
-        const after = await submit.boundingBox();
-        assert.equal(before.y, after.y);
+        assert.equal(await submit.evaluate(button => button.offsetTop), before);
       }
       if (q.input === 'count') {
         for (const value of ['', '0', '100', '3.5']) {
@@ -480,6 +481,12 @@ test('play five sets, practise, resume, replay and reload using only local files
     assert.doesNotMatch(await page.locator('#summary').innerText(), invalid);
     const sum = await page.locator('.result .score').evaluateAll(rows => rows.reduce((sum, row) => sum + parseInt(row.innerText), 0));
     assert.equal(await page.locator('#total em').innerText(), String(sum));
+    if (set === 0) {
+      await page.click('nav [data-action=library]');
+      await page.locator('#choices button').filter({hasText: 'Angles'}).click();
+      await page.getByRole('button', {name:'View daily results'}).click();
+      assert.equal(await page.locator('#total em').innerText(), String(sum));
+    }
     if (set < 4) await page.click('[data-action=new]');
   }
   await page.click('nav [data-action=library]');
@@ -492,6 +499,98 @@ test('play five sets, practise, resume, replay and reload using only local files
   assert.equal(await page.locator('#status .score').innerText(), '0 pts');
   await page.click('nav [data-action=library]');
   assert.equal(await page.locator('#choices .check').count(), 0);
+  assert.deepEqual(errors, []);
+});
+
+test('each challenge belongs to exactly one quiz, in the order shown in the library', () => {
+  const entries = game.categories.flatMap(category => category.entries);
+  assert.equal(entries.length, game.library.length);
+  assert.deepEqual(new Set(entries), new Set(game.library));
+  for (const category of game.categories) {
+    assert.deepEqual(names(game.quiz(category)), category.entries.map(([name]) => name));
+  }
+});
+
+test('category quizzes keep their own score and place across practice and daily play', async t => {
+  const { chromium } = require('playwright');
+  const browser = await chromium.launch({channel: 'chrome'});
+  t.after(() => browser.close());
+  const page = await browser.newPage({
+    viewport: {width: 375, height: 812}, isMobile: true, hasTouch: true, timezoneId: 'America/Toronto'
+  });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.clock.install({time: new Date('2026-12-14T16:00:00Z')});
+  await page.clock.pauseAt(new Date('2026-12-14T16:00:10Z'));
+  await page.goto(file);
+  const submit = page.locator('#submit');
+  const library = async () => {
+    await page.tap('nav [data-action=library]');
+    assert.ok(await page.isVisible('#choices'));
+    assert.equal(await page.getAttribute('[data-view=all]', 'aria-pressed'), 'true');
+  };
+  const choose = async () => {
+    await page.tap('[data-view=categories]');
+    assert.ok(await page.isHidden('#choices'));
+    assert.equal(await page.locator('[data-quiz]').count(), game.categories.length);
+    assert.ok(await page.locator('#library').evaluate(el => el.scrollWidth <= el.clientWidth));
+  };
+  const state = () => page.evaluate(() => ['status', 'prompt', 'scene'].map(id => document.getElementById(id).innerHTML));
+  // Score the daily opener, then leave an adjusted, unsubmitted angle in place.
+  await page.locator('#scene').tap({position: {x: 136, y: 125}});
+  await submit.tap();
+  await submit.tap();
+  await page.keyboard.press('ArrowLeft');
+  const daily = await state();
+  await library();
+  await choose();
+  await page.tap('[data-view=all]');
+  await choose();
+  await page.tap('[data-quiz="0"]');
+  await submit.tap();
+  await submit.tap();
+  await page.keyboard.press('ArrowRight');
+  const inProgress = await state();
+  await library();
+  await page.locator('#choices button').filter({hasText:'Angles'}).tap();
+  await submit.tap();
+  await page.getByRole('button', {name:'Resume category quiz'}).tap();
+  assert.deepEqual(await state(), inProgress);
+  await page.getByRole('button', {name:'Resume daily quiz'}).tap();
+  assert.deepEqual(await state(), daily);
+  await library();
+  await choose();
+  assert.match(await page.innerText('[data-quiz="0"]'), /Resume · 2 of 5/);
+
+  // Finish a second quiz before returning to the first one.
+  for (const i of [1, 0, 2, 3, 4, 5]) {
+    const category = game.categories[i];
+    const cards = game.quiz(category);
+    await page.tap(`[data-quiz="${i}"]`);
+    if (i === 0) assert.deepEqual(await state(), inProgress);
+    else assert.equal(await page.innerText('#status .score'), '0 pts');
+    for (const card of cards.slice(i === 0 ? 1 : 0)) {
+      assert.ok((await page.innerText('#status')).includes(category.name));
+      if (card.flash || card.input === 'time') {
+        await submit.tap();
+        await page.clock.fastForward(card.flash || 1800);
+      }
+      if (card.input === 'pick') await page.keyboard.press('ArrowRight');
+      if (card.input === 'tiles') await pickRow(page);
+      await submit.tap();
+      assert.ok((await page.innerText('#instructions')).startsWith(card.name + ' · '));
+      await submit.tap();
+    }
+    assert.deepEqual(await page.locator('.result strong:first-child').allTextContents(), [...names(cards)]);
+    const sum = await page.locator('.result .score').evaluateAll(rows => rows.reduce((s, row) => s + parseInt(row.innerText), 0));
+    assert.equal(await page.innerText('#total em'), String(sum));
+    assert.equal(await page.innerText('#total small'), '/ ' + cards.length * 100);
+    if (i !== 5) await page.tap('#summary [data-action=categories]');
+  }
+  await page.tap('#summary [data-action=quiz-again]');
+  assert.equal(await page.innerText('#status .score'), '0 pts');
+  await page.tap('.quiz-back');
+  assert.deepEqual(await state(), daily);
   assert.deepEqual(errors, []);
 });
 
@@ -557,9 +656,27 @@ test('GA4 runs only in production and counts plays separately from page views', 
   await page.click('nav [data-action=library]');
   await page.locator('#choices button').filter({hasText:'Angles'}).click();
   await page.click('#submit');
-  await page.click('[data-action=resume]');
+  await page.getByRole('button', {name:'Start daily quiz'}).click();
   const expected = [['eyeball_challenge_complete', {play_mode: 'practice', challenge_name: 'Angles'}]];
   assert.deepEqual(await events(), expected);
+
+  const quiz = game.categories[0];
+  const category = {play_mode: 'category', category_name: quiz.name};
+  expected.push(['eyeball_round_start', category]);
+  for (let visit = 0; visit < 2; visit++) {
+    await page.click('nav [data-action=library]');
+    await page.click('[data-view=categories]');
+    await page.click('[data-quiz="0"]');
+    if (!visit) await page.click('.quiz-back');
+  }
+  for (const [name] of quiz.entries) {
+    await page.click('#submit');
+    await page.click('#submit');
+    expected.push(['eyeball_challenge_complete', {...category, challenge_name: name}]);
+  }
+  expected.push(['eyeball_round_complete', category]);
+  assert.deepEqual(await events(), expected);
+  await page.getByRole('button', {name:'Start daily quiz'}).click();
 
   for (const mode of ['daily', 'replay', 'extra']) {
     const set = mode === 'extra' ? 1 : 0;
