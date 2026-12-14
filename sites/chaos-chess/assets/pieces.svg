@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- The same silhouettes are printed in ivory and ink. -->
+  <symbol id="p" viewBox="0 0 64 64">
+    <path d="M19 47q8-8 8-17a10 10 0 1 1 10 0q0 9 8 17Z"/>
+    <path d="M20 46h24l5 8q1 3-2 3H17q-3 0-2-3Z"/>
+    <path d="M26 31h12M24 36h16M18 52h28"/>
+  </symbol>
+  <symbol id="r" viewBox="0 0 64 64">
+    <path d="M17 48q5-7 5-22l-7-6V8h8v7h6V8h6v7h6V8h8v12l-7 6q0 15 5 22Z"/>
+    <path d="M17 46h30l5 9q0 2-2 2H14q-2 0-2-2ZM19 23h26M22 28h20M19 41h26M16 52h32"/>
+  </symbol>
+  <symbol id="b" viewBox="0 0 64 64">
+    <circle cx="32" cy="8" r="4"/>
+    <path d="M25 36C12 29 22 17 32 11c10 6 20 18 7 25l1 4H24Z"/>
+    <path d="M38 17l-8 11M23 36h18M24 40h16q1 6 10 11l-1 4q-9 2-17-2-8 4-17 2l-1-4q9-5 10-11Z"/>
+    <path d="M19 49q7 1 13-2 6 3 13 2"/>
+  </symbol>
+  <symbol id="n" viewBox="0 0 64 64">
+    <path d="M17 49q0-8 10-16l4-7-8 5-5 6-8-4 3-9 8-10 2-9 7 6C48 10 53 27 48 49Z"/>
+    <path d="M35 16q12 7 9 25M26 13l-2-5M23 20l3-1M14 31l2-1" fill="none"/>
+    <path d="M17 47h31l4 8q0 2-2 2H14q-2 0-2-2ZM16 52h33"/>
+  </symbol>
+  <symbol id="q" viewBox="0 0 64 64">
+    <path d="M18 39 9 20l13 9-2-16 9 14 3-17 3 17 9-14-2 16 13-9-9 19q-4 3-1 8H19q3-5-1-8Z"/>
+    <circle cx="9" cy="19" r="3.1"/><circle cx="20" cy="12" r="3.1"/><circle cx="32" cy="8" r="3.1"/><circle cx="44" cy="12" r="3.1"/><circle cx="55" cy="19" r="3.1"/>
+    <path d="M17 36q15-6 30 0M19 40q13-4 26 0M18 47q14-4 28 0l6 8q0 2-2 2H14q-2 0-2-2ZM16 52q16-3 32 0"/>
+  </symbol>
+  <symbol id="k" viewBox="0 0 64 64">
+    <path d="M32 4v12M26 9h12" stroke-width="3.4"/>
+    <path d="M32 14q9 4 7 12h-14q-2-8 7-12Z"/>
+    <path d="M19 40C1 20 20 13 32 29c12-16 31-9 13 11l-1 7H20Z"/>
+    <path d="M32 29v6M17 37q15-6 30 0M20 41q12-4 24 0M18 47q14-4 28 0l6 8q0 2-2 2H14q-2 0-2-2ZM16 52q16-3 32 0"/>
+  </symbol>
+</svg>

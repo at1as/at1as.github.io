@@ -132,6 +132,24 @@ Use Buttondown for confirmed subscriptions. After a production build, run
 `node scripts/test-migration-guide.cjs` with Chrome and Playwright to check
 reading times and event payloads offline.
 
+## Chaos Chess
+
+[Chaos Chess](https://github.com/at1as/chaos-chess) lives in its own repository. The copy under `sites/chaos-chess/` includes the game, puzzles, model and Stockfish. A change to the game repository does not update this copy.
+
+To prepare an update, use a reviewed game commit and a clean website branch. From the root of this repository, set `game` to the local game checkout and `revision` to its commit SHA.
+
+```sh
+git -C "$game" archive --prefix=sites/chaos-chess/ "$revision" \
+  index.html styles.css src assets/chaos-chess-favicon.svg assets/icons.svg \
+  assets/pieces.svg assets/puzzles.json assets/share-card.png \
+  assets/models/variant-ml-hybrid-v1.json vendor/stockfish | tar -xf -
+git apply --directory=sites/chaos-chess scripts/chaos-chess-metadata.patch
+```
+
+The patch gives this copy its own canonical URL and social preview under `/sites/chaos-chess/`. If the game’s metadata changes, check that the URLs still match the hosting path.
+
+Check for renamed or obsolete files, record the game SHA in the website commit and test the Projects link in the local Jekyll build. The game's `scripts/browser-smoke.py` accepts the full local URL ending in `/sites/chaos-chess/`. Review the website change in a pull request.
+
 ## Kurzweil Scorecard
 
 `sites/kurzweil/` is a generated static copy of the [Kurzweil Scorecard](https://github.com/at1as/kurzweil-scorecard). That repository is the source of truth for the application, research and export tooling; this directory is not a submodule.

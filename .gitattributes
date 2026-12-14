@@ -1,2 +1,7 @@
 # Preserve the verified export byte for byte and collapse generated GitHub diffs.
 sites/kurzweil/** -text linguist-generated=true
+sites/chaos-chess/** -text
+sites/chaos-chess/assets/models/** linguist-generated=true
+sites/chaos-chess/assets/puzzles.json linguist-generated=true
+sites/chaos-chess/vendor/** linguist-vendored=true
+sites/chaos-chess/vendor/stockfish/Copying.txt whitespace=cr-at-eol
