@@ -6,7 +6,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { pathToFileURL } = require('node:url');
 
-const root = path.resolve(process.argv[2] || path.join(__dirname, '..'), 'sites/eyeball');
+const root = path.resolve(process.argv[2] || path.join(__dirname, '..'), 'sites/eyeball-it');
 const game = vm.runInNewContext(fs.readFileSync(path.join(root, 'challenges.js'), 'utf8') + '; Eyeball');
 const file = pathToFileURL(path.join(root, 'index.html')).href;
 const names = cards => cards.map(q => q.name);
@@ -959,12 +959,15 @@ test('GA4 runs only in production and counts plays separately from page views', 
   });
   await page.clock.install({time: new Date('2026-12-14T16:00:00Z')});
   await page.clock.pauseAt(new Date('2026-12-14T16:00:10Z'));
-  await page.goto(preview + '/sites/eyeball/');
+  await page.goto(preview + '/sites/eyeball-it/');
   await page.click('#submit');
   assert.equal(await page.evaluate(() => window.dataLayer), undefined);
   assert.deepEqual(tags, []);
 
-  await page.goto(origin + '/sites/eyeball/');
+  const canonical = origin + '/sites/eyeball-it/';
+  await page.goto(origin + '/sites/eyeball/?utm_source=legacy#play');
+  await page.waitForURL(canonical + '?utm_source=legacy#play');
+  assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), canonical);
   const events = () => page.evaluate(() => window.dataLayer
     .filter(call => call[0] === 'event').map(call => [call[1], call[2]]));
   assert.deepEqual(tags, ['https://www.googletagmanager.com/gtag/js?id=G-Q5N6H3PVG2']);

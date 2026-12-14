@@ -5,8 +5,10 @@ description: "A 6-chapter production case study on migrating containers, WordPre
 permalink: /aws-azure-migration-guide/
 last_modified_at: 2026-12-12
 image:
-  path: /assets/images/azure-typical-service-overview.png
-  alt: "Post-migration Azure architecture using Container Registry, App Service deployment slots, Azure Database for PostgreSQL, and Application Insights"
+  path: /assets/images/aws-azure-migration-guide-share-card.png
+  width: 1200
+  height: 630
+  alt: "AWS to Azure Migration Guide by Jason Willems. Data moves from an orange server stack to a blue one."
 ---
 
 {% assign chapters = site.pages | where_exp: "p", "p.guide_title and p.noindex != true" | sort: "url" %}
