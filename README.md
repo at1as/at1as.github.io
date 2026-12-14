@@ -199,6 +199,8 @@ installation, set `NODE_PATH` to its `node_modules` directory.
 
 ### Can You Eyeball It?
 
+The game lives at [`/sites/eyeball-it/`](sites/eyeball-it/). The original
+`/sites/eyeball/` URL redirects there, preserving query parameters and fragments.
 The static game uses the shared Google tag on the production origin only.
 Compare `eyeball_round_start` and `eyeball_round_complete` by `play_mode` to
 see how many daily rounds, extra sets, replays and category quizzes players start and finish.

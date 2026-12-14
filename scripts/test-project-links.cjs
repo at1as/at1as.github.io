@@ -11,7 +11,7 @@ const pages = {
   'amtcalculator/': 5,
   'erdos/': 5,
   'erdos/trends/': 4,
-  'eyeball/': 1,
+  'eyeball-it/': 1,
   'fusion/': 3,
   'math-frontiers/': 5,
   'mediadatabase/output/': 1,
