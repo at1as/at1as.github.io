@@ -60,7 +60,7 @@ button svg {
 header { border-bottom: 1px solid #ffffff15 }
 .nav {
   width: min(1080px, 91%);
-  height: 88px;
+  height: 76px;
   margin: auto;
   display: flex;
   align-items: center;
@@ -73,7 +73,8 @@ header { border-bottom: 1px solid #ffffff15 }
   font-size: 24px;
   letter-spacing: -.055em;
 }
-.brand img { transform: rotate(-5deg) }
+#eyes { transform: rotate(-5deg); overflow: visible }
+#eyes > * { pointer-events: none }
 nav { gap: 32px }
 nav button, .quiet { color: #c1c2d3; font-size: 14px }
 nav button:hover, .quiet:hover { color: white }
@@ -181,6 +182,8 @@ em::after {
 #scene .handle { filter: drop-shadow(0 3px 5px #10111a40) }
 .turn-demo { opacity: 0 }
 @media (prefers-reduced-motion: no-preference) {
+  #eyes use { transition: transform .16s ease-out }
+  #eyes:hover use { transition-duration: .065s }
   .turn-demo { animation: rotate-tile 1.65s ease-in-out }
   @keyframes rotate-tile {
     0%, 12% { transform: translateX(194px); opacity: 1 }
@@ -343,9 +346,9 @@ dialog strong { color: var(--text) }
 .icon { width: 45px; height: 36px; stroke: none; flex-shrink: 0 }
 
 @media (max-width: 760px) {
-  .nav { height: 74px }
+  .nav { height: 66px }
   .brand { font-size: 21px; gap: 9px }
-  .brand img { width: 48px; height: auto }
+  #eyes { width: 48px; height: auto }
   nav { gap: 0 }
   nav button { width: 42px }
   nav button span { display: none }
@@ -384,7 +387,7 @@ dialog strong { color: var(--text) }
 }
 @media (max-width: 375px) {
   .brand { font-size: 18px; gap: 6px }
-  .brand img { width: 40px }
+  #eyes { width: 40px }
   nav button { width: 36px }
   #status { font-size: 13px; gap: 9px }
   .primary, .secondary { padding: 0 15px }
@@ -392,7 +395,7 @@ dialog strong { color: var(--text) }
   #choices .icon { width: 36px; height: 32px }
 }
 @media (max-height: 800px) {
-  .nav { height: 70px }
+  .nav { height: 64px }
   main { margin-top: 26px }
   .heading { margin: 28px auto 22px }
   #instructions { margin-top: 12px }
@@ -401,7 +404,7 @@ dialog strong { color: var(--text) }
   #keys, #feedback:not(:empty) { margin-top: 19px }
 }
 @media (max-width: 480px) and (max-height: 680px) {
-  .nav { height: 58px }
+  .nav { height: 54px }
   main { margin-top: 15px }
   .heading { margin: 16px auto }
   #instructions { font-size: 15px; margin-top: 10px }

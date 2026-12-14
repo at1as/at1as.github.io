@@ -8,19 +8,36 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#10111a">
   <link rel="icon" type="image/svg+xml" href="eyes.svg">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
   <script defer src="../../assets/js/analytics.js"
           data-origin="https://www.jasonwillems.com" data-measurement-id="G-Q5N6H3PVG2"></script>
   <script type="module">
     if (location.protocol === 'https:') await import('../../assets/js/project-links.js');
   </script>
   <script defer src="challenges.js?v=6"></script>
-  <script defer src="game.js?v=5"></script>
+  <script defer src="game.js?v=6"></script>
 </head>
 <body>
   <header>
     <div class="nav">
-      <div class="brand"><img src="eyes.svg" alt="" width="62" height="49">Can You Eyeball It?</div>
+      <div class="brand">
+        <svg id="eyes" viewBox="0 0 72 55" width="62" height="49" aria-hidden="true">
+          <defs>
+            <g id="pupil">
+              <ellipse rx="7.5" ry="11" transform="rotate(13)" fill="#10111a"/>
+              <circle cx="-1.5" cy="-4.5" r="2.5" fill="white"/>
+            </g>
+          </defs>
+          <path d="m12 14-6-4m14 0-2-7M8 23l-6-1" fill="none" stroke="#ffd65c" stroke-width="3.3" stroke-linecap="round"/>
+          <g fill="#fcfbf5" stroke="#10111a" stroke-width="2.5">
+            <ellipse cx="29" cy="32" rx="16" ry="22" transform="rotate(15 29 32)"/>
+            <ellipse cx="53" cy="30" rx="16" ry="22" transform="rotate(12 53 30)"/>
+          </g>
+          <use href="#pupil" transform="translate(33 36)"/>
+          <use href="#pupil" transform="translate(58 34)"/>
+        </svg>
+        Can You Eyeball It?
+      </div>
       <nav aria-label="Game">
         <button data-action="library" aria-label="Challenge library">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>

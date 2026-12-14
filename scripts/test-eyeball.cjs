@@ -495,6 +495,33 @@ test('play five sets, practise, resume, replay and reload using only local files
   assert.deepEqual(errors, []);
 });
 
+test('the eyes track the mouse only inside the logo and respect reduced motion', async t => {
+  const { chromium } = require('playwright');
+  const browser = await chromium.launch({channel: 'chrome'});
+  t.after(() => browser.close());
+  const page = await browser.newPage({hasTouch: true, reducedMotion: 'no-preference'});
+  await page.goto(file);
+  const eyes = page.locator('#eyes');
+  const box = await eyes.boundingBox();
+  const look = async (x, y) => {
+    await page.mouse.move(box.x + box.width * x, box.y + box.height * y);
+    return eyes.evaluate(async svg => {
+      await Promise.all(svg.getAnimations({subtree: true}).map(a => a.finished));
+      return [...svg.querySelectorAll('use')].map(p => {
+        const {e, f} = p.getCTM();
+        return [e, f];
+      });
+    });
+  };
+  const rest = await look(2, .5);
+  const left = await look(.2, .2), right = await look(.85, .8);
+  assert.equal(left.length, 2);
+  left.forEach(([x, y], i) => assert.ok(x < right[i][0] && y < right[i][1]));
+  assert.deepEqual(await look(1.5, .5), rest);
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  assert.deepEqual(await look(.2, .2), rest);
+});
+
 test('GA4 runs only in production and counts plays separately from page views', async t => {
   const { chromium } = require('playwright');
   const browser = await chromium.launch({channel: 'chrome'});

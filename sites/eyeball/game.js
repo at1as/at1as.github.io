@@ -1,6 +1,30 @@
 (() => {
   const $ = id => document.getElementById(id);
   const scene = $('scene'), submit = $('submit'), controls = $('controls');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const eyes = $('eyes'), pupils = eyes.querySelectorAll('use');
+  const centres = eyes.querySelectorAll('ellipse[cx]');
+  function lookAtPointer(e) {
+    if (e.pointerType !== 'mouse' || reducedMotion.matches) return;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(eyes.getScreenCTM().inverse());
+    pupils.forEach((pupil, i) => {
+      const x = centres[i].cx.baseVal.value, y = centres[i].cy.baseVal.value;
+      // Keep each pupil inside its eye, even near the corners of the logo.
+      const dx = (p.x - x) / 26, dy = (p.y - y) / 22;
+      const d = Math.max(1, Math.hypot(dx, dy));
+      pupil.style.transform = `translate(${x + 5 * dx / d}px, ${y + 8 * dy / d}px)`;
+    });
+  }
+  function restEyes() {
+    pupils.forEach(pupil => pupil.style.removeProperty('transform'));
+  }
+  eyes.addEventListener('pointerenter', lookAtPointer);
+  eyes.addEventListener('pointermove', lookAtPointer);
+  eyes.addEventListener('pointerleave', restEyes);
+  eyes.addEventListener('pointercancel', restEyes);
+  window.addEventListener('blur', restEyes);
+  reducedMotion.addEventListener('change', restEyes);
+
   const {clamp} = Eyeball;
   const today = new Date();
   const day = (Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) - Date.UTC(2026, 11, 14)) / 86400000;
@@ -96,7 +120,7 @@
       ? `<g transform="translate(360 0) scale(${3.7 * k}) translate(-24 -20)">${q.icon}</g>`
       : q.draw(q.guess, !!q.result, k, q.reviewing ? 'review' : q.phase, performance.now() - started);
     scene.innerHTML = Eyeball.defs + content;
-    if (q.result && !q.reviewing && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (q.result && !q.reviewing && !reducedMotion.matches) {
       scene.querySelector('animateMotion')?.beginElement();
     }
   }
@@ -259,7 +283,7 @@
       tried.add(q.name);
       track('eyeball_challenge_complete', {challenge_name: q.name});
       if (!practice && index === cards.length - 1) track('eyeball_round_complete');
-      if (q.reveal && !matchMedia('(prefers-reduced-motion: reduce)').matches) return toggleReview();
+      if (q.reveal && !reducedMotion.matches) return toggleReview();
     }
     render();
   }
