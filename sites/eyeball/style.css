@@ -176,7 +176,10 @@ em::after {
 #scene { width: 100%; height: 100%; display: block; overflow: visible }
 #scene[tabindex] { touch-action: none; cursor: crosshair }
 #scene:focus:not(:focus-visible) { outline: none }
-#scene[data-axis="x"] { cursor: ew-resize }
+#scene[data-axis="x"], #scene[data-axis="speed"] { cursor: ew-resize }
+#scene[data-axis="order"] { cursor: default }
+#scene[data-axis="order"] rect { cursor: grab }
+#scene[data-axis="order"]:active { cursor: grabbing }
 #scene[data-axis="y"] { cursor: ns-resize }
 #scene[data-axis="tiles"] rect { cursor: pointer }
 #scene text { font-family: Inter, system-ui, sans-serif; font-weight: 650; letter-spacing: -.03em }

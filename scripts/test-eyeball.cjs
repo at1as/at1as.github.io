@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, '../sites/eyeball');
 const game = vm.runInNewContext(fs.readFileSync(path.join(root, 'challenges.js'), 'utf8') + '; Eyeball');
 const file = pathToFileURL(path.join(root, 'index.html')).href;
 const names = cards => cards.map(q => q.name);
-const cycle = day => [0, 1, 2, 3, 4].flatMap(set => game.round(day, set));
+const cycle = day => [0, 1, 2, 3, 4, 5].flatMap(set => game.round(day, set));
 const pickRow = async page => {
   for (let i = 0; i < 5; i++) {
     if (i) await page.keyboard.press('ArrowRight');
@@ -22,7 +22,7 @@ const invalid = /NaN|undefined|Infinity/;
 
 test('two-coordinate placement works without any render or size information', () => {
   const pins = cycle(0).filter(q => q.input === 'xy');
-  assert.deepEqual(names(pins).sort(), ['Find the centre', 'Intersection', 'Mental rotation', 'Reflection', 'Spot memory']);
+  assert.deepEqual(names(pins).sort(), ['Find the centre', 'Find the glow', 'Intersection', 'Mental rotation', 'Reflection', 'Spot memory']);
   for (const q of pins) {
     for (const y of [-72, 0, 72]) {
       const guess = q.seek(428, y);
@@ -36,22 +36,36 @@ test('two-coordinate placement works without any render or size information', ()
   }
 });
 
-test('daily sets are reproducible and every five sets cover the full library', () => {
+test('five categories per day, rotating the break and covering the full library in six rounds', () => {
   const combinations = new Set();
-  assert.equal(game.library.length, 25);
-  assert.deepEqual([...names(game.round(0, 1))].sort(), [...game.newest].sort());
+  assert.equal(game.library.length, 30);
+  const categoryOf = new Map(game.categories.flatMap(c => c.entries.map(([name]) => [name, c.name])));
+  const rests = [];
   for (let day = -30; day < 365; day++) {
     const daily = game.round(day, 0);
+    const active = new Set(names(daily).map(name => categoryOf.get(name)));
+    assert.equal(daily.length, 5);
+    assert.equal(active.size, 5);
+    rests.push(game.categories.find(c => !active.has(c.name)).name);
+    if (rests.length >= 6) assert.equal(new Set(rests.slice(-6)).size, 6);
+    if (day % 6 === 0) {
+      const block = Array.from({length: 6}, (_, i) => game.round(day + i, 0)).flat();
+      assert.equal(new Set(names(block)).size, 30);
+    }
     assert.equal(fingerprint(daily), fingerprint(game.round(day, 0)));
     combinations.add(names(daily).sort().join());
     const all = cycle(day);
-    assert.equal(new Set(names(all)).size, 25);
+    assert.equal(new Set(names(all)).size, 30);
     const tomorrow = names(game.round(day + 1, 0));
     assert.ok(names(daily).every(name => !tomorrow.includes(name)));
+    assert.ok(names(all.slice(5, 10)).some(name => !tomorrow.includes(name)));
+    for (let i = 0; i < 30; i += 5) {
+      assert.equal(new Set(names(all.slice(i, i + 5)).map(name => categoryOf.get(name))).size, 5);
+    }
     for (const q of all) {
       const guesses = q.input === 'pick' ? [q.move(q.initial, 1)] :
         q.input === 'tiles' ? [{picks: [0, 1, 2, 3, 4], cursor: -1}] : [q.initial];
-      if (q.seek && q.input !== 'tiles') guesses.push(q.seek(-100, -200), q.seek(820, 200));
+      if (q.seek && !['tiles', 'order'].includes(q.input)) guesses.push(q.seek(-100, -200), q.seek(820, 200));
       for (const guess of guesses) {
         const result = game.grade(q, guess);
         assert.ok(Number.isInteger(result.score) && result.score >= 0 && result.score <= 100, q.name);
@@ -77,7 +91,7 @@ test('known answers, units and partial credit', () => {
 
 test('the yellow dot stays trackable, with the same positions in the replay', () => {
   for (let day = 0; day < 24; day++) {
-    const q = cycle(day).find(card => card.input === 'pick');
+    const q = cycle(day).find(card => card.name === 'Follow the dot');
     const balls = (phase, elapsed) => {
       const svg = q.draw(0, phase === 'review', 1.7, phase, elapsed);
       return [...svg.matchAll(/<circle cx="([^"]+)" cy="([^"]+)" r="25.5" fill="([^"]+)"/g)]
@@ -108,7 +122,7 @@ test('the yellow dot stays trackable, with the same positions in the replay', ()
 });
 
 test('tile memory awards 20 points per match and only accepts five different tiles', () => {
-  const q = game.round(0, 1).find(q => q.input === 'tiles');
+  const q = cycle(0).find(q => q.input === 'tiles');
   const cells = [...q.draw(q.initial, false, 1, 'show').matchAll(/<rect [^>]*fill="([^"]+)"/g)];
   const lit = [], blank = [];
   cells.forEach(([, fill], i) => (fill === '#ffdb66' ? lit : blank).push(i));
@@ -157,6 +171,10 @@ async function readTarget(page, name) {
   return page.locator('#scene').evaluate((scene, name) => {
     const point = (x, y) => ({x, y});
     const dot = scene.querySelector('circle[fill="#ffdb66"]');
+    if (name === 'Find the glow') {
+      const glow = scene.querySelector('radialGradient');
+      return point(glow.cx.baseVal.value, glow.cy.baseVal.value);
+    }
     if (name === 'Mental rotation') {
       const tile = scene.querySelector('path[stroke="#9684ff"]').parentElement;
       const original = new DOMPoint(dot.cx.baseVal.value, dot.cy.baseVal.value);
@@ -211,7 +229,7 @@ test('pins follow both axes and score against the visible geometry on desktop an
     const board = page.locator('#scene');
     const pin = () => board.locator('circle[fill="#9684ff"]').evaluate(c =>
       ({x: c.cx.baseVal.value, y: c.cy.baseVal.value}));
-    for (const name of ['Intersection', 'Reflection', 'Spot memory', 'Find the centre', 'Mental rotation']) {
+    for (const name of ['Intersection', 'Reflection', 'Spot memory', 'Find the centre', 'Mental rotation', 'Find the glow']) {
       await page.click('nav [data-action=library]');
       await page.locator('#choices button').filter({hasText:name}).click();
       if (name === 'Spot memory') await page.click('#submit');
@@ -274,7 +292,7 @@ test('pins follow both axes and score against the visible geometry on desktop an
   }
 });
 
-test('the new challenges accept touch guesses matching the visible shapes and motion', async t => {
+test('the glass, wheel, gap, tiles and current accept touch guesses matching the visible board', async t => {
   const { chromium } = require('playwright');
   const browser = await chromium.launch({channel: 'chrome'});
   t.after(() => browser.close());
@@ -362,7 +380,133 @@ test('the new challenges accept touch guesses matching the visible shapes and mo
   await check();
 });
 
-test('play five sets, practise, resume, replay and reload using only local files', async t => {
+test('shade ordering credits each pair and a swap never mutates a previous guess', () => {
+  const q = cycle(0).find(card => card.input === 'order');
+  const sorted = {order: [0, 1, 2, 3, 4]};
+  const swapped = q.swap(sorted, 1, 2);
+  assert.equal(game.grade(q, sorted).score, 100);
+  const near = game.grade(q, swapped);
+  assert.equal(near.score, 90);
+  assert.equal(near.miss, 'Almost there!');
+  assert.match(near.detail, /^Two shades are out of place\./);
+  const partial = game.grade(q, {order: [0, 1, 3, 4, 2]});
+  assert.equal(partial.score, 80);
+  assert.match(partial.detail, /^Three shades are out of place\./);
+  const far = game.grade(q, q.swap(sorted, 0, 4));
+  assert.equal(far.score, 30);
+  assert.equal(far.miss, 'Two shades out of place');
+  assert.equal(game.grade(q, {order: [4, 3, 2, 1, 0]}).score, 0);
+  assert.equal(game.grade(q, q.select(q.select(swapped, 1), 2)).score, 100);
+});
+
+test('the shadow ends where the ray through the post meets the ground, in either direction', () => {
+  const directions = new Set();
+  for (let day = 0; day < 40; day++) {
+    const q = cycle(day).find(card => card.name === 'Cast the shadow');
+    for (const k of [1, 1.7]) {
+      const svg = q.draw(q.initial, false, k, 'guess');
+      const [, x, y] = svg.match(/<circle cx="([^"]+)" cy="([^"]+)" [^>]*fill="#ffdb66"/);
+      const [, post, ground, , top] = svg.match(/<path d="M([\d.]+) ([\d.]+)L([\d.]+) ([-\d.]+)" [^>]*stroke="#faf9ff"/);
+      const end = Number(x) + (post - x) * (ground - y) / (top - y);
+      directions.add(Math.sign(end - post));
+      assert.ok(end >= 64 && end <= 656);
+      assert.equal(game.grade(q, q.seek(end)).miss, 'Spot on!');
+      assert.equal(game.grade(q, q.seek(x)).miss, '100% too short');
+    }
+  }
+  assert.equal(directions.size, 2);
+});
+
+test('swap shades, spot the change and match observed speeds with touch and keyboard controls', async t => {
+  const { chromium } = require('playwright');
+  const browser = await chromium.launch({channel: 'chrome'});
+  t.after(() => browser.close());
+  const page = await browser.newPage({viewport: {width: 390, height: 844}, hasTouch: true, isMobile: true});
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.clock.install({time: new Date('2026-12-14T16:00:00Z')});
+  await page.clock.pauseAt(new Date('2026-12-14T16:00:10Z'));
+  await page.goto(file);
+  const scene = page.locator('#scene'), submit = page.locator('#submit');
+  const open = async name => {
+    await page.tap('nav [data-action=library]');
+    await page.locator('#choices button').filter({hasText: name}).tap();
+  };
+  await open('Order the shades');
+  const swatches = scene.locator(':scope > rect');
+  const colours = () => swatches.evaluateAll(nodes => nodes.map(el =>
+    getComputedStyle(el).fill.match(/\d+/g).reduce((s, n) => s + Number(n), 0)));
+  const initial = await colours();
+  assert.equal(new Set(initial).size, 5);
+  await swatches.first().dragTo(swatches.last());
+  const swapped = initial.slice();
+  [swapped[0], swapped[4]] = [swapped[4], swapped[0]];
+  assert.deepEqual(await colours(), swapped);
+  await page.keyboard.press('Space');
+  for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('Space');
+  assert.deepEqual(await colours(), initial);
+  const sorted = initial.slice().sort((a,b) => b - a);
+  for (const [i, shade] of sorted.entries()) {
+    const j = (await colours()).indexOf(shade);
+    if (i === j) continue;
+    await swatches.nth(j).tap();
+    await swatches.nth(i).tap();
+  }
+  assert.deepEqual(await colours(), sorted);
+  await submit.tap();
+  assert.equal(await page.innerText('#feedback b'), 'Spot on!');
+
+  await open('What changed?');
+  const shapes = () => scene.locator(':scope > g').evaluateAll(nodes => nodes.map(n => n.outerHTML));
+  await submit.tap();
+  const before = await shapes();
+  assert.equal(before.length, 8);
+  await page.clock.fastForward(2450);
+  assert.deepEqual(await shapes(), []);
+  await page.clock.fastForward(300);
+  const after = await shapes();
+  const changed = after.flatMap((shape, i) => shape === before[i] ? [] : [i]);
+  assert.equal(changed.length, 1);
+  assert.ok(await submit.isDisabled());
+  const tile = await scene.locator(':scope > rect').nth(changed[0]).boundingBox();
+  await page.touchscreen.tap(tile.x + tile.width / 2, tile.y + tile.height / 2);
+  await submit.tap();
+  assert.equal(await page.innerText('#feedback b'), 'Spot on!');
+  assert.deepEqual(await shapes(), before);
+  await page.clock.fastForward(2000);
+  assert.deepEqual(await shapes(), after);
+
+  await open('Match the speed');
+  const positions = () => scene.locator(':scope > circle').evaluateAll(nodes => nodes.map(n => n.cx.baseVal.value));
+  await submit.tap();
+  const [start, purple] = await positions();
+  await page.clock.fastForward(500);
+  const [yellow, moving] = await positions();
+  assert.ok(yellow > start && moving < purple);
+  const rate = 2 * (yellow - start);
+  const board = await scene.boundingBox();
+  await scene.tap({position: {x: (112 + 496 * (rate - 65) / 245) * board.width / 720, y: board.height * .7}});
+  assert.deepEqual(await positions(), [yellow, moving], 'adjusting speed must not jump the ball');
+  await page.clock.fastForward(500);
+  const [a, b] = await positions();
+  // A touch can land one slider step away on a narrow screen. Fine-tune
+  // that step with the keyboard and check that neither ball jumps.
+  const difference = 2 * ((a - yellow) - (moving - b));
+  assert.ok(Math.abs(difference) <= 1);
+  if (difference) await page.keyboard.press(difference > 0 ? 'ArrowRight' : 'ArrowLeft');
+  assert.deepEqual(await positions(), [a, b]);
+  await submit.tap();
+  const [u, v] = await positions();
+  assert.equal(u, v, 'both balls start the race together');
+  await page.clock.fastForward(2500);
+  const [left, right] = await positions();
+  assert.ok(Math.abs(left - right) < 5 && left > 620);
+  assert.match(await page.innerText('#instructions'), /100 \/ 100/);
+  assert.deepEqual(errors, []);
+});
+
+test('play six sets, practise, resume, replay and reload using only local files', async t => {
   const { chromium } = require('playwright');
   const browser = await chromium.launch({channel: 'chrome'});
   t.after(() => browser.close());
@@ -384,7 +528,7 @@ test('play five sets, practise, resume, replay and reload using only local files
   await page.mouse.move(x(.37), board.y + board.height / 2, {steps: 4});
   await page.mouse.up();
   await page.click('nav [data-action=library]');
-  assert.equal(await page.locator('#choices button').count(), 25);
+  assert.equal(await page.locator('#choices button').count(), 30);
   assert.equal(await page.locator('#choices .new').count(), 5);
   await page.locator('#choices button').filter({hasText: 'Angles'}).click();
   assert.equal(await page.innerText('#status [data-action=resume]'), 'Resume daily quiz');
@@ -405,15 +549,15 @@ test('play five sets, practise, resume, replay and reload using only local files
   await press('Escape');
   await page.clock.fastForward(2500);
   assert.equal(await submit.innerText(), 'Show me');
-  for (let set = 0; set < 5; set++) {
+  for (let set = 0; set < 6; set++) {
     const cards = game.round(0, set);
     for (const q of cards.slice(set === 0 ? 2 : 0)) {
       assert.equal(await prompt.innerText(), q.prompt.replace(/<\/?em>/g, ''));
-      if (q.flash || q.input === 'time') {
+      if (q.flash || q.input === 'time' || q.input === 'speed') {
         // Measure layout without the button's one-pixel hover transition.
         const before = await submit.evaluate(button => button.offsetTop);
         await submit.click();
-        await page.clock.fastForward(q.flash || q.target);
+        await page.clock.fastForward(q.flash || q.target || 1000);
         assert.equal(await submit.evaluate(button => button.offsetTop), before);
       }
       if (q.input === 'count') {
@@ -487,13 +631,13 @@ test('play five sets, practise, resume, replay and reload using only local files
       await page.getByRole('button', {name:'View daily results'}).click();
       assert.equal(await page.locator('#total em').innerText(), String(sum));
     }
-    if (set < 4) await page.click('[data-action=new]');
+    if (set < 5) await page.click('[data-action=new]');
   }
   await page.click('nav [data-action=library]');
-  assert.equal(await page.locator('#choices .check').count(), 25);
+  assert.equal(await page.locator('#choices .check').count(), 30);
   await press('Escape');
   await page.click('[data-action=retry]');
-  assert.equal(await prompt.innerText(), game.round(0, 4)[0].prompt.replace(/<\/?em>/g, ''));
+  assert.equal(await prompt.innerText(), game.round(0, 5)[0].prompt.replace(/<\/?em>/g, ''));
   await page.reload();
   assert.equal(await prompt.innerText(), 'Fill 37% of the rectangle');
   assert.equal(await page.locator('#status .score').innerText(), '0 pts');
@@ -507,6 +651,7 @@ test('each challenge belongs to exactly one quiz, in the order shown in the libr
   assert.equal(entries.length, game.library.length);
   assert.deepEqual(new Set(entries), new Set(game.library));
   for (const category of game.categories) {
+    assert.equal(category.entries.length, 5, category.name);
     assert.deepEqual(names(game.quiz(category)), category.entries.map(([name]) => name));
   }
 });
@@ -571,7 +716,7 @@ test('category quizzes keep their own score and place across practice and daily 
     else assert.equal(await page.innerText('#status .score'), '0 pts');
     for (const card of cards.slice(i === 0 ? 1 : 0)) {
       assert.ok((await page.innerText('#status')).includes(category.name));
-      if (card.flash || card.input === 'time') {
+      if (card.flash || card.input === 'time' || card.input === 'speed') {
         await submit.tap();
         await page.clock.fastForward(card.flash || 1800);
       }
@@ -687,9 +832,9 @@ test('GA4 runs only in production and counts plays separately from page views', 
     expected.push(['eyeball_round_start', context]);
     assert.deepEqual(await events(), expected);
     for (const card of game.round(0, set)) {
-      if (card.flash || card.input === 'time') {
+      if (card.flash || card.input === 'time' || card.input === 'speed') {
         await page.click('#submit');
-        await page.clock.fastForward(card.flash || card.target);
+        await page.clock.fastForward(card.flash || card.target || 1000);
       }
       if (card.input === 'pick') await page.keyboard.press('ArrowRight');
       if (card.input === 'tiles') await pickRow(page);

@@ -47,13 +47,13 @@
   // Keep the daily/extra round and each category's place for this page session.
   const quizzes = new Map();
   let mainRound, round, practice = null, q;
-  let pointer = null, started = 0, frame, timer, boardScale = 1;
+  let pointer = null, drag = null, started = 0, frame, timer, boardScale = 1;
   const total = () => round.cards.reduce((sum, card) => sum + (card.result?.score || 0), 0);
   const modalOpen = () => document.querySelector('dialog[open]');
   const isAiming = () => q?.phase === 'guess' && q.seek;
 
   function prepare(card) {
-    card.phase = card.flash || card.input === 'time' ? 'ready' : 'guess';
+    card.phase = card.flash || card.input === 'time' || card.input === 'speed' ? 'ready' : 'guess';
     card.guess = card.initial;
     return card;
   }
@@ -86,7 +86,7 @@
   }
   function showCurrent() {
     stopAnimation();
-    pointer = null;
+    pointer = drag = null;
     q = practice || round.cards[round.index];
     $('summary').hidden = !!q;
     $('game').hidden = !q;
@@ -138,7 +138,8 @@
     scene.setAttribute('viewBox', `0 ${-height / 2} 720 ${height}`);
     const content = q.phase === 'ready' && q.flash
       ? `<g transform="translate(360 0) scale(${3.7 * k}) translate(-24 -20)">${q.icon}</g>`
-      : q.draw(q.guess, !!q.result, k, q.reviewing ? 'review' : q.phase, performance.now() - started);
+      : q.draw(q.guess, !!q.result, k, q.reviewing ? 'review' : q.phase, performance.now() - started,
+        drag?.moving ? drag : null);
     scene.innerHTML = Eyeball.defs + content;
     if (q.result && !q.reviewing && !reducedMotion.matches) {
       scene.querySelector('animateMotion')?.beginElement();
@@ -176,9 +177,10 @@
     if (q.phase === 'show') return '';
     const adjust = q.phase === 'guess' && q.input !== 'time';
     const arrows = ['count', 'y'].includes(q.input) ? ['↑', '↓'] : ['xy', 'tiles'].includes(q.input) ? ['←','↑','↓','→'] : ['←','→'];
-    const verb = {pick: 'Select', tiles: 'Move', dial: 'Rotate'}[q.input] || 'Adjust';
+    const verb = {pick: 'Select', tiles: 'Move', order: 'Move', dial: 'Rotate'}[q.input] || 'Adjust';
     return (adjust ? `<span>${arrows.map(key).join('')} ${verb}</span>` : '') +
       (adjust && q.input === 'tiles' ? `<span>${key('Space')} Toggle</span>` : '') +
+      (adjust && q.input === 'order' ? `<span>${key('Space')} Pick / swap</span>` : '') +
       `<span>${key('Enter')} ${adjust ? 'Lock in' : q.phase === 'result' ? (practice ? 'Try again' : 'Continue') : q.phase === 'ready' ? 'Start' : q.action}</span>`;
   }
   function updateTiles() {
@@ -193,7 +195,7 @@
   function render() {
     $('status').innerHTML = status();
     const hint = q.phase === 'result' ? q.name + ' · ' + q.result.score + ' / 100 points'
-      : q.phase === 'show' || (q.phase === 'guess' && q.input === 'time') ? q.watch
+      : q.phase === 'show' || (q.phase === 'guess' && !q.flash && q.watch) ? q.watch
       : q.phase === 'guess' && q.flash ? q.recall : q.hint;
     // Keep the board still through a flash, timed input or animated reveal,
     // even when the hint wraps on a phone.
@@ -220,7 +222,9 @@
       scene.setAttribute('tabindex', '0');
       scene.removeAttribute('aria-hidden');
       scene.setAttribute('role', 'group');
-      scene.setAttribute('aria-label', hint + ' Use arrow keys to ' + (q.input === 'pick' ? 'select.' : 'adjust.'));
+      const keys = q.input === 'order' ? 'Use the arrow keys to move and Space to pick or swap shades.'
+        : 'Use arrow keys to ' + (q.input === 'pick' ? 'select.' : 'adjust.');
+      scene.setAttribute('aria-label', hint + ' ' + keys);
       scene.dataset.axis = q.input;
     } else {
       scene.removeAttribute('tabindex');
@@ -254,8 +258,15 @@
   }
   // Interrupting a reveal or clock restarts just that question, never the round.
   function interrupt() {
-    pointer = null;
+    pointer = drag = null;
     if (q?.reviewing) return toggleReview();
+    if (q?.input === 'speed' && q.phase === 'guess') {
+      stopAnimation();
+      q.phase = 'ready';
+      q.offset = 0;
+      return render();
+    }
+    if (q?.input === 'order') return draw();
     if (!q || !(q.phase === 'show' || (q.input === 'time' && q.phase === 'guess'))) return;
     stopAnimation();
     prepare(q);
@@ -289,11 +300,9 @@
         q.phase = 'guess';
       }
     } else {
-      pointer = null;
-      if (q.input === 'time') {
-        cancelAnimationFrame(frame);
-        q.guess = performance.now() - started;
-      }
+      pointer = drag = null;
+      cancelAnimationFrame(frame);
+      if (q.input === 'time') q.guess = performance.now() - started;
       const result = Eyeball.grade(q, q.guess);
       if (!result) {
         prepare(q);
@@ -421,10 +430,14 @@
     if (q.input === 'hue') controls.firstChild.style.background = Eyeball.hue(q.guess);
   });
 
+  function setGuess(value) {
+    q.changeSpeed?.(value, performance.now() - started);
+    q.guess = value;
+  }
   function place(x, y) {
     if (!Number.isFinite(x) || !Number.isFinite(y)) return;
     beginPlay();
-    q.guess = q.seek(x, y, scene.viewBox.baseVal.height / 2 - pinMargin, boardScale, q.guess);
+    setGuess(q.seek(x, y, scene.viewBox.baseVal.height / 2 - pinMargin, boardScale, q.guess));
     if (q.input === 'tiles') return updateTiles();
     if (q.input === 'pick') submit.disabled = false;
     draw();
@@ -433,6 +446,21 @@
     const matrix = scene.getScreenCTM();
     if (!matrix) return;
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix.inverse());
+    if (q.input === 'order') {
+      const i = q.seek(p.x);
+      if (e.type === 'pointerdown') {
+        if (p.x < 50 || p.x > 670 || p.y < -90 * boardScale || p.y > 60 * boardScale) return;
+        beginPlay();
+        drag = {from: i, start: p.x};
+      } else if (drag && e.type === 'pointermove') {
+        drag.x = p.x;
+        drag.moving = Math.abs(p.x - drag.start) > 8;
+      } else if (drag && e.type === 'pointerup') {
+        q.guess = drag.from === i ? q.select(q.guess, i) : q.swap(q.guess, drag.from, i);
+        drag = null;
+      }
+      return draw();
+    }
     place(p.x, p.y);
   }
   scene.addEventListener('pointerdown', e => {
@@ -452,7 +480,9 @@
     if (isAiming()) aim(e);
   });
   scene.addEventListener('lostpointercapture', e => {
-    if (e.pointerId === pointer) pointer = null;
+    if (e.pointerId !== pointer) return;
+    pointer = drag = null;
+    if (q?.input === 'order') draw();
   });
 
   function adjust(dx, dy) {
@@ -465,8 +495,8 @@
       return updateTiles();
     } else if (q.input === 'dial') {
       q.guess = q.move(q.guess, diff);
-    } else if (q.input === 'pick') {
-      q.guess = q.move(q.guess, Math.sign(diff));
+    } else if (q.input === 'pick' || q.input === 'order') {
+      q.guess = q.move(q.guess, Math.sign(diff), dy);
       submit.disabled = false;
     } else if (q.input === 'count' || q.input === 'hue') {
       const input = controls.querySelector('input');
@@ -475,7 +505,7 @@
     } else if (q.input === 'angle') {
       q.guess = clamp(q.guess + (-dx || -dy) * q.step, 0, 180);
     } else {
-      q.guess = clamp(q.guess + diff * (q.step || .0025), q.min || 0, q.max || 1);
+      setGuess(clamp(q.guess + diff * (q.step || .0025), q.min || 0, q.max || 1));
     }
     draw();
   }
@@ -484,9 +514,9 @@
     if (e.key === 'Enter' || e.key === ' ') {
       if (e.target.closest('button') && e.target !== submit) return;
       e.preventDefault();
-      if (e.key === ' ' && q.input === 'tiles' && q.phase === 'guess') {
+      if (e.key === ' ' && q.select && q.phase === 'guess') {
         if (!e.repeat) q.guess = q.select(q.guess);
-        return updateTiles();
+        return q.input === 'tiles' ? updateTiles() : draw();
       }
       if (!e.repeat) advance();
     } else if (e.key.startsWith('Arrow') && q.phase === 'guess' && q.input !== 'time') {

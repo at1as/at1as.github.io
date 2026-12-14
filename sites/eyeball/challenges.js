@@ -855,53 +855,281 @@ const Eyeball = (() => {
     };
   }
 
-  // Small illustrations are reused in the library, flash prompts and round recap.
-  const groups = [
-    [
-      ['Fill level', fill, rect(5, 12, 38, 16, dark, 2, grey) + rect(5, 12, 16, 16, violet, 2) + line(21, 9, 21, 31, white)],
-      ['Bisection', split, path('M4 15L14 12 25 5 43 9 39 28 19 34 4 25Z', 'none', 0, violet) + line(25, 4, 25, 35, white)],
-      ['Equal area', equal, rect(3, 12, 16, 16, yellow) + dot(34, 20, 10, violet)],
-      ['Find the centre', centre, dot(24, 20, 15, 'none', dark) + path('M9 20a15 15 0 0 1 26-10', yellow, 3.5) + dot(24, 20, 4, violet)],
-      ['Pour the water', pour, path('M5 7v25h11V7M24 7v25h19V7', grey, 2) + rect(7, 13, 7, 17, '#70dbff', 1) + rect(26, 23, 15, 7, violet, 1) + line(23, 22, 44, 22, white, 2)]
-    ], [
-      ['Angles', angle, path('M38 8L7 31H42', violet, 3.5) + dot(38, 8, 4, white) + path('M23 31Q23 25 20 22', yellow, 2)],
-      ['Reflection', mirror, line(29, 3, 19, 37, grey, 2, 'none', '4 4') + dot(12, 15, 6, yellow) + dot(36, 23, 6, violet)],
-      ['Line length', length, path('M6 12l10 6 9-12 15 10', yellow) + line(6, 29, 33, 29, violet) + dot(33, 29, 4, white)],
-      ['Mental rotation', rotation, path('M19 10l18 4-5 18-17-5Z', violet, 2.5, dark) + dot(24, 17, 3, yellow) + path('M8 21A17 17 0 0 1 26 4m-5-3 5 3-4 4', white, 2)],
-      ['Roll the wheel', wheel, line(4, 34, 44, 34, grey, 2) + dot(18, 20, 13, dark, violet, 3) + line(18, 20, 10, 10, yellow, 2) + dot(10, 10, 4, yellow) + path('M35 20h10m-5-5 5 5-5 5', white, 2)]
-    ], [
-      ['Spot memory', position, dot(23, 20, 14, 'none', violet, 2.5) + dot(23, 20, 7, violet) + dot(34, 10, 4, yellow)],
-      ['Colour recall', colour, dot(18, 23, 10, violet) + dot(30, 23, 10, '#79e1d4') + dot(24, 13, 10, yellow)],
-      ['Dot count', count, [[12,12],[23,17],[36,9],[34,26],[16,30],[6,22],[26,6]].map(([x,y],i) => dot(x,y,3.6,i%2?yellow:violet)).join('')],
-      ['True grey', contrast, rect(2, 10, 21, 21, '#080808', 3) + rect(25, 10, 21, 21, white, 3) + rect(9, 17, 7, 7, '#888') + rect(32, 17, 7, 7, '#888')],
-      ['Tile memory', pattern, Array.from({length: 20}, (_, i) => rect(5 + i % 5 * 8, 5 + Math.floor(i / 5) * 8, 6, 6, [1,5,9,12,17].includes(i) ? yellow : violet, 1.5)).join('')]
-    ], [
-      ['Stopwatch', stopwatch, path('M24 8V3m-4 0h8m6 9 3-3', white, 2.5) + dot(24, 22, 13, 'none', violet, 3) + path('M24 14v9l5 2', yellow, 2.5)],
-      ['Hidden motion', motion, path('M6 16h8M4 23h7M38 9v22', grey) + dot(23, 20, 8, violet) + path('M38 8v9l-9-4Z', yellow, 1, yellow)],
-      ['Rhythm', beat, [7,17,28,39].map((x,i) => line(x, [16,6,12,17][i], x, [24,34,28,23][i], i===1?yellow:violet, 5)).join('')],
-      ['Follow the dot', follow, path('M6 28Q24 34 32 12', grey, 2, 'none', '2 4') + dot(32, 12, 6, yellow) + dot(12, 11, 5, violet) + dot(38, 29, 5, violet)],
-      ['Find the current', current, path('M9 30L38 10m-12-1 12 1-3 12', yellow, 3) + [[8,17],[17,8],[25,31],[40,27],[12,9],[33,34]].map(p => dot(...p, 2.7, violet)).join('')]
-    ], [
-      ['Balance', balance, path('M24 24l-7 10h14Z', yellow, 1, yellow) + line(5, 21, 43, 21, white) + rect(8, 11, 8, 8, violet, 1) + rect(32, 4, 8, 15, violet, 1)],
-      ['Intersection', intersection, path('M5 9l15 13m23-13-15 13', yellow) + dot(24, 26, 5, violet)],
-      ['Colour match', gradient, [violet, '#c296cb', '#dbaba0', yellow].map((color, i) => rect(4+i*10, 16, 10, 14, color)).join('') + dot(19, 8, 4, white)],
-      ['One bounce', bounce, path('M4 6H44M4 34H44', grey, 2) + line(9, 23, 21, 6, yellow) + line(21, 6, 40, 34, violet, 2, 'none', '3 4') + dot(9, 23, 4, yellow)],
-      ['Fit the gap', gap, path('M12 12L19 5 30 6 36 16 28 21 16 19Z', 'none', 0, yellow) + path('M4 30h10m20 0h10', violet, 5) + path('M14 25v10m20-10v10', white, 2)]
-    ]
-  ];
+  function shades(rand) {
+    const tone = rand(0, 359), saturation = rand(42, 67);
+    const light = rand(54, 75), step = rand(30, 48) / 10;
+    const paint = rank => `hsl(${tone} ${saturation}% ${pretty(light - rank * step)}%)`;
+    const sorted = [0, 1, 2, 3, 4];
+    const inversions = order => order.reduce((sum, rank, i) =>
+      sum + order.slice(i + 1).filter(next => next < rank).length, 0);
+    // Start with a genuine mix, avoiding an almost sorted or reversed hand.
+    const order = shuffle(sorted.slice(), rand);
+    const errors = inversions(order);
+    if (errors < 3 || errors > 8) order.push(...order.splice(0, 2));
+    const x = i => 112 + i * 124;
+    function swap(g, a, b) {
+      const order = g.order.slice();
+      [order[a], order[b]] = [order[b], order[a]];
+      return {order, cursor: b, selected: -1};
+    }
+    return {
+      prompt: 'Order the <em>shades</em>',
+      hint: 'Arrange from lightest to darkest. Drag a shade or tap two to swap them.',
+      input: 'order', initial: {order, cursor: -1, selected: -1},
+      move: (g, dir) => ({...g, cursor: g.cursor < 0 ? (dir > 0 ? 0 : 4) : clamp(g.cursor + dir, 0, 4)}),
+      select(g, i = Math.max(0, g.cursor)) {
+        return g.selected < 0 ? {...g, cursor: i, selected: i} : swap(g, g.selected, i);
+      },
+      seek: u => clamp(Math.round((u - x(0)) / 124), 0, 4),
+      swap,
+      draw(g, solved, k, phase, elapsed, drag) {
+        if (solved) {
+          const gradient = sorted.map(i => `<stop offset="${i / 4}" stop-color="${paint(i)}"/>`).join('');
+          return label(360, -97 * k, 'Your order', white, 18 * k) +
+            g.order.map((rank, i) => rect(x(i) - 57, -81 * k, 114, 54 * k, paint(rank), 7 * k) +
+              label(x(i), -4 * k, rank + 1, rank === i ? mint : white, 18 * k)).join('') +
+            label(360, 34 * k, 'Lightest to darkest', mint, 18 * k) +
+            `<linearGradient id="correct-shades" x1="10%" x2="90%">${gradient}</linearGradient>` +
+            rect(55, 49 * k, 610, 62 * k, 'url(#correct-shades)', 8 * k);
+        }
+        const tile = (fill, cx, y, border) => rect(cx - 54, y, 108, 136 * k, fill, 12 * k, border, 3 * k);
+        const over = drag && this.seek(drag.x);
+        const tiles = g.order.map((rank, i) => {
+          const selected = drag ? i === over : g.selected === i;
+          const border = selected ? yellow : !drag && g.cursor === i ? white : 'none';
+          return tile(drag?.from === i ? dark : paint(rank), x(i), -84 * k, border) +
+            (selected ? dot(x(i), 66 * k, 4 * k, yellow) : '');
+        }).join('');
+        return tiles + label(115, 104 * k, 'Lightest', grey, 18 * k) +
+          label(605, 104 * k, 'Darkest', grey, 18 * k) +
+          path(`M205 ${98 * k}H515m-10-9 10 9-10 9`, grey, 2 * k) +
+          (drag ? tile(paint(g.order[drag.from]), clamp(drag.x, 66, 654), -99 * k, white) : '');
+      },
+      evaluate(g) {
+        const errors = inversions(g.order);
+        if (!errors) return [0, 'Spot on!', 'All five shades are in the right place.'];
+        // Score relative order, but describe the five positions visible on the board.
+        const misplaced = g.order.filter((rank, i) => rank !== i).length;
+        const count = {2: 'Two', 3: 'Three', 4: 'Four', 5: 'All five'}[misplaced];
+        const guide = 'The numbers show the correct order, from lightest to darkest.';
+        return errors <= 2
+          ? [errors, 'Almost there!', `${count} shades are out of place. ${guide}`]
+          : [errors, `${count} shades out of place`, guide];
+      },
+      score: errors => 100 - errors * 10
+    };
+  }
 
-  // One challenge per family. Step backwards so the first extra set on launch
-  // day previews the newest addition to each family.
-  const library = groups.flat();
-  // These quizzes group related skills independently of the daily rotation.
-  // The order here is also the order shown in the library and played in a quiz.
+  function glow(rand) {
+    const target = [rand(146, 574, 309, 411), rand(-68, 68)];
+    const [x, y] = target, radius = rand(154, 210);
+    const base = pointChallenge(target);
+    return {
+      ...base, half: 38,
+      prompt: 'Find the <em>glow</em>',
+      hint: 'Place the pin on the brightest part of the soft glow.',
+      review: ['Show original glow', 'Boost contrast'],
+      seek: (x, y, limit, k = 1) => [clamp(x, 48, 672), clamp(y, -110 * k, 110 * k)],
+      draw(g, solved, k, phase) {
+        const boosted = solved && phase !== 'review';
+        const colour = boosted ? '#fff1a9' : '#b4bbff';
+        const gradient = `<radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="${x}" cy="${y}" r="${radius}">` +
+          [1, .89, .51, .15, 0].map((opacity, i) =>
+            `<stop offset="${i / 4}" stop-color="${colour}" stop-opacity="${opacity * (boosted ? 1 : .17)}"/>`).join('') +
+          '</radialGradient>';
+        const h = Math.max(123 * k, Math.abs(g[1]) + 12 * k);
+        const field = fill => rect(24, -h, 672, h * 2, fill, 14 * k);
+        return gradient + field('#262943') + field('url(#glow)') +
+          pin(g, k, solved) + (solved ? comparePoints(g, target, k) : '');
+      },
+      evaluate(g) {
+        const [err, miss] = base.evaluate(g);
+        return [err, miss, 'The mint ring marks the brightest point. Toggle the contrast to compare.'];
+      }
+    };
+  }
+
+  function change(rand) {
+    const shapes = [
+      ['circle', dot(0, 0, 26, 'currentColor')],
+      ['square', rect(-23, -23, 46, 46, 'currentColor', 5)],
+      ['triangle', 'M0 -29L28 22H-28Z'],
+      ['star', 'M0 -30L9 -10 30 -9 14 6 18 28 0 17-18 28-14 6-30-9-9-10Z'],
+      ['cross', 'M-10 -27H10V-10H27V10H10V27H-10V10H-27V-10H-10Z'],
+      ['heart', 'M0 25C-58-10-18-40 0-17C18-40 58-10 0 25Z'],
+      ['diamond', 'M0 -30L25 0 0 30-25 0Z'],
+      ['crescent', 'M16 -24A28 28 0 1 0 16 24A26 26 0 0 1 16 -24Z'],
+      ['ring', dot(0, 0, 21, 'none', 'currentColor', 11)],
+      ['bolt', 'M4 -29H22L6-6H21L-14 30-6 6H-22Z']
+    ];
+    shuffle(shapes, rand);
+    const changed = rand(0, 7), colours = [yellow, violet, '#76d4ff', '#ff90ab'];
+    const cells = shapes.slice(0, 8).map((shape, i) => ({shape, colour: colours[i % 4]}));
+    shuffle(cells, rand);
+    const before = cells[changed].shape, after = shapes[8];
+    const flash = 2750, reveal = 2000;
+    return {
+      prompt: 'What <em>changed?</em>',
+      hint: 'Study eight shapes. After a short pause, one will change.',
+      watch: 'Remember the shapes in both rows.',
+      recall: 'Select the shape that changed.',
+      input: 'pick', initial: -1, flash, animate: true,
+      reveal, review: ['Replay change', 'Stop replay'],
+      seek: (x, y) => clamp(Math.floor((x - 76) / 142), 0, 3) + (y < 0 ? 0 : 4),
+      move(g, dir, dy) {
+        if (g < 0) return dir > 0 ? 0 : 7;
+        return (g + (dy ? 4 : dir) + 8) % 8;
+      },
+      draw(g, solved, k, phase, elapsed = 0) {
+        // A blank interval hides the transition so motion cannot give it away.
+        if (phase === 'show' && elapsed >= flash - 400) return '';
+        const original = phase === 'show' || (phase === 'review' && elapsed < reveal / 2);
+        const scale = Math.min(1.36, k);
+        return cells.map(({shape, colour}, i) => {
+          const x = 147 + i % 4 * 142, y = (i < 4 ? -60 : 60) * scale;
+          const [, art] = i === changed && !original ? after : shape;
+          const answer = solved && i === changed;
+          const border = answer ? mint : g === i ? white : '#393e58';
+          return rect(x - 60, y - 51 * scale, 120, 102 * scale, answer ? '#1f3841' : '#272a40', 12 * scale,
+            border, (answer || g === i ? 3 : 1.5) * k) +
+            `<g transform="translate(${x} ${y}) scale(${scale})" color="${colour}">` +
+            (art.startsWith('M') ? path(art, 'currentColor', 2, 'currentColor') : art) + '</g>';
+        }).join('');
+      },
+      evaluate(g) {
+        if (!cells[g]) return [NaN];
+        return [g === changed ? 0 : 1, 'Missed the change', `The ${before[0]} changed into a ${after[0]}. The mint outline shows where.`];
+      },
+      score: missed => missed ? 0 : 100
+    };
+  }
+
+  function speed(rand) {
+    const target = rand(128, 246), initial = target < 185 ? 264 : 100;
+    const min = 65, max = 310, reveal = 2500;
+    const left = 86, span = 548;
+    return {
+      prompt: 'Match the <em>speed</em>',
+      hint: 'The balls move in opposite directions. Make the purple one as fast as the yellow one.',
+      watch: 'Adjust the purple ball’s speed with the slider.',
+      input: 'speed', initial, min, max, half: target * .16, step: 1,
+      start: 'Start moving', animate: true, reveal, review: ['Race again', 'Stop replay'],
+      seek: x => Math.round(min + (max - min) * along(x, 112, 608)),
+      // Keep the moving ball at the same point when its speed changes.
+      changeSpeed(next, elapsed) {
+        this.offset = ((this.offset || 0) + (this.guess - next) * elapsed / 1000) % span;
+      },
+      draw(g, solved, k, phase, elapsed = 0) {
+        const seconds = phase === 'guess' ? elapsed / 1000 : 0;
+        const race = progress(phase, elapsed, reveal) * span / Math.max(g, target);
+        const lane = (y, colour, rate, reverse) => {
+          const start = reverse ? 47 + (this.offset || 0) : 107;
+          const distance = (span + start + seconds * rate) % span;
+          const x = left + (solved ? race * rate : reverse ? span - distance : distance);
+          const dir = reverse && !solved ? -1 : 1;
+          const track = line(left, y, left + span, y, dark, 5 * k);
+          const tail = !solved || phase === 'review'
+            ? line(x - dir * 27 * k, y, x - dir * 46 * k, y, colour, 3 * k) +
+              line(x - dir * 26 * k, y - 9 * k, x - dir * 36 * k, y - 9 * k, colour, 3 * k) : '';
+          return track + tail + dot(x, y, 16 * k, colour, ink, 2 * k);
+        };
+        if (solved) {
+          return line(left, -83 * k, left, 83 * k, grey, 2 * k, 'none', '6 7') +
+            line(left + span, -83 * k, left + span, 83 * k, mint, 4 * k) +
+            lane(-42 * k, yellow, target, false) + lane(42 * k, violet, g, true);
+        }
+        const knob = 112 + 496 * (g - min) / (max - min);
+        return lane(-85 * k, yellow, target, false) + lane(-9 * k, violet, g, true) +
+          line(112, 65 * k, 608, 65 * k, dark, 9 * k) +
+          line(112, 65 * k, knob, 65 * k, violet, 9 * k) + grip(knob, 65 * k, k) +
+          label(112, 112 * k, 'Slower', grey, 18 * k) + label(608, 112 * k, 'Faster', grey, 18 * k);
+      },
+      evaluate(g) {
+        const err = Math.abs(g - target);
+        return [err, `${percent(err / target)} too ${g > target ? 'fast' : 'slow'}`,
+          err === 0 ? 'A dead heat! Both balls crossed the line together.' :
+            `The purple ball moved at ${percent(g / target)} of the yellow ball’s speed.`];
+      }
+    };
+  }
+
+  function shadow(rand) {
+    const flip = rand(0, 1), at = x => flip ? 720 - x : x;
+    const lamp = rand(88, 148), post = rand(256, 342), end = rand(438, 630);
+    const floor = 80, top = rand(-92, -61);
+    // The lamp centre, top of the post and shadow tip lie on one ray.
+    const height = (floor - top) * (end - post) / (end - lamp);
+    const a = at(lamp), b = at(post), target = at(end), reveal = 1450;
+    const min = flip ? 64 : b, max = flip ? b : 656;
+    return {
+      prompt: 'Cast the <em>shadow</em>',
+      hint: 'The yellow light shines past the post. Drag the marker to the tip of its shadow.',
+      initial: at(post + 64), step: 1, min, max, half: 46,
+      seek: x => clamp(x, min, max),
+      reveal, review: ['Trace the ray again', 'Stop replay'],
+      draw(g, solved, k, phase, elapsed = 0) {
+        const y = floor * k, tip = y - height * k, source = top * k;
+        const t = progress(phase, elapsed, reveal);
+        const ray = solved ? line(a, source, a + t * (target - a), source + t * (y - source), mint, 3 * k) : '';
+        const sun = Array.from({length: 8}, (_, i) => {
+          const [dx, dy] = polar(i * 45, k);
+          return line(a + dx * 25, source + dy * 25, a + dx * 33, source + dy * 33, yellow, 3 * k);
+        }).join('') + dot(a, source, 16 * k, yellow);
+        return line(48, y, 672, y, grey, 5 * k) +
+          line(b, y, g, y, violet, 12 * k) +
+          line(b, y, b, tip, white, 9 * k) + dot(b, tip, 3 * k, ink) + ray + sun +
+          (solved ? line(g, y - 16 * k, g, y + 16 * k, white, 3 * k) +
+            line(b, y, target, y, mint, 5 * k) + dot(target, y, 9 * k, mint, ink, 2 * k)
+            : grip(g, y, k));
+      },
+      evaluate(g) {
+        const err = Math.abs(g - target);
+        return [err, `${percent(err / (end - post))} too ${Math.abs(g - b) < end - post ? 'short' : 'long'}`,
+          'The ray from the centre of the light just clears the post and meets the ground at the mint dot.'];
+      }
+    };
+  }
+
+  // Small illustrations are reused in the library, flash prompts and round recap.
+  const library = [
+    ['Fill level', fill, rect(5, 12, 38, 16, dark, 2, grey) + rect(5, 12, 16, 16, violet, 2) + line(21, 9, 21, 31, white)],
+    ['Bisection', split, path('M4 15L14 12 25 5 43 9 39 28 19 34 4 25Z', 'none', 0, violet) + line(25, 4, 25, 35, white)],
+    ['Equal area', equal, rect(3, 12, 16, 16, yellow) + dot(34, 20, 10, violet)],
+    ['Find the centre', centre, dot(24, 20, 15, 'none', dark) + path('M9 20a15 15 0 0 1 26-10', yellow, 3.5) + dot(24, 20, 4, violet)],
+    ['Pour the water', pour, path('M5 7v25h11V7M24 7v25h19V7', grey, 2) + rect(7, 13, 7, 17, '#70dbff', 1) + rect(26, 23, 15, 7, violet, 1) + line(23, 22, 44, 22, white, 2)],
+    ['Angles', angle, path('M38 8L7 31H42', violet, 3.5) + dot(38, 8, 4, white) + path('M23 31Q23 25 20 22', yellow, 2)],
+    ['Reflection', mirror, line(29, 3, 19, 37, grey, 2, 'none', '4 4') + dot(12, 15, 6, yellow) + dot(36, 23, 6, violet)],
+    ['Line length', length, path('M6 12l10 6 9-12 15 10', yellow) + line(6, 29, 33, 29, violet) + dot(33, 29, 4, white)],
+    ['Mental rotation', rotation, path('M19 10l18 4-5 18-17-5Z', violet, 2.5, dark) + dot(24, 17, 3, yellow) + path('M8 21A17 17 0 0 1 26 4m-5-3 5 3-4 4', white, 2)],
+    ['Roll the wheel', wheel, line(4, 34, 44, 34, grey, 2) + dot(18, 20, 13, dark, violet, 3) + line(18, 20, 10, 10, yellow, 2) + dot(10, 10, 4, yellow) + path('M35 20h10m-5-5 5 5-5 5', white, 2)],
+    ['Spot memory', position, dot(23, 20, 14, 'none', violet, 2.5) + dot(23, 20, 7, violet) + dot(34, 10, 4, yellow)],
+    ['Colour recall', colour, dot(18, 23, 10, violet) + dot(30, 23, 10, '#79e1d4') + dot(24, 13, 10, yellow)],
+    ['Dot count', count, [[12,12],[23,17],[36,9],[34,26],[16,30],[6,22],[26,6]].map(([x,y],i) => dot(x,y,3.6,i%2?yellow:violet)).join('')],
+    ['True grey', contrast, rect(2, 10, 21, 21, '#080808', 3) + rect(25, 10, 21, 21, white, 3) + rect(9, 17, 7, 7, '#888') + rect(32, 17, 7, 7, '#888')],
+    ['Tile memory', pattern, Array.from({length: 20}, (_, i) => rect(5 + i % 5 * 8, 5 + Math.floor(i / 5) * 8, 6, 6, [1,5,9,12,17].includes(i) ? yellow : violet, 1.5)).join('')],
+    ['Stopwatch', stopwatch, path('M24 8V3m-4 0h8m6 9 3-3', white, 2.5) + dot(24, 22, 13, 'none', violet, 3) + path('M24 14v9l5 2', yellow, 2.5)],
+    ['Hidden motion', motion, path('M6 16h8M4 23h7M38 9v22', grey) + dot(23, 20, 8, violet) + path('M38 8v9l-9-4Z', yellow, 1, yellow)],
+    ['Rhythm', beat, [7,17,28,39].map((x,i) => line(x, [16,6,12,17][i], x, [24,34,28,23][i], i===1?yellow:violet, 5)).join('')],
+    ['Follow the dot', follow, path('M6 28Q24 34 32 12', grey, 2, 'none', '2 4') + dot(32, 12, 6, yellow) + dot(12, 11, 5, violet) + dot(38, 29, 5, violet)],
+    ['Find the current', current, path('M9 30L38 10m-12-1 12 1-3 12', yellow, 3) + [[8,17],[17,8],[25,31],[40,27],[12,9],[33,34]].map(p => dot(...p, 2.7, violet)).join('')],
+    ['Balance', balance, path('M24 24l-7 10h14Z', yellow, 1, yellow) + line(5, 21, 43, 21, white) + rect(8, 11, 8, 8, violet, 1) + rect(32, 4, 8, 15, violet, 1)],
+    ['Intersection', intersection, path('M5 9l15 13m23-13-15 13', yellow) + dot(24, 26, 5, violet)],
+    ['Colour match', gradient, [violet, '#c296cb', '#dbaba0', yellow].map((color, i) => rect(4+i*10, 16, 10, 14, color)).join('') + dot(19, 8, 4, white)],
+    ['One bounce', bounce, path('M4 6H44M4 34H44', grey, 2) + line(9, 23, 21, 6, yellow) + line(21, 6, 40, 34, violet, 2, 'none', '3 4') + dot(9, 23, 4, yellow)],
+    ['Fit the gap', gap, path('M12 12L19 5 30 6 36 16 28 21 16 19Z', 'none', 0, yellow) + path('M4 30h10m20 0h10', violet, 5) + path('M14 25v10m20-10v10', white, 2)],
+    ['Order the shades', shades, ['#dcd5ff', '#bcb0ff', '#9986f8', '#7967d8', '#5846a4'].map((fill, i) => rect(3 + i * 8.5, 9, 7, 22, fill, 2)).join('')],
+    ['Find the glow', glow, [17, 13, 9, 5].map((r, i) => dot(24, 20, r, ['#393557', '#564e89', violet, yellow][i])).join('')],
+    ['What changed?', change, dot(12, 20, 8, yellow) + path('M23 20h6m-4-4 4 4-4 4', white, 2) + path('M39 11l8 16H31Z', 'none', 0, violet)],
+    ['Match the speed', speed, path('M5 12H21M28 28H43', grey, 2.5) + dot(31, 12, 7, yellow) + dot(17, 28, 7, violet)],
+    ['Cast the shadow', shadow, dot(8, 7, 5, yellow) + line(24, 18, 24, 32, white, 3) + line(5, 33, 24, 33, grey, 2) + line(24, 33, 44, 33, violet, 4) + line(13, 11, 44, 33, yellow, 1.6, 'none', '3 4')]
+  ];
   const categories = [
     ['Size & proportion', [fill, length, equal, split, gap]],
     ['Geometry', [angle, centre, mirror, intersection, rotation]],
-    ['Colour & contrast', [gradient, contrast, colour]],
-    ['Memory & attention', [position, count, pattern, follow]],
-    ['Time & motion', [stopwatch, beat, motion, current]],
-    ['Physics', [balance, pour, wheel, bounce]]
+    ['Colour & contrast', [gradient, contrast, colour, shades, glow]],
+    ['Memory & attention', [position, count, pattern, follow, change]],
+    ['Time & motion', [stopwatch, beat, motion, current, speed]],
+    ['Physics', [balance, pour, wheel, bounce, shadow]]
   ].map(([name, types]) => ({
     name, entries: types.map(type => library.find(([, build]) => build === type))
   }));
@@ -919,22 +1147,40 @@ const Eyeball = (() => {
     const [name, build, icon] = entry;
     return {name, icon, input: 'x', initial: 0, ...build(rand)};
   }
-  function round(day, set) {
-    const rand = random(173 + day * 2654435761 + set * 1597334677);
-    const size = groups[0].length;
-    const cycleStart = day + size * Math.floor(set / size);
-    const cards = groups.map((group, i) => {
-      // Advance families at different intervals so the same five don't always
-      // appear together. Keep this offset fixed within each cycle.
-      const offset = Math.floor(cycleStart / (size + i));
-      const sequence = -(day + set + offset);
-      return create(group[(sequence % size + size) % size], rand);
-    });
-    for (let i = cards.length - 1; i > 0 && (day || set); i--) {
+  function shuffle(cards, rand) {
+    for (let i = cards.length - 1; i > 0; i--) {
       const j = rand(0, i);
       [cards[i], cards[j]] = [cards[j], cards[i]];
     }
     return cards;
+  }
+  function round(day, set) {
+    const rand = random(173 + day * 2654435761 + set * 1597334677);
+    const mod = (n, size) => (n % size + size) % size;
+    const size = categories.length;
+    const cycle = Math.floor(day / size), today = mod(day, size);
+    const rotation = random(cycle * 2654435761);
+    const batch = Math.floor(set / size), slot = set % size;
+    const extra = random(day * 1597334677 + batch * 2654435761);
+    const cards = [];
+    categories.forEach(({entries}, i) => {
+      // Colour sits out on day zero, preserving the original opening five.
+      const rest = mod(2 - i, size);
+      const turn = today - Number(today > rest);
+      // Each category cycles through all five entries. Stagger the starting
+      // points between six-day blocks without repeating a type on adjacent days.
+      const offset = cycle === 0 ? 0 : cycle + rotation(0, 1);
+      const daily = today === rest ? null : entries[mod(-turn - offset, entries.length)];
+
+      // Shuffle the remaining types and rotate the break in reverse so
+      // the first extra round can't be tomorrow's lineup.
+      const deck = batch ? entries.slice() : entries.filter(entry => entry !== daily);
+      shuffle(deck, extra);
+      if (!batch && daily) deck.unshift(daily);
+      deck.splice(mod(today - rest, size), 0, null);
+      if (deck[slot]) cards.push(create(deck[slot], rand));
+    });
+    return day || set ? shuffle(cards, rand) : cards;
   }
   const freshRandom = () => random(Math.floor(Math.random() * 4294967296));
   function practise(index) {
@@ -962,6 +1208,6 @@ const Eyeball = (() => {
     <rect width="20" height="20" fill="#8871fa"/>
     <path d="M-5 5L5 -5M-5 25L25 -5M15 25L25 15" stroke="#a390ff" stroke-width="7" opacity=".65"/>
     </pattern></defs>`;
-  const newest = groups.map(group => group.at(-1)[0]);
+  const newest = library.slice(-5).map(([name]) => name);
   return {library, newest, categories, round, practise, quiz, grade, clamp, defs, hue};
 })();
