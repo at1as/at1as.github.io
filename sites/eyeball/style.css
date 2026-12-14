@@ -60,7 +60,7 @@ button svg {
 header { border-bottom: 1px solid #ffffff15 }
 .nav {
   width: min(1080px, 91%);
-  height: 76px;
+  height: 72px;
   margin: auto;
   display: flex;
   align-items: center;
@@ -379,7 +379,7 @@ dialog strong { color: var(--text) }
 .icon { width: 45px; height: 36px; stroke: none; flex-shrink: 0 }
 
 @media (max-width: 760px) {
-  .nav { height: 66px }
+  .nav { height: 62px }
   .brand { font-size: 21px; gap: 9px }
   #eyes { width: 48px; height: auto }
   nav { gap: 0 }
@@ -445,7 +445,7 @@ dialog strong { color: var(--text) }
   #choices .icon { width: 36px; height: 32px }
 }
 @media (max-height: 800px) {
-  .nav { height: 64px }
+  .nav { height: 60px }
   main { margin-top: 26px }
   .heading { margin: 28px auto 22px }
   #instructions { margin-top: 12px }
@@ -454,7 +454,7 @@ dialog strong { color: var(--text) }
   #keys, #feedback:not(:empty) { margin-top: 19px }
 }
 @media (max-width: 480px) and (max-height: 680px) {
-  .nav { height: 54px }
+  .nav { height: 50px }
   main { margin-top: 15px }
   .heading { margin: 16px auto }
   #instructions { font-size: 15px; margin-top: 10px }
