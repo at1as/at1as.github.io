@@ -1,0 +1,469 @@
+// Every board is 720 drawing units wide with its horizontal centreline at y = 0.
+// k scales small controls on narrow screens. Guesses stay in the same units on resize.
+const Eyeball = (() => {
+  const white = '#faf9ff', violet = '#9684ff', yellow = '#ffdb66', mint = '#60efbd';
+  const grey = '#9699b4', dark = '#383c55', ink = '#191a2a', stripes = 'url(#stripes)';
+  const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+  const deg = Math.PI / 180;
+  const pretty = (n, places = 1) => Number(n.toFixed(places));
+  const rect = (x, y, w, h, fill, r = 0, outline = 'none', width = 2) =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${outline}" stroke-width="${width}"/>`;
+  const dot = (x, y, r, fill, outline = 'none', width = 2) =>
+    `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${outline}" stroke-width="${width}"/>`;
+  const path = (d, stroke, width = 3, fill = 'none', dash = '') =>
+    `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${dash || 'none'}"/>`;
+  const line = (x, y, u, v, ...style) => path(`M${x} ${y}L${u} ${v}`, ...style);
+  const label = (x, y, text, color, size) =>
+    `<text x="${x}" y="${y}" text-anchor="middle" fill="${color}" font-size="${size}">${text}</text>`;
+  function grip(x, y, k) {
+    return `<g class="handle" transform="translate(${x} ${y}) scale(${k})">` +
+      dot(0, 0, 22, white) + path('M-5 -5l-5 5 5 5M5 -5l5 5-5 5', ink, 2.8) + '</g>';
+  }
+  const marker = (x, y, h, k) => line(x, y - h, x, y + h, mint, 3.5 * k, 'none', '8 7');
+  function divider(x, h, k, solved) {
+    return line(x, -h, x, h, white, 4 * k) + (solved ? '' : grip(x, 0, k));
+  }
+  function pin([x, y], k, solved) {
+    return dot(x, y, 13 * k, violet, white, 3 * k) + dot(x, y, 3 * k, white) +
+      (solved ? '' : dot(x, y, 20 * k, 'none', '#ffffff50', 1.5 * k));
+  }
+  function comparePoints(guess, target, k) {
+    return line(...guess, ...target, mint, 2.5 * k, 'none', '5 6') +
+      dot(...target, 17 * k, 'none', mint, 3 * k) + dot(...target, 5 * k, mint);
+  }
+  const along = (x, left, right) => clamp((x - left) / (right - left), 0, 1);
+  const percent = (v) => pretty(v * 100) + '%';
+  const seconds = (ms) => (ms / 1000).toFixed(2) + ' s';
+  const pointsOff = (err) => `${pretty(err * 100)} percentage point${pretty(err * 100) === 1 ? '' : 's'} off`;
+  function proportion(guess, target) {
+    const err = Math.abs(guess - target);
+    return [err, pointsOff(err), `You chose ${percent(guess)}. The target was ${percent(target)}.`];
+  }
+  function pointChallenge(target) {
+    return {
+      input: 'xy', initial: [360, 0], half: 48,
+      // Every generated target fits within ±125, even before the first layout.
+      seek(x, y, limit) {
+        const maxY = Number.isFinite(limit) ? Math.max(125, limit) : 125;
+        return [clamp(x, 32, 688), clamp(y, -maxY, maxY)];
+      },
+      evaluate(guess) {
+        const dist = Math.hypot(guess[0] - target[0], guess[1] - target[1]);
+        return [dist, `Off by ${percent(dist / 720)} of the board width`, 'Your pin is purple. The mint ring marks the target.'];
+      }
+    };
+  }
+  function fill(rand) {
+    const target = rand(18, 82, 45, 55) / 100;
+    return {
+      prompt: `Fill <em>${percent(target)}</em> of the rectangle`,
+      hint: 'Drag the divider to adjust the purple area.',
+      initial: target < .5 ? .56 : .32, half: .075,
+      seek: x => along(x, 64, 656),
+      draw(g, solved, k) {
+        const h = 77 * k, x = 64 + 592 * g;
+        return `<clipPath id="frame">${rect(64, -h, 592, 2 * h, white, 12 * k)}</clipPath>` +
+          rect(64, -h, 592, 2 * h, '#35394f', 12 * k) +
+          `<g clip-path="url(#frame)">${rect(64, -h, 592 * g, 2 * h, stripes)}</g>` +
+          rect(64, -h, 592, 2 * h, 'none', 12 * k, '#a8adc7', 2.2 * k) +
+          divider(x, h + 15 * k, k, solved) +
+          (solved ? marker(64 + 592 * target, 0, h + 23 * k, k) : '');
+      },
+      evaluate: g => proportion(g, target)
+    };
+  }
+
+  function angle(rand) {
+    const target = rand(22, 158, 84, 96);
+    return {
+      prompt: `Set the angle to <em>${target}°</em>`,
+      hint: 'Drag the white dot to rotate the purple arm.',
+      initial: target < 85 ? 115 : 50, half: 13, step: .5, input: 'angle',
+      seek: (x, y) => y > 100 ? (x > 360 ? 0 : 180) : Math.atan2(100 - y, x - 360) / deg,
+      draw(g, solved, k) {
+        const end = (a, r) => [360 + r * Math.cos(a * deg), 100 - r * Math.sin(a * deg)];
+        const [x, y] = end(g, 202);
+        return path(`M360 100h84A84 84 0 0 0 ${end(g, 84)}Z`, 'none', 0, '#9583ff44') +
+          path(`M444 100A84 84 0 0 0 ${end(g, 84)}`, violet, 3 * k) +
+          line(360, 100, 594, 100, grey, 6 * k) +
+          line(360, 100, x, y, violet, 7 * k) + dot(360, 100, 8 * k, white) +
+          dot(x, y, 13 * k, white, violet, 4) +
+          (solved ? line(360, 100, ...end(target, 225), mint, 4 * k, 'none', '8 7') : '');
+      },
+      evaluate(g) {
+        const err = Math.abs(g - target);
+        return [err, pretty(err) + '° off', `Your angle was ${pretty(g)}°. The target was ${target}°.`];
+      }
+    };
+  }
+
+  function position(rand) {
+    const target = [rand(92, 628, 300, 420), rand(-100, 100)];
+    return {
+      ...pointChallenge(target),
+      prompt: 'Remember the <em>spot</em>',
+      hint: 'A dot will appear for two seconds. Remember its position.',
+      watch: 'Keep your eye on the dot.',
+      recall: 'Place the pin where you saw the yellow dot.',
+      flash: 2000,
+      draw(g, solved, k, phase) {
+        if (phase === 'show') return dot(...target, 12 * k, yellow);
+        return pin(g, k, solved) + (solved ? comparePoints(g, target, k) : '');
+      }
+    };
+  }
+
+  function stopwatch(rand) {
+    const target = 100 * rand(32, 76, 49, 51);
+    return {
+      prompt: `Stop at <em>${target / 1000} seconds</em>`,
+      hint: 'Start the clock, then stop it by feel.',
+      watch: 'Stop the clock when you think the time is up.',
+      input: 'time', action: 'Stop clock', start: 'Start clock', half: 650, target,
+      draw(g, solved, k, phase) {
+        const face = phase === 'guess' ? '• • •' : solved ? seconds(g) : '0.00 s';
+        return `<g transform="translate(360 5) scale(${k})">` +
+          path('M0 -88v-13m-12 0h24M61 -61l12 -13', grey, 8) +
+          dot(0, 0, 87, '#24263a', violet, 6) +
+          Array.from({length: 12}, (_, i) => `<path d="M0 -70v7" stroke="${grey}" stroke-width="3" stroke-linecap="round" transform="rotate(${30 * i})"/>`).join('') +
+          label(0, 10, face, solved ? mint : white, 30) + '</g>';
+      }
+    };
+  }
+
+  function balance(rand) {
+    // The beam is weightless. Each square has the same mass.
+    const columns = [rand(1, 2), rand(4, 6), rand(8, 10), rand(12, 13)];
+    const stacks = [1, 1, rand(1, 2), rand(3, 4)];
+    if (rand(0, 1)) stacks.reverse();
+    const mass = stacks.reduce((a, b) => a + b);
+    const target = columns.reduce((sum, col, i) => sum + col * stacks[i], 0) / mass / 14;
+    const at = t => 80 + t * 560;
+    return {
+      prompt: 'Find the <em>balance point</em>',
+      hint: 'Slide the support. Each block weighs the same and the beam is weightless.',
+      initial: .5, half: .078, seek: x => along(x, 80, 640),
+      draw(g, solved, k) {
+        const blocks = stacks.map((count, i) => Array.from({length: count}, (_, j) =>
+          rect(at(columns[i] / 14) - 17, -2 - 36 * j, 34, 34, stripes, 5, '#b8afff')).join('')).join('');
+        return blocks + rect(80, 34, 560, 10, grey, 5) +
+          path(`M${at(g)} 46l${-36 * k} ${56 * k}h${72 * k}Z`, white, 4, dark) +
+          (solved ? marker(at(target), 0, 125 * k, k) : grip(at(g), 46 + 42 * k, k * .84));
+      },
+      evaluate(g) {
+        const err = Math.abs(g - target);
+        return [err, `Off by ${percent(err)} of the beam`, `Your support was at ${percent(g)}. It balances at ${percent(target)}.`];
+      }
+    };
+  }
+
+  function split(rand) {
+    // Integrate a piecewise linear height profile. Each segment is a trapezoid.
+    const top = [rand(28, 38), rand(40, 59), rand(75, 105), rand(65, 90), rand(88, 115), rand(55, 82)];
+    const bottom = [rand(18, 38), rand(30, 60), rand(38, 60), rand(84, 105), rand(55, 87), rand(78, 104)];
+    if (rand(0, 1)) { top.reverse(); bottom.reverse(); }
+    const height = top.map((n, i) => n + bottom[i]);
+    function area(t) {
+      let sum = 0;
+      for (let i = 0; i < 5; i++) {
+        const f = clamp(t * 5 - i, 0, 1);
+        sum += f * (height[i] + f * (height[i + 1] - height[i]) / 2);
+      }
+      return sum;
+    }
+    const total = area(1);
+    let low = 0, high = 1;
+    for (let i = 0; i < 30; i++) {
+      const mid = (low + high) / 2;
+      if (area(mid) < total / 2) low = mid;
+      else high = mid;
+    }
+    return {
+      prompt: 'Cut the shape <em>in half</em>',
+      hint: 'Drag the divider until both sides have the same area.',
+      initial: .35, half: .085, seek: x => along(x, 90, 630),
+      draw(g, solved, k) {
+        const outline = 'M' + top.map((n, i) => [90 + i * 108, -n * k])
+          .concat(bottom.map((n, i) => [90 + i * 108, n * k]).reverse()).join('L') + 'Z';
+        return `<clipPath id="shape"><path d="${outline}"/></clipPath>` +
+          path(outline, 'none', 0, dark) +
+          `<g clip-path="url(#shape)">${rect(90, -120 * k, 540 * g, 240 * k, stripes)}</g>` +
+          path(outline, '#c3c6de', 2 * k) + divider(90 + 540 * g, 120 * k, k, solved) +
+          (solved ? marker(90 + 540 * low, 0, 126 * k, k) : '');
+      },
+      evaluate(g) {
+        const left = area(g) / total, err = Math.abs(left - .5);
+        return [err, pointsOff(err), `Your split was ${percent(left)} to ${percent(1 - left)}. The goal was 50/50.`];
+      }
+    };
+  }
+
+  function mirror(rand) {
+    const slope = rand(-55, 55, -17, 17) / 100;
+    const distance = rand(100, 178);
+    const offset = rand(-23, 23);
+    const source = [360 + slope * offset - distance, offset + slope * distance];
+    const target = [360 + slope * offset + distance, offset - slope * distance];
+    return {
+      ...pointChallenge(target), initial: [575, 0],
+      prompt: 'Mirror the <em>yellow dot</em>',
+      hint: 'Place its reflection across the dashed line.',
+      draw(g, solved, k) {
+        return line(360 - slope * 132 * k, -132 * k, 360 + slope * 132 * k, 132 * k, grey, 3 * k, 'none', '9 10') +
+          dot(...source, 13 * k, yellow) + pin(g, k, solved) +
+          (solved ? line(...source, ...target, mint, 2 * k, 'none', '5 6') + comparePoints(g, target, k) : '');
+      }
+    };
+  }
+
+  const hue = n => `hsl(${n} 87% 60%)`;
+  function colour(rand) {
+    const target = rand(0, 359, 165, 215);
+    return {
+      prompt: 'Remember the <em>colour</em>',
+      hint: 'Study a colour for three seconds, then recreate it.',
+      watch: 'Remember this shade.',
+      recall: 'Move the slider to match the colour you saw.',
+      input: 'hue', initial: 190, half: 25, flash: 3000,
+      draw(g, solved, k, phase) {
+        if (phase === 'show') return rect(225, -90 * k, 270, 150 * k, hue(target), 16 * k);
+        if (!solved) return '';
+        return [g, target].map((n, i) => rect(94 + 276 * i, -92 * k, 256, 145 * k, hue(n), 14 * k) +
+          label(222 + 276 * i, 93 * k, i ? 'Target' : 'Your guess', i ? mint : white, 19 * k)).join('');
+      },
+      evaluate(g) {
+        const diff = Math.abs(g - target), err = Math.min(diff, 360 - diff);
+        return [err, `${err}° off on the colour wheel`, `Your hue was ${g}°. The target hue was ${target}°.`];
+      }
+    };
+  }
+
+  function motion(rand) {
+    const target = rand(235, 395) * 10;
+    const vanish = rand(38, 57) / 100;
+    const at = t => 82 + 548 * t / target;
+    return {
+      prompt: 'Predict the <em>finish</em>',
+      hint: 'The ball will disappear. Stop it when it would reach the flag.',
+      watch: 'The ball keeps moving at the same speed.',
+      input: 'time', start: 'Start moving', action: 'Stop ball', half: target * .105, target,
+      animate: true,
+      draw(g, solved, k, phase) {
+        return line(82, 0, 630, 0, dark, 4 * k) +
+          line(630, -75 * k, 630, 34 * k, solved ? mint : white, 3 * k) +
+          path(`M630 ${-75 * k}l${-38 * k} ${15 * k}l${38 * k} ${15 * k}Z`, yellow, 2, yellow) +
+          (solved || g < vanish * target ? dot(Math.min(680, at(g)), 0, 16 * k, violet, white, 3) : '') +
+          (solved && at(g) > 680 ? label(680, 58 * k, '→', white, 26 * k) : '');
+      }
+    };
+  }
+
+  function intersection(rand) {
+    const target = [rand(255, 465), rand(-70, 70, -16, 16)];
+    const left = [72, rand(-112, -84)], right = [648, rand(-112, -84)];
+    if (target[1] < 0) { left[1] *= -1; right[1] *= -1; }
+    return {
+      ...pointChallenge(target),
+      prompt: 'Where do the lines <em>meet?</em>',
+      hint: 'Imagine both lines continuing. Place a pin at the crossing.',
+      draw(g, solved, k) {
+        return [left, right].map(([x, y]) => {
+          const end = [x + .43 * (target[0] - x), y + .43 * (target[1] - y)];
+          return line(x, y, ...end, yellow, 5 * k) +
+            (solved ? line(...end, ...target, mint, 3 * k, 'none', '7 8') : '');
+        }).join('') + pin(g, k, solved) + (solved ? comparePoints(g, target, k) : '');
+      }
+    };
+  }
+
+  function equal(rand) {
+    const side = rand(95, 170), radius = side / Math.sqrt(Math.PI);
+    return {
+      prompt: 'Match the <em>areas</em>',
+      hint: 'Resize the circle until it covers as much area as the square.',
+      initial: side > 125 ? 46 : 105, half: .22, step: .5, min: 18, max: 125,
+      seek: (x, y) => clamp(Math.hypot(x - 500, y), 18, 125),
+      draw(g, solved, k) {
+        return rect(210 - side / 2, -side / 2, side, side, yellow) +
+          dot(500, 0, g, stripes, white, 2 * k) +
+          (solved ? `<circle cx="500" r="${radius}" stroke="${mint}" stroke-width="${4 * k}" stroke-dasharray="8 6" fill="none"/>`
+            : grip(500 + g, 0, k * .85));
+      },
+      evaluate(g) {
+        const ratio = (g / radius) ** 2, err = Math.abs(1 - ratio);
+        return [err, `${percent(err)} off in area`, `Your circle covered ${percent(ratio)} of the square’s area.`];
+      }
+    };
+  }
+
+  function length(rand) {
+    const pts = [[0, 0]];
+    for (let i = 1; i <= 4; i++) pts.push([pts[i - 1][0] + rand(55, 103), (i % 2 ? -1 : 1) * rand(17, 58)]);
+    const offset = 360 - pts[4][0] / 2;
+    const target = pts.slice(1).reduce((sum, [x, y], i) => sum + Math.hypot(x - pts[i][0], y - pts[i][1]), 0);
+    return {
+      prompt: 'Straighten the <em>zigzag</em>',
+      hint: 'Make the straight line as long as all four yellow segments combined.',
+      initial: 260, half: 72, step: 1, min: 0, max: 600,
+      seek: x => clamp(x - 60, 0, 600),
+      draw(g, solved, k) {
+        const y = 77 * k;
+        return path('M' + pts.map(([x, y]) => [offset + x, y - 63 * k]).join('L'), yellow, 6 * k) +
+          line(60, y, 60 + g, y, violet, 7 * k) + dot(60, y, 6 * k, white) +
+          (solved ? marker(60 + target, y, 31 * k, k) : grip(60 + g, y, k));
+      },
+      evaluate(g) {
+        const err = Math.abs(g - target);
+        return [err, `${percent(err / target)} ${g < target ? 'too short' : 'too long'}`, `Your line was ${percent(g / target)} of the zigzag’s length.`];
+      }
+    };
+  }
+
+  function count(rand) {
+    const target = rand(17, 54);
+    // Sample once per cell so the dots can't obscure one another.
+    const cells = Array.from({length: 72}, (_, i) => i);
+    const dots = Array.from({length: target}, () => {
+      const n = cells.splice(rand(0, cells.length - 1), 1)[0];
+      return [96 + n % 12 * 48 + rand(-10, 10), -100 + Math.floor(n / 12) * 40 + rand(-9, 9)];
+    });
+    return {
+      prompt: 'How many <em>dots?</em>',
+      hint: 'You’ll see a group of dots for one second.',
+      watch: 'Take it all in.',
+      recall: 'Estimate how many dots you just saw.',
+      input: 'count', initial: 30, flash: 1000, half: target * .22,
+      draw(g, solved, k, phase) {
+        if (phase === 'guess') return '';
+        return dots.map(([x, y]) => dot(x, y, 9, solved ? mint : yellow)).join('');
+      },
+      evaluate(g) {
+        const err = Math.abs(g - target);
+        return [err, `${err} dot${err === 1 ? '' : 's'} off`, `You guessed ${g}. There were ${target} dots.`];
+      }
+    };
+  }
+
+  function beat(rand) {
+    const period = rand(53, 92) * 10;
+    return {
+      prompt: 'Catch the <em>fifth beat</em>',
+      hint: 'Watch four lights pulse in rhythm. Tap when the fifth should light up.',
+      watch: 'Keep the rhythm going for one more beat.',
+      input: 'time', start: 'Start rhythm', action: 'Tap', target: period * 4, half: 155,
+      animate: true,
+      draw(g, solved, k) {
+        return Array.from({length: 5}, (_, i) => {
+          const x = 128 + i * 116, t = g - i * period;
+          const on = g > 0 && t >= 0 && i < 4;
+          const color = solved && i === 4 ? mint : on && t < 210 ? yellow : on ? violet : dark;
+          return dot(x, 0, 25 * k, color) + (i === 4 && !solved ? label(x, 9 * k, '?', grey, 26 * k) : '');
+        }).join('');
+      }
+    };
+  }
+
+  function gradient(rand) {
+    const palettes = [
+      [[126, 90, 246], [255, 209, 104]], [[43, 213, 206], [243, 97, 158]],
+      [[255, 158, 114], [99, 134, 252]], [[142, 231, 152], [169, 65, 236]]
+    ];
+    const [left, right] = palettes[rand(0, palettes.length - 1)];
+    const target = rand(12, 88, 43, 57) / 100;
+    const sample = left.map((a, i) => Math.round(a + target * (right[i] - a)));
+    return {
+      prompt: 'Find the <em>colour match</em>',
+      hint: 'Slide the swatch over the spot where it blends into the gradient.',
+      initial: .5, half: .085, seek: x => along(x, 85, 635),
+      draw(g, solved, k) {
+        const x = 85 + 550 * g;
+        return `<linearGradient id="ramp" color-interpolation="sRGB"><stop stop-color="rgb(${left})"/><stop offset="1" stop-color="rgb(${right})"/></linearGradient>` +
+          rect(85, -10 * k, 550, 86 * k, 'url(#ramp)', 12) +
+          rect(x - 36 * k, -95 * k, 72 * k, 72 * k, `rgb(${sample})`, 12, white, 3 * k) +
+          line(x, -23 * k, x, 76 * k, white, 3 * k) +
+          (solved ? marker(85 + 550 * target, 33 * k, 57 * k, k) : grip(x, 76 * k, .86 * k));
+      },
+      evaluate: g => proportion(g, target)
+    };
+  }
+
+  // Small illustrations are reused in the library, flash prompts and round recap.
+  const groups = [
+    [
+      ['Fill level', fill, rect(5, 12, 38, 16, dark, 2, grey) + rect(5, 12, 16, 16, violet, 2) + line(21, 9, 21, 31, white)],
+      ['Bisection', split, path('M4 15L14 12 25 5 43 9 39 28 19 34 4 25Z', 'none', 0, violet) + line(25, 4, 25, 35, white)],
+      ['Equal area', equal, rect(3, 12, 16, 16, yellow) + dot(34, 20, 10, violet)]
+    ], [
+      ['Angles', angle, path('M38 8L7 31H42', violet, 3.5) + dot(38, 8, 4, white) + path('M23 31Q23 25 20 22', yellow, 2)],
+      ['Reflection', mirror, line(29, 3, 19, 37, grey, 2, 'none', '4 4') + dot(12, 15, 6, yellow) + dot(36, 23, 6, violet)],
+      ['Line length', length, path('M6 12l10 6 9-12 15 10', yellow) + line(6, 29, 33, 29, violet) + dot(33, 29, 4, white)]
+    ], [
+      ['Spot memory', position, dot(23, 20, 14, 'none', violet, 2.5) + dot(23, 20, 7, violet) + dot(34, 10, 4, yellow)],
+      ['Colour recall', colour, dot(18, 23, 10, violet) + dot(30, 23, 10, '#79e1d4') + dot(24, 13, 10, yellow)],
+      ['Dot count', count, [[12,12],[23,17],[36,9],[34,26],[16,30],[6,22],[26,6]].map(([x,y],i) => dot(x,y,3.6,i%2?yellow:violet)).join('')]
+    ], [
+      ['Stopwatch', stopwatch, path('M24 8V3m-4 0h8m6 9 3-3', white, 2.5) + dot(24, 22, 13, 'none', violet, 3) + path('M24 14v9l5 2', yellow, 2.5)],
+      ['Hidden motion', motion, path('M6 16h8M4 23h7M38 9v22', grey) + dot(23, 20, 8, violet) + path('M38 8v9l-9-4Z', yellow, 1, yellow)],
+      ['Rhythm', beat, [7,17,28,39].map((x,i) => line(x, [16,6,12,17][i], x, [24,34,28,23][i], i===1?yellow:violet, 5)).join('')]
+    ], [
+      ['Balance', balance, path('M24 24l-7 10h14Z', yellow, 1, yellow) + line(5, 21, 43, 21, white) + rect(8, 11, 8, 8, violet, 1) + rect(32, 4, 8, 15, violet, 1)],
+      ['Intersection', intersection, path('M5 9l15 13m23-13-15 13', yellow) + dot(24, 26, 5, violet)],
+      ['Colour match', gradient, [violet, '#c296cb', '#dbaba0', yellow].map((color, i) => rect(4+i*10, 16, 10, 14, color)).join('') + dot(19, 8, 4, white)]
+    ]
+  ];
+
+  // One question per family. Rotate through all three before repeating a mechanic.
+  const library = groups.flat();
+  function random(seed) {
+    return (min, max, skipMin, skipMax) => {
+      let n;
+      do {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        n = min + Math.floor(seed / 4294967296 * (max - min + 1));
+      } while (n >= skipMin && n <= skipMax);
+      return n;
+    };
+  }
+  function create(entry, rand) {
+    const [name, build, icon] = entry;
+    return {name, icon, input: 'x', initial: 0, ...build(rand)};
+  }
+  function round(day, set) {
+    const rand = random(173 + day * 2654435761 + set * 1597334677);
+    const cycleStart = day + 3 * Math.floor(set / 3);
+    const cards = groups.map((group, i) => {
+      // Advance families at different intervals so the same five don't always
+      // appear together. Keep this offset fixed within each three-set cycle.
+      const offset = Math.floor(cycleStart / (3 + i));
+      const sequence = (day + set + offset) * (i % 2 ? 2 : 1);
+      return create(group[(sequence % 3 + 3) % 3], rand);
+    });
+    for (let i = cards.length - 1; i > 0 && (day || set); i--) {
+      const j = rand(0, i);
+      [cards[i], cards[j]] = [cards[j], cards[i]];
+    }
+    return cards;
+  }
+  function practise(index) {
+    return {index, ...create(library[index], random(Math.floor(Math.random() * 4294967296)))};
+  }
+  function grade(q, g) {
+    const [error, miss, detail] = q.input === 'time' ? timingResult(g, q.target) : q.evaluate(g);
+    if (!Number.isFinite(error)) return null;
+    // half is the miss that earns 50 points, measured in each challenge's own units.
+    const score = Math.round(100 * 2 ** -((error / q.half) ** 1.5));
+    return {score, miss: error < .000001 ? 'Spot on!' : miss, detail};
+  }
+  function timingResult(guess, target) {
+    const error = Math.abs(Math.round(guess) - target);
+    const amount = error < 1000 ? `${error} ms` : seconds(error);
+    return [error, `${amount} ${guess < target ? 'early' : 'late'}`,
+      `You stopped at ${seconds(guess)}. The target was ${seconds(target)}.`];
+  }
+
+  const defs = `<defs><pattern id="stripes" patternUnits="userSpaceOnUse" width="20" height="20">
+    <rect width="20" height="20" fill="#8871fa"/>
+    <path d="M-5 5L5 -5M-5 25L25 -5M15 25L25 15" stroke="#a390ff" stroke-width="7" opacity=".65"/>
+    </pattern></defs>`;
+  return {library, round, practise, grade, clamp, defs, hue};
+})();

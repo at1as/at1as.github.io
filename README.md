@@ -175,8 +175,8 @@ here: edit the corresponding source repo and re-export the generated files.
 
 ### Clicks back to the main site
 
-Filter GA4 by `site_visit` to compare return clicks from AMT Calculator, Erdős,
-Fusion, Math Frontiers, Media Database, Model Names and What If I Joined.
+Filter GA4 by `site_visit` to compare return clicks from AMT Calculator, Can You
+Eyeball It?, Erdős, Fusion, Math Frontiers, Media Database, Model Names and What If I Joined.
 Use `source_project` for the project slug and `link_placement` for the header,
 footer, breadcrumb, ribbon or content. Register these parameters as
 [event-scoped custom dimensions](https://support.google.com/analytics/answer/14239696)
@@ -196,6 +196,20 @@ After a production build, run `node scripts/test-project-links.cjs` and
 package available. Both tests use local files and intercept external requests.
 To use a separate Playwright
 installation, set `NODE_PATH` to its `node_modules` directory.
+
+### Can You Eyeball It?
+
+The static game uses the shared Google tag on the production origin only.
+Compare `eyeball_round_start` and `eyeball_round_complete` by `play_mode` to
+see how many daily rounds, extra sets and replays players start and finish.
+The daily round starts on the first game interaction. Choosing another five
+or replaying a set starts the next round. The fifth scored answer completes it.
+
+Use `round_number` to count distinct sets within a page load. The daily set is
+1 and a replay keeps the same number. Each `eyeball_challenge_complete` event
+includes `challenge_name`. Practice uses `play_mode=practice` and has no round
+number or round events. The game sends no guesses or scores. Run
+`node scripts/test-eyeball.cjs` to check gameplay and analytics offline.
 
 ## Sitemap and search metadata
 

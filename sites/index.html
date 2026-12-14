@@ -75,6 +75,12 @@ sites:
     category: Game
     icon: chess
     featured: false
+  - title: "Can You Eyeball It?"
+    url: /sites/eyeball/
+    description: Estimate angles, remember colours and judge time in five daily challenges.
+    category: Game
+    icon: eye
+    featured: false
 ---
 
 <div class="container site-directory">
@@ -134,6 +140,8 @@ sites:
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-4-13-2 16"/></svg>
             {% when 'chess' %}
             <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M17 49q0-8 10-16l4-7-8 5-5 6-8-4 3-9 8-10 2-9 7 6C48 10 53 27 48 49Z"/><path d="M35 16q12 7 9 25M26 13l-2-5M23 20l3-1M14 31l2-1" fill="none"/><path d="M17 47h31l4 8q0 2-2 2H14q-2 0-2-2ZM16 52h33"/></svg>
+            {% when 'eye' %}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" focusable="false"><path d="M1.5 12Q6 4.5 12 4.5T22.5 12Q18 19.5 12 19.5T1.5 12Z"/><circle cx="12" cy="12" r="3.5"/></svg>
             {% when 'film' %}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4"/></svg>
             {% endcase %}

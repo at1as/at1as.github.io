@@ -11,6 +11,7 @@ const pages = {
   'amtcalculator/': 5,
   'erdos/': 5,
   'erdos/trends/': 4,
+  'eyeball/': 1,
   'fusion/': 3,
   'math-frontiers/': 5,
   'mediadatabase/output/': 1,
@@ -35,17 +36,25 @@ test('project return links use the existing tag exactly once per activation', as
     }
     if (url.origin !== origin) return route.abort();
     const file = path.join(build, url.pathname, url.pathname.endsWith('/') ? 'index.html' : '');
+    // Some exports load the link listener asynchronously, after configuring GA.
+    // Signal readiness only after the site's own module has actually run.
+    if (url.pathname === '/assets/js/project-links.js') {
+      return route.fulfill({
+        contentType: 'application/javascript',
+        body: fs.readFileSync(file, 'utf8') + '\nwindow.projectLinksTestReady = true;'
+      });
+    }
     return fs.existsSync(file) ? route.fulfill({ path: file }) : route.fulfill({ status: 404 });
   });
 
   for (const [route, expected] of Object.entries(pages)) {
     await t.test(route, async () => {
       await page.goto(`${origin}/sites/${route}?q=private#fragment`);
-      await page.waitForFunction(() => window.dataLayer?.some(call => call[0] === 'config'));
+      await page.waitForFunction(() => window.projectLinksTestReady && window.dataLayer?.some(call => call[0] === 'config'));
       const { links, events, configs } = await page.evaluate(() => {
-        // Find destinations independently of the tracking attributes.
+        // Same-origin blob downloads aren't navigations to the main site.
         const links = Array.from(document.links).filter(link =>
-          link.origin === location.origin &&
+          link.protocol === location.protocol && link.origin === location.origin &&
           (link.pathname === '/sites/' || !link.pathname.startsWith('/sites/')));
         // Cancel navigation only after the document listener has run.
         const stop = event => event.preventDefault();
