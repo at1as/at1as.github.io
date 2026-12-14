@@ -69,6 +69,12 @@ sites:
     category: Film & television
     icon: film
     featured: false
+  - title: Chaos Chess
+    url: https://www.jasonwillems.com/chaos-chess/
+    description: Can you checkmate someone by taking your own pawn?
+    category: Game
+    icon: chess
+    featured: false
 ---
 
 <div class="container site-directory">
@@ -107,7 +113,7 @@ sites:
 
   <section class="site-directory-more" aria-labelledby="more-title">
     <div class="site-directory-section-heading">
-      <h2 id="more-title">Guides &amp; smaller tools</h2>
+      <h2 id="more-title">Guides, tools &amp; games</h2>
     </div>
     <ul class="site-directory-tools">
       {% assign smaller_sites = page.sites | where: 'featured', false %}
@@ -126,6 +132,8 @@ sites:
             <span lang="ja">あ</span>
             {% when 'code' %}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-4-13-2 16"/></svg>
+            {% when 'chess' %}
+            <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M17 49q0-8 10-16l4-7-8 5-5 6-8-4 3-9 8-10 2-9 7 6C48 10 53 27 48 49Z"/><path d="M35 16q12 7 9 25M26 13l-2-5M23 20l3-1M14 31l2-1" fill="none"/><path d="M17 47h31l4 8q0 2-2 2H14q-2 0-2-2ZM16 52h33"/></svg>
             {% when 'film' %}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4"/></svg>
             {% endcase %}
