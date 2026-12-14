@@ -227,6 +227,9 @@ def check(site_dir):
             target = urlsplit(urljoin(url, href))
             if f"{target.scheme}://{target.netloc}" != origin:
                 continue
+            # GitHub Pages serves this project from at1as/chaos-chess, outside this build.
+            if route == "/sites/" and href == origin + "/chaos-chess/":
+                continue
             path = site_dir / unquote(target.path).lstrip("/")
             require(path.is_file() or (path / "index.html").is_file(),
                     f"Broken internal link from {route}: {href}")

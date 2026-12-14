@@ -6,7 +6,6 @@ _site/
 
 # Ruby dependencies
 vendor/
-!sites/chaos-chess/vendor/
 .bundle/
 Gemfile.lock
 

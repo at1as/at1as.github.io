@@ -33,9 +33,5 @@
   {
     "root": "/sites/mediadatabase/output/",
     "exclude": []
-  },
-  {
-    "root": "/sites/chaos-chess/",
-    "exclude": []
   }
 ]
