@@ -22,7 +22,7 @@
   const pinMargin = 36;
   let cards, index, set = 0, practice = null, q;
   let roundMode, roundStarted;
-  let pointer = null, started = 0, frame, timer;
+  let pointer = null, started = 0, frame, timer, boardScale = 1;
   const total = () => cards.reduce((sum, card) => sum + (card.result?.score || 0), 0);
   const modalOpen = () => document.querySelector('dialog[open]');
   const isAiming = () => q?.phase === 'guess' && q.seek;
@@ -90,6 +90,7 @@
     if (!w || !h) return;
     const height = 720 * h / w;
     const k = Math.min(1.7, height / 270, Math.max(1, 690 / w));
+    boardScale = k;
     scene.setAttribute('viewBox', `0 ${-height / 2} 720 ${height}`);
     const content = q.phase === 'ready' && q.flash
       ? `<g transform="translate(360 0) scale(${3.7 * k}) translate(-24 -20)">${q.icon}</g>`
@@ -130,21 +131,32 @@
     const key = name => `<kbd>${name}</kbd>`;
     if (q.phase === 'show') return '';
     const adjust = q.phase === 'guess' && q.input !== 'time';
-    const arrows = q.input === 'count' ? ['↑', '↓'] : q.input === 'xy' ? ['←','↑','↓','→'] : ['←','→'];
-    return (adjust ? `<span>${arrows.map(key).join('')} ${q.input === 'pick' ? 'Select' : 'Adjust'}</span>` : '') +
+    const arrows = ['count', 'y'].includes(q.input) ? ['↑', '↓'] : ['xy', 'tiles'].includes(q.input) ? ['←','↑','↓','→'] : ['←','→'];
+    const verb = {pick: 'Select', tiles: 'Move', dial: 'Rotate'}[q.input] || 'Adjust';
+    return (adjust ? `<span>${arrows.map(key).join('')} ${verb}</span>` : '') +
+      (adjust && q.input === 'tiles' ? `<span>${key('Space')} Toggle</span>` : '') +
       `<span>${key('Enter')} ${adjust ? 'Lock in' : q.phase === 'result' ? (practice ? 'Try again' : 'Continue') : q.phase === 'ready' ? 'Start' : q.action}</span>`;
+  }
+  function updateTiles() {
+    const left = q.count - q.guess.picks.length;
+    submit.disabled = left > 0;
+    submit.innerHTML = left ? `Select ${left}${left === q.count ? ' tiles' : ' more'}` : action();
+    const i = q.guess.cursor;
+    const focus = i < 0 ? '' : ` Row ${Math.floor(i / 5) + 1}, column ${i % 5 + 1}, ${q.guess.picks.includes(i) ? 'selected' : 'unselected'}.`;
+    scene.setAttribute('aria-label', `Use arrow keys to move and Space to toggle. ${q.count - left} of ${q.count} selected.${focus}`);
+    draw();
   }
   function render() {
     $('status').innerHTML = status();
     const hint = q.phase === 'result' ? q.name + ' · ' + q.result.score + ' / 100 points'
       : q.phase === 'show' || (q.phase === 'guess' && q.input === 'time') ? q.watch
       : q.phase === 'guess' && q.flash ? q.recall : q.hint;
-    // Reserve the same space through a flash or timing sequence so the board
-    // and stop button stay put even when a hint wraps on a phone.
+    // Keep the board still through a flash, timed input or animated reveal,
+    // even when the hint wraps on a phone.
     const currentHint = document.createElement('span');
     currentHint.textContent = hint;
     $('instructions').replaceChildren(currentHint);
-    if (q.watch && !q.result) {
+    if (q.reveal || q.watch) {
       for (const text of [q.hint, q.watch, q.recall]) {
         if (!text || text === hint) continue;
         const spacer = document.createElement('span');
@@ -172,7 +184,8 @@
       scene.removeAttribute('data-axis');
     }
     customInput();
-    draw();
+    if (isAiming() && q.input === 'tiles') updateTiles();
+    else draw();
   }
 
   function stopAnimation() {
@@ -188,10 +201,10 @@
   function toggleReview() {
     stopAnimation();
     q.reviewing = !q.reviewing;
-    if (q.reviewing && q.animate) {
+    if (q.reviewing && (q.reveal || q.animate)) {
       started = performance.now();
       frame = requestAnimationFrame(animate);
-      timer = setTimeout(toggleReview, q.flash);
+      timer = setTimeout(toggleReview, q.reveal || q.flash);
     }
     render();
   }
@@ -246,6 +259,7 @@
       tried.add(q.name);
       track('eyeball_challenge_complete', {challenge_name: q.name});
       if (!practice && index === cards.length - 1) track('eyeball_round_complete');
+      if (q.reveal && !matchMedia('(prefers-reduced-motion: reduce)').matches) return toggleReview();
     }
     render();
   }
@@ -320,7 +334,8 @@
   function place(x, y) {
     if (!Number.isFinite(x) || !Number.isFinite(y)) return;
     beginPlay();
-    q.guess = q.seek(x, y, scene.viewBox.baseVal.height / 2 - pinMargin);
+    q.guess = q.seek(x, y, scene.viewBox.baseVal.height / 2 - pinMargin, boardScale, q.guess);
+    if (q.input === 'tiles') return updateTiles();
     if (q.input === 'pick') submit.disabled = false;
     draw();
   }
@@ -332,6 +347,8 @@
   }
   scene.addEventListener('pointerdown', e => {
     if (!isAiming() || !e.isPrimary || e.button !== 0) return;
+    // One toggle per tap, even if the finger moves across other tiles.
+    if (q.input === 'tiles') return aim(e);
     pointer = e.pointerId;
     scene.setPointerCapture(pointer);
     aim(e);
@@ -353,6 +370,11 @@
     const diff = dx || -dy;
     if (q.input === 'xy') {
       return place(q.guess[0] + dx * 2, q.guess[1] + dy * 2);
+    } else if (q.input === 'tiles') {
+      q.guess = q.move(q.guess, dx, dy);
+      return updateTiles();
+    } else if (q.input === 'dial') {
+      q.guess = q.move(q.guess, diff);
     } else if (q.input === 'pick') {
       q.guess = q.move(q.guess, Math.sign(diff));
       submit.disabled = false;
@@ -372,6 +394,10 @@
     if (e.key === 'Enter' || e.key === ' ') {
       if (e.target.closest('button') && e.target !== submit) return;
       e.preventDefault();
+      if (e.key === ' ' && q.input === 'tiles' && q.phase === 'guess') {
+        if (!e.repeat) q.guess = q.select(q.guess);
+        return updateTiles();
+      }
       if (!e.repeat) advance();
     } else if (e.key.startsWith('Arrow') && q.phase === 'guess' && q.input !== 'time') {
       e.preventDefault();

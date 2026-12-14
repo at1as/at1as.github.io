@@ -173,7 +173,10 @@ em::after {
 }
 #scene { width: 100%; height: 100%; display: block; overflow: visible }
 #scene[tabindex] { touch-action: none; cursor: crosshair }
+#scene:focus:not(:focus-visible) { outline: none }
 #scene[data-axis="x"] { cursor: ew-resize }
+#scene[data-axis="y"] { cursor: ns-resize }
+#scene[data-axis="tiles"] rect { cursor: pointer }
 #scene text { font-family: Inter, system-ui, sans-serif; font-weight: 650; letter-spacing: -.03em }
 #scene .handle { filter: drop-shadow(0 3px 5px #10111a40) }
 .turn-demo { opacity: 0 }
@@ -321,8 +324,8 @@ dialog strong { color: var(--text) }
 .close { font-size: 27px; font-weight: 400; position: absolute; right: 14px; top: 16px; color: var(--soft); width: 44px; border-radius: 12px }
 .close:hover { background: #ffffff12 }
 #help .primary { margin: 24px auto 4px; display: flex; min-width: 150px }
-#library { width: min(94%, 740px) }
-#choices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 22px }
+#library { width: min(94%, 850px) }
+#choices { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 22px }
 #choices button {
   position: relative;
   border-radius: 14px;
@@ -361,13 +364,19 @@ dialog strong { color: var(--text) }
   #summary .actions { flex-wrap: wrap }
   #keys { margin-top: 21px }
 }
+@media (max-width: 780px) {
+  #choices { gap: 6px }
+  #choices button { font-size: 12px; padding: 9px 0 }
+  #choices .new { top: 4px; right: 4px; font-size: 9px }
+}
 @media (max-width: 620px) {
   dialog { padding: 22px 15px }
   .close { top: 15px; right: 9px }
   dialog h2 { font-size: 23px }
-  #choices { gap: 6px; grid-template-columns: repeat(3, 1fr) }
-  #choices .new { top: 4px; right: 4px; font-size: 9px }
-  #choices button { font-size: 12px; padding: 7px 0 }
+  #choices { grid-template-columns: repeat(3, 1fr) }
+  #choices button { padding: 7px 0 }
+  #choices button:last-child:nth-child(3n + 1) { grid-column: 2 }
+  #keys { flex-wrap: wrap; gap: 8px 16px }
   .result { gap: 10px; font-size: 15px }
   .result p { font-size: 13px }
   #summary .actions { flex-direction: column }
@@ -379,6 +388,8 @@ dialog strong { color: var(--text) }
   nav button { width: 36px }
   #status { font-size: 13px; gap: 9px }
   .primary, .secondary { padding: 0 15px }
+  #choices .new { top: 2px; right: 3px }
+  #choices .icon { width: 36px; height: 32px }
 }
 @media (max-height: 800px) {
   .nav { height: 70px }
@@ -388,6 +399,13 @@ dialog strong { color: var(--text) }
   #board { height: clamp(204px, 35vh, 280px) }
   .actions { margin-top: 24px }
   #keys, #feedback:not(:empty) { margin-top: 19px }
+}
+@media (max-width: 480px) and (max-height: 680px) {
+  .nav { height: 58px }
+  main { margin-top: 15px }
+  .heading { margin: 16px auto }
+  #instructions { font-size: 15px; margin-top: 10px }
+  .actions, #feedback:not(:empty) { margin-top: 15px }
 }
 @media (pointer: coarse) { #keys { display: none } }
 @media (prefers-reduced-motion: reduce) { button { transition: none } }

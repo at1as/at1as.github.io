@@ -15,8 +15,8 @@ const Eyeball = (() => {
   const line = (x, y, u, v, ...style) => path(`M${x} ${y}L${u} ${v}`, ...style);
   const label = (x, y, text, color, size) =>
     `<text x="${x}" y="${y}" text-anchor="middle" fill="${color}" font-size="${size}">${text}</text>`;
-  function grip(x, y, k) {
-    return `<g class="handle" transform="translate(${x} ${y}) scale(${k})">` +
+  function grip(x, y, k, vertical = false) {
+    return `<g class="handle" transform="translate(${x} ${y}) scale(${k}) rotate(${vertical ? 90 : 0})">` +
       dot(0, 0, 22, white) + path('M-5 -5l-5 5 5 5M5 -5l5 5-5 5', ink, 2.8) + '</g>';
   }
   const marker = (x, y, h, k) => line(x, y - h, x, y + h, mint, 3.5 * k, 'none', '8 7');
@@ -611,33 +611,282 @@ const Eyeball = (() => {
     };
   }
 
+  // Keep the answer visible at rest, including when reduced motion is on.
+  const progress = (phase, elapsed, duration) =>
+    phase === 'review' ? clamp((elapsed - 120) / (duration - 320), 0, 1) : 1;
+
+  function pour(rand) {
+    const wide = rand(96, 124), narrow = rand(55, 85) / 100 * wide;
+    const level = rand(52, 89) / 100;
+    // Both glasses have the same height. Volume scales with the square of the radius.
+    const target = level * (narrow / wide) ** 2;
+    const reveal = 1550;
+    return {
+      prompt: 'Pour the <em>water</em>',
+      hint: 'Drag the line to show where the water will reach. Both glasses are round.',
+      input: 'y', initial: .72, step: .005, half: .095,
+      seek: (x, y, limit, k = 1) => along(-y / k, -99, 99),
+      reveal, review: ['Replay pour', 'Stop replay'],
+      draw(g, solved, k, phase, elapsed = 0) {
+        const t = solved ? progress(phase, elapsed, reveal) : 0;
+        const h = 99 * k, at = f => h * (1 - 2 * f);
+        const glass = (x, r, f, prediction) => {
+          const y = at(f), ry = r * .16;
+          const oval = (cy, fill, edge) =>
+            `<ellipse cx="${x}" cy="${cy}" rx="${r}" ry="${ry}" fill="${fill}" stroke="${edge}" stroke-width="${2 * k}"/>`;
+          const sides = (top, colour) =>
+            path(`M${x - r} ${top}V${h}a${r} ${ry} 0 0 0 ${2 * r} 0V${top}`, 'none', 0, colour);
+          return sides(-h, '#ffffff08') + oval(h, dark, grey) +
+            (f > 0 ? sides(y, prediction ? '#9684ff55' : 'url(#water)') +
+              oval(y, prediction ? violet : '#84e4ff', prediction ? white : '#c0f1ff') : '') +
+            path(`M${x - r} ${-h}V${h}a${r} ${ry} 0 0 0 ${2 * r} 0V${-h}`, '#c6cbe4', 2.5 * k) +
+            oval(-h, '#ffffff09', '#c6cbe4') +
+            line(x - r * .8, -h * .68, x - r * .8, h * .6, '#ffffff42', 5 * k);
+        };
+        const x = 514;
+        const levels = line(x - wide - 12, at(g), x + wide + 12, at(g), white, 3 * k, 'none', solved ? '6 7' : '') +
+          (solved ? line(x - wide - 12, at(target), x + wide + 12, at(target), mint, 3 * k)
+            : grip(x + wide + 12, at(g), k, true));
+        return '<linearGradient id="water" x2="0" y2="1"><stop stop-color="#58c6fa"/><stop offset="1" stop-color="#3677cf"/></linearGradient>' +
+          glass(181, narrow, level * (1 - t), false) + glass(x, wide, solved ? target * t : g, !solved) +
+          path('M309 0h54m-16-16 16 16-16 16', yellow, 4 * k) +
+          (solved ? line(181 - narrow, at(level), 181 + narrow, at(level), '#84e4ff', 2.5 * k, 'none', '5 6') : '') + levels;
+      },
+      evaluate(g) {
+        const err = Math.abs(g - target);
+        return [err, pointsOff(err), `You guessed ${percent(g)} full. The same water fills ${percent(target)} of the wider glass.`];
+      }
+    };
+  }
+
+  // Clockwise degrees from the right. Crossing the seam takes the short way around.
+  const wrap = a => (a % 360 + 360) % 360;
+  const polar = (angle, r) => [r * Math.cos(angle * deg), r * Math.sin(angle * deg)];
+  const angleError = (g, target) => Math.abs(wrap(g - target + 180) - 180);
+  const dial = x => ({
+    input: 'dial', initial: 0,
+    seek: (u, y) => wrap(Math.atan2(y, u - x) / deg),
+    move: (g, step) => wrap(g + step)
+  });
+
+  function wheel(rand) {
+    const r = rand(76, 101), distance = rand(275, 2 * (317 - r));
+    const left = 360 - distance / 2, right = left + distance;
+    const turn = distance / r / deg;
+    const target = rand(10, 350), start = wrap(target - turn);
+    const reveal = 1900;
+    return {
+      ...dial(right), half: 33, reveal, review: ['Roll again', 'Stop replay'],
+      prompt: 'Roll the <em>wheel</em>',
+      hint: 'The wheel rolls right. Mark where the yellow dot ends up on the dashed rim.',
+      draw(g, solved, k, phase, elapsed = 0) {
+        const p = solved ? progress(phase, elapsed, reveal) : 0;
+        const t = (1 - Math.cos(Math.PI * p)) / 2;
+        const [gx, gy] = polar(g, r), [tx, ty] = polar(target, r);
+        const rim = (x, colour) => `<circle cx="${x}" r="${r}" fill="none" stroke="${colour}" stroke-width="${3 * k}" stroke-dasharray="7 8"/>`;
+        const rolling = `<g transform="translate(${left + distance * t} 0) rotate(${start + turn * t})">` +
+          dot(0, 0, r, '#272a42', grey, 5 * k) +
+          Array.from({length: 6}, (_, i) => line(0, 0, ...polar(i * 60, r - 5), '#4c506e', 3 * k)).join('') +
+          dot(0, 0, 9 * k, grey, ink, 3 * k) +
+          line(0, 0, r, 0, yellow, 3 * k) + dot(r, 0, 12 * k, yellow, ink, 2 * k) + '</g>';
+        const landing = pin([right + gx, gy], k, solved) +
+          (solved && t === 1 ? dot(right + tx, ty, 15 * k, 'none', mint, 4 * k) : '');
+        return line(34, r + 3, 686, r + 3, grey, 4 * k) +
+          (solved ? rim(left, dark) : path('M336 0h48m-15-15 15 15-15 15', yellow, 4 * k)) +
+          rim(right, violet) + dot(right, 0, 5 * k, violet) + rolling + landing;
+      },
+      evaluate(g) {
+        const err = angleError(g, target);
+        return [err, `${pretty(err)}° off`, `The wheel turned ${pretty(turn)}° clockwise. The mint ring marks the landing spot.`];
+      }
+    };
+  }
+
+  function pattern(rand) {
+    const tiles = Array.from({length: 20}, (_, i) => i);
+    const lit = Array.from({length: 5}, () => tiles.splice(rand(0, tiles.length - 1), 1)[0]);
+    const initial = {picks: [], cursor: -1};
+    function toggle(g, i, cursor) {
+      const picks = g.picks.includes(i) ? g.picks.filter(n => n !== i)
+        : g.picks.length < lit.length ? [...g.picks, i] : g.picks;
+      return {picks, cursor};
+    }
+    return {
+      prompt: 'Remember the <em>pattern</em>',
+      hint: 'Five tiles will light up for two seconds. Remember the pattern.',
+      watch: 'Remember the five yellow tiles.',
+      recall: 'Select the five tiles you saw. Tap again to undo.',
+      input: 'tiles', initial, flash: 2000, count: lit.length,
+      move(g, dx, dy) {
+        const i = Math.max(g.cursor, 0);
+        const col = clamp(i % 5 + Math.sign(dx), 0, 4);
+        const row = clamp(Math.floor(i / 5) + Math.sign(dy), 0, 3);
+        return {picks: g.picks, cursor: col + row * 5};
+      },
+      select(g) {
+        const i = Math.max(g.cursor, 0);
+        return toggle(g, i, i);
+      },
+      seek(x, y, limit, k = 1, g = initial) {
+        const col = Math.floor((x - 360) / (60 * k) + 2.5), row = Math.floor(y / (60 * k) + 2);
+        if (col < 0 || col >= 5 || row < 0 || row >= 4) return g;
+        return toggle(g, row * 5 + col, -1);
+      },
+      draw(g, solved, k, phase) {
+        const grid = Array.from({length: 20}, (_, i) => {
+          const x = (i % 5 - 2) * 60, y = (Math.floor(i / 5) - 1.5) * 60;
+          const on = lit.includes(i), picked = g.picks.includes(i);
+          const fill = on && phase === 'show' ? yellow : solved && picked && on ? mint : picked ? violet : dark;
+          const focus = !solved && g.cursor === i;
+          let mark = '';
+          if (solved && picked) mark = path(on ? 'M-10 0l7 7 14-15' : 'M-8-8L8 8M8-8L-8 8', ink, 4);
+          if (solved && on && !picked) mark = dot(0, 0, 7, yellow);
+          return `<g transform="translate(${x} ${y})">` +
+            rect(-26, -26, 52, 52, fill, 9, focus ? white : solved && on && !picked ? yellow : 'none', 3) + mark + '</g>';
+        }).join('');
+        return `<g transform="translate(360 0) scale(${k})">${grid}</g>`;
+      },
+      evaluate(g) {
+        if (g.picks.length !== lit.length || new Set(g.picks).size !== lit.length ||
+            g.picks.some(i => !Number.isInteger(i) || i < 0 || i >= 20)) return [NaN];
+        const correct = lit.filter(i => g.picks.includes(i)).length;
+        return [lit.length - correct, `${correct} of 5 tiles`,
+          correct === 5 ? 'You remembered all five tiles.' : 'Ticks mark correct picks. Yellow tiles are the ones you missed.'];
+      },
+      score: missed => 100 - 20 * missed
+    };
+  }
+
+  function current(rand) {
+    const target = rand(10, 350), flash = 2400;
+    // Space the noise directions evenly so they have no net drift. All dots
+    // travel at the same speed, with no distinguishing colour until the replay.
+    const offset = rand(0, 359) + .5;
+    const swarm = Array.from({length: 100}, (_, i) => {
+      const signal = i < 40;
+      const [vx, vy] = polar(signal ? target : offset + (i - 40) * 6, .105);
+      return {x: rand(0, 615), y: rand(0, 219), vx, vy, signal};
+    });
+    return {
+      ...dial(360), half: 27, flash, animate: true,
+      prompt: 'Find the <em>current</em>',
+      hint: 'Some dots move together. Watch for their direction, then point the arrow that way.',
+      watch: 'Which way does the group move?',
+      recall: 'Point the arrow in the direction the group moved.',
+      start: 'Watch dots', reveal: flash, review: ['Replay current', 'Stop replay'],
+      draw(g, solved, k, phase, elapsed = 0) {
+        const moving = phase === 'show' || phase === 'review';
+        const time = moving ? Math.min(flash, elapsed) : flash;
+        const field = swarm.map(({x, y, vx, vy, signal}) => {
+          const u = 52 + (x + vx * time + 616) % 616;
+          const v = (y * k + vy * time + 440 * k) % (220 * k) - 110 * k;
+          const fill = phase === 'show' ? violet : solved && signal ? mint : '#454965';
+          if (solved && !signal && time >= 800) return '';
+          const opacity = !solved ? 1 : signal ? .55 : 1 - time / 800;
+          return `<circle cx="${pretty(u)}" cy="${pretty(v)}" r="${4.5 * k}" fill="${fill}" opacity="${opacity}"/>`;
+        }).join('');
+        if (phase === 'show') return field;
+        const arrow = (a, colour) => `<g transform="rotate(${a})">` +
+          path('M0 0H93M75 -15L93 0 75 15', colour, 6) + '</g>';
+        return field + `<g transform="translate(360 0) scale(${k})">` +
+          dot(0, 0, 97, '#1a1c2ad9', '#595d7a', 2) +
+          arrow(g, violet) + (solved ? arrow(target, mint) : dot(...polar(g, 93), 13, white, violet, 3)) +
+          dot(0, 0, 8, white, ink, 2) + '</g>';
+      },
+      evaluate(g) {
+        const err = angleError(g, target);
+        return [err, `${pretty(err)}° off`, '40 of the 100 dots moved together. The mint arrow shows their direction.'];
+      }
+    };
+  }
+
+  function gap(rand) {
+    const w = rand(63, 161), reveal = 1350;
+    // Centre the widest span over the opening. The two tips can sit at very
+    // different heights so a narrow opening may catch either side first.
+    const corners = [
+      [-w, rand(-107, -58)], [rand(-80, -40) * w / 100, -119],
+      [rand(5, 57) * w / 100, rand(-116, -92)], [w, rand(-90, -49)],
+      [rand(22, 74) * w / 100, -34], [rand(-74, -13) * w / 100, rand(-56, -36)]
+    ];
+    const jaw = 22;
+    function drop(g) {
+      if (g >= w) return 160;
+      // Find the lowest point resting on either jaw, including edge crossings.
+      let lowest = -Infinity;
+      corners.forEach(([x, y], i) => {
+        if (Math.abs(x) >= g) lowest = Math.max(lowest, y);
+        const [u, v] = corners[(i + 1) % corners.length];
+        for (const edge of [-g, g]) {
+          if ((x - edge) * (u - edge) < 0) lowest = Math.max(lowest, y + (v - y) * (edge - x) / (u - x));
+        }
+      });
+      return jaw - lowest;
+    }
+    return {
+      prompt: 'Fit the <em>gap</em>',
+      hint: 'Drag either edge for the tightest fit. The shape falls straight down without turning.',
+      initial: 211, step: 1, min: 44, max: 255, half: .115,
+      seek: x => clamp(Math.round(Math.abs(x - 360)), 44, 255),
+      reveal, review: ['Drop again', 'Stop replay'],
+      draw(g, solved, k, phase, elapsed = 0) {
+        const t = solved ? progress(phase, elapsed, reveal) : 0;
+        const dy = t ? drop(g) * t ** 2 : 0;
+        const shape = 'M' + corners.join('L') + 'Z';
+        const facets = corners.map((p, i) =>
+          path(`M0 -76L${p} ${corners[(i + 1) % corners.length]}Z`, 'none', 0,
+            ['#ffffff45', '#ffffff88', '#ffffff25', '#dc82004d', '#dc820026', '#ffffff18'][i])).join('');
+        const sides = [-1, 1].map(sign => {
+          const x = 360 + sign * g, y = jaw * k;
+          return rect(sign < 0 ? 36 : x, y, 324 - g, 16 * k, stripes, 3) +
+            line(x, y, x, y + 17 * k, white, 3 * k) +
+            (solved ? marker(360 + sign * w, y + 7 * k, 35 * k, k) :
+              grip(x, y + 43 * k, k));
+        }).join('');
+        return `<g transform="translate(360 0) scale(1 ${k})">` +
+          (solved ? path(shape, '#ffffff38', 2, 'none', '5 6') : path('M0 -14v22m-10-10 10 10 10-10', grey, 4)) +
+          `<g transform="translate(0 ${dy})">` + path(shape, 'none', 0, yellow) + facets + '</g></g>' + sides;
+      },
+      evaluate(g) {
+        const err = Math.abs(g - w) / w;
+        const result = g < w ? 'The shape got stuck.' : g > w ? 'It passed through with room to spare.' : 'A perfect fit!';
+        return [err, `${percent(err)} too ${g < w ? 'narrow' : 'wide'}`, result + ' The mint lines mark the tightest fit.'];
+      }
+    };
+  }
+
   // Small illustrations are reused in the library, flash prompts and round recap.
   const groups = [
     [
       ['Fill level', fill, rect(5, 12, 38, 16, dark, 2, grey) + rect(5, 12, 16, 16, violet, 2) + line(21, 9, 21, 31, white)],
       ['Bisection', split, path('M4 15L14 12 25 5 43 9 39 28 19 34 4 25Z', 'none', 0, violet) + line(25, 4, 25, 35, white)],
       ['Equal area', equal, rect(3, 12, 16, 16, yellow) + dot(34, 20, 10, violet)],
-      ['Find the centre', centre, dot(24, 20, 15, 'none', dark) + path('M9 20a15 15 0 0 1 26-10', yellow, 3.5) + dot(24, 20, 4, violet)]
+      ['Find the centre', centre, dot(24, 20, 15, 'none', dark) + path('M9 20a15 15 0 0 1 26-10', yellow, 3.5) + dot(24, 20, 4, violet)],
+      ['Pour the water', pour, path('M5 7v25h11V7M24 7v25h19V7', grey, 2) + rect(7, 13, 7, 17, '#70dbff', 1) + rect(26, 23, 15, 7, violet, 1) + line(23, 22, 44, 22, white, 2)]
     ], [
       ['Angles', angle, path('M38 8L7 31H42', violet, 3.5) + dot(38, 8, 4, white) + path('M23 31Q23 25 20 22', yellow, 2)],
       ['Reflection', mirror, line(29, 3, 19, 37, grey, 2, 'none', '4 4') + dot(12, 15, 6, yellow) + dot(36, 23, 6, violet)],
       ['Line length', length, path('M6 12l10 6 9-12 15 10', yellow) + line(6, 29, 33, 29, violet) + dot(33, 29, 4, white)],
-      ['Mental rotation', rotation, path('M19 10l18 4-5 18-17-5Z', violet, 2.5, dark) + dot(24, 17, 3, yellow) + path('M8 21A17 17 0 0 1 26 4m-5-3 5 3-4 4', white, 2)]
+      ['Mental rotation', rotation, path('M19 10l18 4-5 18-17-5Z', violet, 2.5, dark) + dot(24, 17, 3, yellow) + path('M8 21A17 17 0 0 1 26 4m-5-3 5 3-4 4', white, 2)],
+      ['Roll the wheel', wheel, line(4, 34, 44, 34, grey, 2) + dot(18, 20, 13, dark, violet, 3) + line(18, 20, 10, 10, yellow, 2) + dot(10, 10, 4, yellow) + path('M35 20h10m-5-5 5 5-5 5', white, 2)]
     ], [
       ['Spot memory', position, dot(23, 20, 14, 'none', violet, 2.5) + dot(23, 20, 7, violet) + dot(34, 10, 4, yellow)],
       ['Colour recall', colour, dot(18, 23, 10, violet) + dot(30, 23, 10, '#79e1d4') + dot(24, 13, 10, yellow)],
       ['Dot count', count, [[12,12],[23,17],[36,9],[34,26],[16,30],[6,22],[26,6]].map(([x,y],i) => dot(x,y,3.6,i%2?yellow:violet)).join('')],
-      ['True grey', contrast, rect(2, 10, 21, 21, '#080808', 3) + rect(25, 10, 21, 21, white, 3) + rect(9, 17, 7, 7, '#888') + rect(32, 17, 7, 7, '#888')]
+      ['True grey', contrast, rect(2, 10, 21, 21, '#080808', 3) + rect(25, 10, 21, 21, white, 3) + rect(9, 17, 7, 7, '#888') + rect(32, 17, 7, 7, '#888')],
+      ['Tile memory', pattern, Array.from({length: 20}, (_, i) => rect(5 + i % 5 * 8, 5 + Math.floor(i / 5) * 8, 6, 6, [1,5,9,12,17].includes(i) ? yellow : violet, 1.5)).join('')]
     ], [
       ['Stopwatch', stopwatch, path('M24 8V3m-4 0h8m6 9 3-3', white, 2.5) + dot(24, 22, 13, 'none', violet, 3) + path('M24 14v9l5 2', yellow, 2.5)],
       ['Hidden motion', motion, path('M6 16h8M4 23h7M38 9v22', grey) + dot(23, 20, 8, violet) + path('M38 8v9l-9-4Z', yellow, 1, yellow)],
       ['Rhythm', beat, [7,17,28,39].map((x,i) => line(x, [16,6,12,17][i], x, [24,34,28,23][i], i===1?yellow:violet, 5)).join('')],
-      ['Follow the dot', follow, path('M6 28Q24 34 32 12', grey, 2, 'none', '2 4') + dot(32, 12, 6, yellow) + dot(12, 11, 5, violet) + dot(38, 29, 5, violet)]
+      ['Follow the dot', follow, path('M6 28Q24 34 32 12', grey, 2, 'none', '2 4') + dot(32, 12, 6, yellow) + dot(12, 11, 5, violet) + dot(38, 29, 5, violet)],
+      ['Find the current', current, path('M9 30L38 10m-12-1 12 1-3 12', yellow, 3) + [[8,17],[17,8],[25,31],[40,27],[12,9],[33,34]].map(p => dot(...p, 2.7, violet)).join('')]
     ], [
       ['Balance', balance, path('M24 24l-7 10h14Z', yellow, 1, yellow) + line(5, 21, 43, 21, white) + rect(8, 11, 8, 8, violet, 1) + rect(32, 4, 8, 15, violet, 1)],
       ['Intersection', intersection, path('M5 9l15 13m23-13-15 13', yellow) + dot(24, 26, 5, violet)],
       ['Colour match', gradient, [violet, '#c296cb', '#dbaba0', yellow].map((color, i) => rect(4+i*10, 16, 10, 14, color)).join('') + dot(19, 8, 4, white)],
-      ['One bounce', bounce, path('M4 6H44M4 34H44', grey, 2) + line(9, 23, 21, 6, yellow) + line(21, 6, 40, 34, violet, 2, 'none', '3 4') + dot(9, 23, 4, yellow)]
+      ['One bounce', bounce, path('M4 6H44M4 34H44', grey, 2) + line(9, 23, 21, 6, yellow) + line(21, 6, 40, 34, violet, 2, 'none', '3 4') + dot(9, 23, 4, yellow)],
+      ['Fit the gap', gap, path('M12 12L19 5 30 6 36 16 28 21 16 19Z', 'none', 0, yellow) + path('M4 30h10m20 0h10', violet, 5) + path('M14 25v10m20-10v10', white, 2)]
     ]
   ];
 
@@ -682,7 +931,7 @@ const Eyeball = (() => {
     const [error, miss, detail] = q.input === 'time' ? timingResult(g, q.target) : q.evaluate(g);
     if (!Number.isFinite(error)) return null;
     // half is the miss that earns 50 points, measured in each challenge's own units.
-    const score = Math.round(100 * 2 ** -((error / q.half) ** 1.5));
+    const score = q.score ? q.score(error) : Math.round(100 * 2 ** -((error / q.half) ** 1.5));
     return {score, miss: error < .000001 ? 'Spot on!' : miss, detail};
   }
   function timingResult(guess, target) {
