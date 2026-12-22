@@ -8,6 +8,6 @@
   "dependencies": {
     "d3": "7.9.0",
     "d3-sankey": "0.12.3",
-    "jsdom": "26.1.0"
+    "jsdom": "31.3.0"
   }
 }
