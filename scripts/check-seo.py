@@ -122,6 +122,9 @@ def check(site_dir):
         require(f"{parsed.scheme}://{parsed.netloc}" == origin and not parsed.query
                 and not parsed.fragment, f"Non-canonical sitemap URL: {url}")
     listed = set(urls)
+    games = ElementTree.parse(site_dir / "games-sitemap.xml").getroot()
+    game_urls = [node.text for node in games.findall("sm:url/sm:loc", namespace)]
+    require(game_urls and len(game_urls) == len(set(game_urls)), "Empty or duplicate game URLs")
     metadata = {}
 
     feed_url = origin + "/feed.xml"
@@ -223,12 +226,16 @@ def check(site_dir):
                 require([item.get("item") for item in items] ==
                         [origin + "/", origin + "/blog/", url],
                         f"Breadcrumb URLs differ from canonical hierarchy: {route}")
+        if route == "/sites/":
+            links = {urljoin(url, href) for href in head.links}
+            for game in game_urls:
+                require(game in links, f"Game missing from the project directory: {game}")
         for href in head.links:
             target = urlsplit(urljoin(url, href))
             if f"{target.scheme}://{target.netloc}" != origin:
                 continue
-            # These games have separate GitHub Pages builds on the same domain.
-            if route == "/sites/" and href in (origin + "/chaos-chess/", origin + "/everything-must-go/"):
+            # Games outside the main sitemap have separate Pages builds.
+            if route == "/sites/" and href in game_urls and href not in listed:
                 continue
             path = site_dir / unquote(target.path).lstrip("/")
             require(path.is_file() or (path / "index.html").is_file(),
