@@ -930,10 +930,11 @@ img {
 }
 
 .contact-box {
-  display: inline-flex;
+  display: inline-grid;
+  grid-template-columns: auto auto;
   max-width: 100%;
   align-items: center;
-  gap: 12px;
+  gap: 8px 12px;
   margin-top: 1.25rem;
   padding: 11px 18px;
   background-color: var(--background-color);
@@ -954,8 +955,13 @@ img {
 
 .contact-info {
   color: var(--primary-dark);
-  font: 500 1.02rem ui-monospace, Menlo, Consolas, monospace;
+  font: 500 clamp(0.875rem, 4.4vw, 1.02rem) ui-monospace, Menlo, Consolas, monospace;
   letter-spacing: 0.01em;
+}
+
+.contact-info a {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 
 .contact-areas {
@@ -997,7 +1003,12 @@ img {
 @media (max-width: 52rem) {
   .contact-box {
     gap: 8px;
-    padding-inline: 12px;
+    padding-inline: 8px;
+  }
+
+  .contact-box-label {
+    padding-right: 8px;
+    letter-spacing: 0.04em;
   }
 
   .contact-areas {
