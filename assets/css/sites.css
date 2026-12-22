@@ -179,7 +179,6 @@
   margin-bottom: 14px;
 }
 
-.site-directory-games,
 .site-directory-tools {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
