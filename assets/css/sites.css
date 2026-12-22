@@ -172,15 +172,21 @@
 
 .site-directory-more {
   margin-top: 48px;
+  scroll-margin-top: calc(var(--header-height) + 1rem);
 }
 
 .site-directory-more .site-directory-section-heading {
   margin-bottom: 14px;
 }
 
+.site-directory-games,
 .site-directory-tools {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
+}
+
+.site-directory-games .site-project-preview {
+  aspect-ratio: 1200 / 630;
 }
 
 .site-directory-tools li {
@@ -304,15 +310,7 @@
   .site-directory-more {
     margin-top: 40px;
   }
-}
 
-@media (max-width: 60rem) {
-  .site-directory-tools {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 43.75rem) {
   .site-directory-tools {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;

@@ -1,0 +1,21 @@
+{% for project in include.projects %}
+{% assign card_id = project.url | slugify %}
+<li>
+  <a class="site-project{% if project.preview %} site-project--{{ project.preview }}{% endif %}" href="{{ project.url | relative_url }}" data-content-type="project"
+     aria-labelledby="{{ card_id }}-title {{ card_id }}-action" aria-describedby="{{ card_id }}-description">
+    <div class="site-project-preview" aria-hidden="true">
+      {% if project.image %}
+      <img{% if include.lazy %} loading="lazy"{% endif %} src="{{ project.image | relative_url }}" width="1200" height="{{ project.image_height | default: 630 }}" alt="">
+      {% else %}
+      {% include site-preview.html preview=project.preview %}
+      {% endif %}
+    </div>
+    <div class="site-project-body">
+      <p class="site-project-category">{{ project.category | escape }}</p>
+      <h3 id="{{ card_id }}-title">{{ project.title | escape }}</h3>
+      <p class="site-project-description" id="{{ card_id }}-description">{{ project.description | escape }}</p>
+      <span class="site-project-action" id="{{ card_id }}-action">{{ project.action | escape }} <span class="site-project-arrow" aria-hidden="true">→</span></span>
+    </div>
+  </a>
+</li>
+{% endfor %}

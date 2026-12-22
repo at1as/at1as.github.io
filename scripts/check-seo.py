@@ -227,8 +227,8 @@ def check(site_dir):
             target = urlsplit(urljoin(url, href))
             if f"{target.scheme}://{target.netloc}" != origin:
                 continue
-            # GitHub Pages serves this project from at1as/chaos-chess, outside this build.
-            if route == "/sites/" and href == origin + "/chaos-chess/":
+            # These games have separate GitHub Pages builds on the same domain.
+            if route == "/sites/" and href in (origin + "/chaos-chess/", origin + "/everything-must-go/"):
                 continue
             path = site_dir / unquote(target.path).lstrip("/")
             require(path.is_file() or (path / "index.html").is_file(),
