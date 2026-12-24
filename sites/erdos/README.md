@@ -24,7 +24,7 @@ A compact bar keeps Play/Pause, the current snapshot date, and speed visible whe
 
 ## Update the data
 
-Requirements: Git, Node.js, Python 3, and PyYAML. Install generator/test dependencies once, from the repository root (use a Python virtual environment if needed):
+The generator requires Git, Python 3, PyYAML, and Node.js (20.19+ on 20.x, 22.12+ on 22.x, or 24+). Install the generator and test dependencies once from the repository root. Use a Python virtual environment if needed.
 
 ```sh
 python3 -m pip install -r sites/erdos/_requirements.txt
