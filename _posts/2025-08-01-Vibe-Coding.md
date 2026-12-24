@@ -154,4 +154,4 @@ Try it yourself. Disagree. Form your own opinions. There's no "correct" way to v
 
 _I can't wait to see what you build._
 
-**P.S.** Want to wear some Vibe Coding swag while you vibe code? I may have [just what you need](https://founderwear.creator-spring.com/listing/new-vibe-coding?product=2&variation=2232).
+**P.S.** I even made [a Vibe Coding shirt]({% post_url 2025-05-30-Founderwear %}#vibe-coding-shirt).

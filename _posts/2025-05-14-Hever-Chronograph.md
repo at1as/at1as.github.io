@@ -17,8 +17,8 @@ One such purchase I made last month was a **Hever chronograph from 1969**, refer
 I purchased it through Chrono24 for €999, plus a pre-tariff escalation import duty of approximately $30 (which by the time you're reading this will almost certainly be substantially more).
 
 <div class="image-collage">
-  <img src="/assets/images/posts/2025-05-15-Hever-Chronograph/dial.png" alt="Hever Chronograph" width="300">
-  <img src="/assets/images/posts/2025-05-15-Hever-Chronograph/caseback.png" alt="Hever Chronograph Caseback" width="300">
+  <img src="/assets/images/posts/2025-05-15-Hever-Chronograph/dial.webp" alt="Hever Chronograph" width="300" height="300">
+  <img src="/assets/images/posts/2025-05-15-Hever-Chronograph/caseback.webp" alt="Hever Chronograph Caseback" width="300" height="294">
 </div>
 *Hever Chronograph Ref. 1375 – 38mm x 44mm, manual wind, 18k rose gold*
 
@@ -27,7 +27,7 @@ Consider that most brands charge in excess of $20,000 for a gold dress watch. Wh
 
 
 <div class="image-collage">
-  <img src="/assets/images/posts/2025-05-15-Hever-Chronograph/JLC.png" alt="JLC Watch" width="600">
+  <img src="/assets/images/posts/2025-05-15-Hever-Chronograph/JLC.png" alt="JLC Watch" width="600" height="297" loading="lazy">
 </div>
 
 <style>
@@ -68,7 +68,7 @@ The dial is silver with a **bi-compax** layout: running seconds at 9 o’clock a
 There is no date complication, no lume, and no brand embellishment beyond the functional dial printing.
 
 <div class="image-collage">
-  <img src="/assets/images/posts/2025-05-15-Hever-Chronograph/dial.jpg" alt="Hever dial" width="500">
+  <img src="/assets/images/posts/2025-05-15-Hever-Chronograph/dial.jpg" alt="Hever dial" width="500" height="841" loading="lazy">
 </div>
 
 ## The Movement: Valjoux 7733
@@ -89,7 +89,7 @@ Compared to modern chronograph movements like the Valjoux 7750 or Seiko NE88, th
 Notably the watch was measured to keep time to **+/-2 seconds per day** following service—an excellent result for a vintage watch (matching the specs of even a modern Rolex).
 
 <div class="image-collage">
-  <img src="/assets/images/posts/2025-05-15-Hever-Chronograph/movement.png" alt="Valjoux 7733 movement" width="500">
+  <img src="/assets/images/posts/2025-05-15-Hever-Chronograph/movement.webp" alt="Valjoux 7733 movement" width="500" height="489" loading="lazy">
 </div>
 
 
@@ -102,7 +102,7 @@ While the strap is aftermarket, the **brown leather** pairs well with the warmth
 There is no water resistance to speak of, and the crystal is acrylic (a less prestigious, but perhaps more joyful material that is still a hallmark of certain high-end pieces, such as the modern Omega Speedmaster).
 
 <div class="image-collage">
-  <img src="/assets/images/posts/2025-05-15-Hever-Chronograph/on_wrist.jpg" alt="Valjoux 7733 movement" width="500">
+  <img src="/assets/images/posts/2025-05-15-Hever-Chronograph/on_wrist.jpg" alt="Valjoux 7733 movement" width="500" height="669" loading="lazy">
 </div>
 *Hever Chronograph Ref. 1375 paired with appropriate clothing*
 
