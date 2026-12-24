@@ -109,6 +109,13 @@ and `author.twitter` in `_config.yml` in sync. Buttondown receives the post path
 `metadata__source`. The RSS 2.0 feed at `/feed.xml` includes the ten most recent
 public posts.
 
+For optional **Related reading**, add an entry to `_data/related_reading.yml`
+using the essay's filename without `.md`. Pick up to three links that add
+something beyond the article and its Previous/Next links. Use `post` with the
+destination filename (also without `.md`) so Jekyll resolves the published URL
+and title. Use `project` with a URL and `title` for interactive work. A shorter
+`title` can also override an essay's link text. Unavailable posts are skipped.
+
 ### Talks
 
 Add new talks directly to the `talks.html` file or create a collection in the `_talks` directory.

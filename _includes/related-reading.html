@@ -1,0 +1,29 @@
+{%- assign essay = page.path | split: '/' | last | remove: '.md' -%}
+{%- assign selections = site.data.related_reading[essay] -%}
+{%- if selections and page.hidden != true -%}
+  {%- capture reading_links -%}
+    {%- for item in selections -%}
+      {%- if item.post -%}
+        {%- assign post_path = item.post | prepend: '_posts/' | append: '.md' -%}
+        {%- assign target = site.posts | where: 'path', post_path | first -%}
+        {%- if target == nil or target.hidden or target.noindex or target.url == page.url -%}
+          {%- continue -%}
+        {%- endif -%}
+        <li>
+          <a href="{{ target.url | relative_url }}" data-content-type="post">{{ item.title | default: target.title | escape }}</a>
+        </li>
+      {%- elsif item.project -%}
+        <li>
+          <a href="{{ item.project | relative_url }}" data-content-type="project">{{ item.title | escape }}</a>
+          <span>{{ item.format | default: 'Interactive' | escape }}</span>
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {% unless reading_links == empty %}
+    <section class="related-reading" aria-labelledby="related-reading-title">
+      <h2 id="related-reading-title">Related reading</h2>
+      <ul>{{ reading_links }}</ul>
+    </section>
+  {%- endunless -%}
+{%- endif -%}

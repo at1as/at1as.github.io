@@ -19,11 +19,22 @@ class PostVisibilityTests(unittest.TestCase):
             posts = source / "_posts"
             posts.mkdir()
             (source / "_plugins").mkdir()
-            for name in ["_plugins/post_visibility.rb", "sitemap.xml", "feed.xml"]:
+            (source / "_includes").mkdir()
+            (source / "_data").mkdir()
+            for name in ["_plugins/post_visibility.rb", "_includes/related-reading.html", "sitemap.xml", "feed.xml"]:
                 shutil.copy(ROOT / name, source / name)
             (source / "_config.yml").write_text("url: https://example.org\npermalink: /:title/\n")
             (source / "index.html").write_text(
                 "---\n---\n{% for post in site.posts %}{{ post.url }}{% endfor %}"
+            )
+            (source / "_data/related_reading.yml").write_text(
+                "2020-01-01-default:\n"
+                "  - post: 2020-01-01-public\n"
+                "  - post: 2020-01-01-private\n"
+                "  - post: 2020-01-01-default\n"
+                "2020-01-01-public:\n"
+                "  - post: 2020-01-01-edited\n"
+                "  - post: 2020-01-01-untracked\n"
             )
 
             def git(*args):
@@ -31,7 +42,8 @@ class PostVisibilityTests(unittest.TestCase):
 
             def post(slug, flags=""):
                 (posts / f"2020-01-01-{slug}.md").write_text(
-                    f"---\ntitle: {slug}\n{flags}\n---\n{slug}\n"
+                    f"---\ntitle: {slug}\n{flags}\n---\n{slug}\n\n"
+                    "{% include related-reading.html %}\n"
                 )
 
             git("init", "-q")
@@ -53,6 +65,10 @@ class PostVisibilityTests(unittest.TestCase):
                  "--source", source, "--destination", output, "--quiet", "--unpublished"],
                 cwd=ROOT, env={**env, "JEKYLL_ENV": "production"}, check=True,
             )
+            related = (output / "default/index.html").read_text()
+            self.assertEqual(related.count('data-content-type="post"'), 1)
+            self.assertIn('href="/public/"', related)
+            self.assertNotIn("Related reading", (output / "public/index.html").read_text())
             for slug in ["default", "public", "private", "edited", "unpublished", "staged", "untracked"]:
                 with self.subTest(slug=slug):
                     public = slug in ("default", "public")

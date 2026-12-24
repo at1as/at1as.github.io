@@ -1,0 +1,70 @@
+# Post keys and references use the filename in _posts without .md.
+# The order here is the reading order. Omit a post to show no section.
+
+2025-07-18-LLM-Benchmarks:
+  - project: /sites/erdos/
+    title: Erdős Problems in the AI Era
+  - project: /sites/math-frontiers/
+    title: The Frontiers of Mathematics
+
+2025-07-26-LLMs-customer-support:
+  - post: 2025-07-25-LLMs-and-Embeddings
+    title: How Embeddings and LLMs Unlock the Value of Unstructured Data
+  - post: 2026-01-26-Long-Context-Windows
+
+2025-08-01-Vibe-Coding:
+  - post: 2025-09-28-Mitigating-Vibe-Coding-Pitfalls
+  - post: 2026-02-04-AI-Coding-Tokenized
+
+2025-10-09-The-Plateau:
+  - project: /sites/kurzweil/
+    title: The Kurzweil Scorecard
+  - project: /sites/fusion/
+    title: The Paths to Fusion Power
+
+2025-12-04-LLM-fairuse-irony:
+  - post: 2026-02-02-AI-Copyright
+
+2025-12-17-Tech-Is-Fun-Again:
+  - post: 2026-05-31-Personalized-Software-Era
+  - project: https://www.jasonwillems.com/everything-must-go/
+    title: Everything Must Go
+    format: Game
+
+2026-01-26-Long-Context-Windows:
+  - post: 2025-07-26-LLMs-customer-support
+    title: Building an AI Customer Support Agent
+
+2026-02-02-AI-Copyright:
+  - post: 2025-12-04-LLM-fairuse-irony
+    title: The Fair Use Paradox
+  - post: 2026-03-04-Ai-closing-open-internet
+  - post: 2026-09-07-The-Paradox-of-AI-Regulation
+
+2026-02-04-AI-Coding-Tokenized:
+  - post: 2026-05-31-Personalized-Software-Era
+  - post: 2025-08-01-Vibe-Coding
+
+2026-03-04-Ai-closing-open-internet:
+  - post: 2026-02-02-AI-Copyright
+  - post: 2025-12-04-LLM-fairuse-irony
+    title: The Fair Use Paradox
+
+2026-03-18-LLM-5th-Act:
+  - post: 2026-11-27-AI-Agents-And-The-Economics-Of-Friction
+  - post: 2025-07-28-LLM-Function-Calls
+
+2026-05-25-acquired-10years:
+  - project: /sites/kurzweil/
+    title: The Kurzweil Scorecard
+
+2026-05-31-Personalized-Software-Era:
+  - post: 2026-12-02-Portable-Algorithms
+  - post: 2026-11-24-I-Gave-ChatGPT-Everything
+
+2026-11-24-I-Gave-ChatGPT-Everything:
+  - post: 2026-12-02-Portable-Algorithms
+
+2026-12-02-Portable-Algorithms:
+  - post: 2026-05-31-Personalized-Software-Era
+  - post: 2026-11-24-I-Gave-ChatGPT-Everything

@@ -241,8 +241,8 @@ def check(site_dir):
             target = urlsplit(urljoin(url, href))
             if f"{target.scheme}://{target.netloc}" != origin:
                 continue
-            # Games outside the main sitemap have separate Pages builds.
-            if route == "/sites/" and href in game_urls and href not in listed:
+            # Separately deployed games can be linked from essays as well as Projects.
+            if href in game_urls and href not in listed:
                 continue
             path = site_dir / unquote(target.path).lstrip("/")
             require(path.is_file() or (path / "index.html").is_file(),
