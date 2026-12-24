@@ -430,7 +430,6 @@ def build_seo_head(
                         "name": "Jason Willems",
                         "url": f"{SITE_ORIGIN}/",
                     },
-                    "codeRepository": REPO_URL,
                     "image": SHARE_CARD_URL,
                     "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
                 },
@@ -452,6 +451,24 @@ def build_seo_head(
         )
     parts.append(GA4_SNIPPET)
     return "\n".join(parts)
+
+
+def label_catalog_posters(html: str) -> str:
+    """The poster is a separate link from the title in the list view."""
+    def label_row(match: re.Match) -> str:
+        row = match.group()
+        poster = re.search(r'<img class="catalog-list-poster"[^>]*>', row)
+        if not poster or ' alt=' in poster.group():
+            return row
+        # The source template already HTML-escapes the title for an attribute.
+        title = re.search(r'data-sort-key="([^"]+)"', row)
+        year = re.search(r'<td name="year_data"[^>]*>\s*(\d{4})', row)
+        if not title or not year:
+            raise ValueError("Cannot identify the title and year of a catalog poster")
+        alt = f'{title[1]} ({year[1]})'
+        return row.replace(poster.group(), f'{poster.group()[:-1]} alt="{alt}">', 1)
+
+    return re.sub(r'<tr class="movie-row">.*?</tr>', label_row, html, flags=re.S)
 
 
 def postprocess_html(
@@ -489,6 +506,7 @@ def postprocess_html(
         return html
 
     # Top-level catalog & about pages
+    html = label_catalog_posters(html)
     if page_title:
         html = re.sub(r"<title>.*?</title>", f"<title>{page_title}</title>", html, count=1, flags=re.S)
 

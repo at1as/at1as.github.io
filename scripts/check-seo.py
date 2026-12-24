@@ -24,6 +24,7 @@ class PageMetadata(HTMLParser):
         self.feeds = []
         self.meta = {}
         self.links = []
+        self.unlabeled_posters = 0
         self.jsonld = []
         self.in_jsonld = False
 
@@ -42,6 +43,9 @@ class PageMetadata(HTMLParser):
             self.h1_count += 1
         if tag == "a" and attrs.get("href"):
             self.links.append(attrs["href"])
+        if tag == "img" and "catalog-list-poster" in attrs.get("class", "").split():
+            if not (attrs.get("alt") or "").strip():
+                self.unlabeled_posters += 1
         if self.in_head and tag == "link":
             rel = attrs.get("rel", "").split()
             if "canonical" in rel:
@@ -103,11 +107,9 @@ def check(site_dir):
     robots_text = (site_dir / "robots.txt").read_text()
     advertised = [line.split(":", 1)[1].strip() for line in robots_text.splitlines()
                   if line.lower().startswith("sitemap:")]
-    require(len(advertised) == 1, "robots.txt must advertise one root sitemap")
-    parsed = urlsplit(advertised[0] if advertised else "")
-    origin = f"{parsed.scheme}://{parsed.netloc}"
-    require(parsed.scheme == "https" and parsed.path == "/sitemap.xml",
-            "Advertise the production HTTPS sitemap")
+    origin = "https://www.jasonwillems.com"
+    require(sorted(advertised) == [origin + "/games-sitemap.xml", origin + "/sitemap.xml"],
+            "Advertise the production site and games sitemaps in robots.txt")
     robots = RobotFileParser()
     robots.parse(robots_text.splitlines())
 
@@ -209,6 +211,11 @@ def check(site_dir):
                 schemas.append(json.loads(raw))
             except json.JSONDecodeError:
                 require(False, f"Invalid JSON-LD: {route}")
+        for schema in schemas:
+            image = schema.get("image") if isinstance(schema, dict) else None
+            if isinstance(image, dict):
+                require(image.get("@type") == "ImageObject" and "alt" not in image,
+                        f"Invalid schema.org image metadata: {route}")
         if head.value("og:type") == "article":
             require(head.feeds == [("application/rss+xml", feed_url)],
                     f"Missing, duplicate or incorrect RSS discovery link: {route}")
@@ -254,9 +261,14 @@ def check(site_dir):
         require(app_root.is_dir(), f"Missing exported app: {prefix}")
         expected = set()
         descriptions, titles = [], []
-        for file in sorted(app_root.rglob("index.html")):
+        files = list(app_root.rglob("index.html"))
+        files.extend(app_root / name for name in app.get("pages", []))
+        for file in sorted(files):
             route = "/" + file.relative_to(site_dir).as_posix().removesuffix("index.html")
             url = origin + route
+            if not file.is_file():
+                require(False, f"Missing exported page: {route}")
+                continue
             head = read_page(file)
             if route in app["exclude"]:
                 require(url not in listed, f"Excluded/error/redirect URL in sitemap: {url}")
@@ -271,6 +283,8 @@ def check(site_dir):
                         f"Missing fallback link to redirect target: {route}")
                 continue
             expected.add(url)
+            require(not head.unlabeled_posters,
+                    f"{head.unlabeled_posters} catalog posters missing link text: {route}")
             require(head.canonicals == [url], f"Missing, duplicate or non-self canonical: {route}")
             require(head.title.strip() and head.h1_count == 1, f"Missing title or single H1: {route}")
             require(bool(head.value("description")), f"Missing/duplicate description: {route}")

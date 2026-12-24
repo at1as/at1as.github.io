@@ -58,7 +58,7 @@
             {% assign is_talks = false %}
             {% if page.url == '/talks/' %}{% assign is_talks = true %}{% endif %}
             {% assign is_projects = false %}
-            {% if page.url == '/sites/' or page.url contains '/aws-azure-migration-guide/' %}{% assign is_projects = true %}{% endif %}
+            {% if page.url == '/sites/' or page.url == '/illustrations/' or page.url contains '/aws-azure-migration-guide/' %}{% assign is_projects = true %}{% endif %}
             {% assign is_blog = false %}
             {% if page.url contains '/blog/' or page.layout == 'post' or page.layout == 'blog' %}{% assign is_blog = true %}{% endif %}
             {% assign is_contact = false %}

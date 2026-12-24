@@ -783,6 +783,10 @@ img {
   margin: 15px 0;
 }
 
+.post-content figure[id] {
+  scroll-margin-top: calc(var(--header-height) + 1rem);
+}
+
 .post-content code {
   background-color: var(--background-alt);
   padding: 2px 5px;

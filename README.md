@@ -223,7 +223,8 @@ Inter and Font Awesome licenses when updating those assets. The homepage uses
 optimized WebP copies; the original images remain available for existing links.
 
 The root `sitemap.xml` includes Jekyll content plus canonical directory-index pages
-from the static apps registered in `_data/static_sitemaps.json`. New prediction pages
+from the static apps registered in `_data/static_sitemaps.json`. List any additional
+public HTML filenames in the app's `pages` array, relative to its root. New prediction pages
 are picked up on each Jekyll build, including future copied exports. Exclude redirects
 and error pages in that configuration. Do not list filtered URLs, evidence JSON,
 research downloads, Next route payloads or asset files. Keep generated app files intact.
@@ -253,9 +254,9 @@ and post navigation omit them. Use `noindex: true` and `sitemap: false`
 for accessible placeholders or error pages. Remove both when a chapter is ready
 to appear in search. These flags leave the content accessible at its URL.
 
-Edit app metadata in its source repo and re-export. `robots.txt` advertises the sitemap
-and permits scripts/styles needed for rendering. Search Console is the place to check
-Google's crawl/indexing status; deployment and a valid sitemap do not prove indexing.
+Edit app metadata in its source repo and re-export. `robots.txt` advertises both
+`sitemap.xml` and `games-sitemap.xml` and permits scripts and styles needed for
+rendering. Use Search Console to check which pages Google has crawled and indexed.
 
 ## Deployment
 

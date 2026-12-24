@@ -24,6 +24,9 @@
   <!-- Static exports are not Jekyll pages. Discover directory-index HTML on each build. -->
   {% assign exported_pages = site.static_files | where: 'name', 'index.html' | sort: 'path' %}
   {% for exported_site in site.data.static_sitemaps %}
+    {% for filename in exported_site.pages %}
+      <url><loc>{{ exported_site.root | append: filename | absolute_url | xml_escape }}</loc></url>
+    {% endfor %}
     {% assign prefix_length = exported_site.root | size %}
     {% for file in exported_pages %}
       {% assign prefix = file.path | slice: 0, prefix_length %}

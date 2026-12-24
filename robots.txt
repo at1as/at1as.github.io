@@ -1,8 +1,9 @@
 User-agent: *
 Allow: /
 
-# Sitemap location
+# Site and separately deployed games
 Sitemap: https://www.jasonwillems.com/sitemap.xml
+Sitemap: https://www.jasonwillems.com/games-sitemap.xml
 
 # Block common non-content paths
 Disallow: /_site/

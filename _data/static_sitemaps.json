@@ -36,6 +36,7 @@
   },
   {
     "root": "/sites/mediadatabase/output/",
+    "pages": ["about.html", "live-music.html", "series.html", "standup.html"],
     "exclude": []
   }
 ]

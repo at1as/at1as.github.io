@@ -2,73 +2,77 @@
 layout: default
 title: "Science Illustrations"
 description: "Science illustrations by Jason Willems explaining special relativity, subatomic particles, the double slit experiment, black holes, and radiation."
+illustrations:
+  - { title: Special Relativity, file: special-relativity.webp, width: 2341, height: 9673 }
+  - { title: Subatomic Particles, file: subatomic.webp, width: 2257, height: 4287 }
+  - { title: Double Slit Experiment, file: double-slit.webp, width: 2341, height: 9303 }
+  - { title: Black Holes, file: black-holes.webp, width: 2551, height: 8225 }
+  - { title: Radioactive Decay, file: radioactive-decay.webp, width: 2551, height: 7133 }
+  - { title: EM Radiation, file: em-radiation.webp, width: 2341, height: 3521 }
+  - { title: Grades, file: grades.jpg, width: 900, height: 637 }
 ---
 
-<div id="middle" class="center">
-  <div id="body" class="center">
+<div class="container">
+  <header class="page-intro">
+    <h1>{{ page.title }}</h1>
+    <p>Choose a topic, then open the illustration to see it at full size.</p>
+  </header>
 
-    <h1 id="illustrationTitle">Special Relativity</h1>
-    <div id="subheading">
-      <img src="/illustrations/Special Relativity.jpg" alt="Special relativity illustration" id="illustrationLarge" width="978">
-    </div>
+  <nav class="illustration-topics" aria-label="Illustrations">
+    {% for item in page.illustrations %}
+    <a href="/illustrations/{{ item.file }}" data-width="{{ item.width }}" data-height="{{ item.height }}"
+       {% if forloop.first %}aria-current="true"{% endif %}>{{ item.title | escape }}</a>
+    {% endfor %}
+  </nav>
 
-    </div>
-      <div id="navigationBar"  class="center">   
-        <div id="nextimage" class="center" style="margin-left: auto; margin-right: auto; width:980px; text-align:center;">
+  {% assign first = page.illustrations.first %}
+  <a id="full-illustration" href="/illustrations/{{ first.file }}">
+    <img src="/illustrations/{{ first.file }}" width="{{ first.width }}" height="{{ first.height }}"
+         alt="{{ first.title }} illustration, full size">
+  </a>
+</div>
 
-          <!--<span ="illustrations.html" class="illustrationSelect"> << </a></li>-->
-          <span title="/illustrations/Special Relativity.jpg" class="illustrationSelect" style="background-color: #405759" onclick="changeIllustration(this)" data-heading="Special Relativity"> 1 </span>
-          <span title="/illustrations/Subatomic.jpg" class="illustrationSelect" onclick="changeIllustration(this)" data-heading="Subatomic Particles"> 2 </span>
-          <span title="/illustrations/Double Slit.jpg" class="illustrationSelect" onclick="changeIllustration(this)" data-heading="The Double Slit Experiment"> 3 </span>
-          <span title="/illustrations/Black Holes.jpg" class="illustrationSelect" onclick="changeIllustration(this)" data-heading="Black Holes"> 4 </span>
-          <span title="/illustrations/Radioactive Decay.jpg" class="illustrationSelect" onclick="changeIllustration(this)" data-heading="Radioactive Decay"> 5 </span>
-          <span title="/illustrations/EM Radiation.jpg" class="illustrationSelect" onclick="changeIllustration(this)" data-heading="EM Radiation"> 6 </span>
-          <span title="/illustrations/grades.jpg" class="illustrationSelect" onclick="changeIllustration(this)" data-heading="Grades"> 7 </span>
-          <!--<li><a href="illustrations/2.html" class="illustrationSelect"> >> </a></li>-->
-
-        </div>
-      </div>
-    </div>
-  </div><!--body-->
-  
-  <script>
-  document.getElementById('illustrationslink').className = "activeHeaderLink";
-
-  var spinner = new Spinner({length: 30, width: 8});
-  var target = document.getElementById('subheading');
-
-  function changeIllustration(illustration){
-    var illustrations = document.getElementsByClassName("illustrationSelect");
-    var i = illustrations.length;
-
-    while(i--) {
-      illustrations[i].style.backgroundColor = "#88AABF";
-    }
-
-    illustration.style.backgroundColor = "#405759";
-    
-    document.getElementById("illustrationTitle").innerHTML = illustration.dataset.heading;
-    document.getElementById("illustrationLarge").src = illustration.title;
-    document.getElementById("illustrationLarge").alt = illustration.dataset.heading + " illustration";
-    start_spinner();
-
-    document.getElementById("illustrationLarge").onload = function() {
-      stop_spinner();
-    }
-
-    window.scrollTo(0,document.getElementById("body").offsetTop);
+<style>
+  .illustration-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin-bottom: 20px;
   }
 
-  // Start a spinner animation
-  function start_spinner(){
-    spinner.spin(target);
+  .illustration-topics a {
+    padding: 8px 0;
+    font-weight: 500;
   }
 
-  // Halt spinner animation
-  function stop_spinner(){
-    spinner.stop();
+  .illustration-topics a[aria-current] {
+    color: var(--text-color);
+    text-decoration: underline 2px var(--primary-color);
+    text-underline-offset: 6px;
   }
 
-  </script>
-</body>
-</html>
+  #full-illustration img {
+    display: block;
+    margin: auto;
+    cursor: zoom-in;
+  }
+</style>
+
+<script>
+  const topics = document.querySelector('.illustration-topics');
+  const fullSize = document.getElementById('full-illustration');
+  const image = fullSize.querySelector('img');
+
+  topics.addEventListener('click', event => {
+    const topic = event.target.closest('a');
+    if (!topic || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    topics.querySelector('[aria-current]').removeAttribute('aria-current');
+    topic.setAttribute('aria-current', 'true');
+    fullSize.href = topic.href;
+    image.width = Number(topic.dataset.width);
+    image.height = Number(topic.dataset.height);
+    image.alt = topic.textContent + ' illustration, full size';
+    image.src = topic.href;
+  });
+</script>

@@ -52,6 +52,15 @@ class PageMetadataTests(unittest.TestCase):
         )
         self.assertEqual(page.value("description"), "Summary")
 
+    def test_linked_catalog_posters_need_nonempty_alt_text(self):
+        page = self.parse("", (
+            '<img class="catalog-list-poster" alt="Title (2025)">'
+            '<img class="catalog-list-poster" alt=" ">'
+            '<img class="small catalog-list-poster">'
+            '<img class="decoration" alt="">'
+        ))
+        self.assertEqual(page.unlabeled_posters, 2)
+
     def test_extra_twitter_description_is_still_rejected(self):
         page = self.parse(
             '<meta name="twitter:description" property="og:description" content="Summary">'
