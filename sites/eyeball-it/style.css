@@ -444,7 +444,6 @@ dialog strong { color: var(--text) }
   #status .quiz-back { grid-column: 1 / -1; justify-self: start; border: 0 }
   #choices { grid-template-columns: repeat(3, 1fr) }
   #choices button { padding: 7px 0 }
-  #choices button:last-child:nth-child(3n + 1) { grid-column: 2 }
   #keys { flex-wrap: wrap; gap: 8px 16px }
   .result { gap: 10px; font-size: 15px }
   .result p { font-size: 13px }

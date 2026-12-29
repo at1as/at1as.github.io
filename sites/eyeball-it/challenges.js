@@ -597,7 +597,7 @@ const Eyeball = (() => {
           const selected = !watching && g === i;
           const color = answer ? mint : marked ? yellow : solved && !selected ? '#59577e' : violet;
           return dot(x, y, 15 * k, color) +
-            (selected || marked || (answer && !selected) ? dot(x, y, 21 * k, 'none', selected ? white : color, 3 * k) : '') +
+            (selected || marked || answer ? dot(x, y, 21 * k, 'none', selected ? white : color, 3 * k) : '') +
             (answer ? path(`M${x - 6 * k} ${y}l${4 * k} ${4 * k}l${8 * k} ${-9 * k}`, ink, 3 * k) : '');
         }).join('');
       },

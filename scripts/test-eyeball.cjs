@@ -105,11 +105,12 @@ test('the yellow dot stays trackable, with the same positions in the replay', ()
     const q = cycle(day).find(card => card.name === 'Follow the dot');
     const balls = (phase, elapsed) => {
       const svg = q.draw(0, phase === 'review', 1.7, phase, elapsed);
-      return [...svg.matchAll(/<circle cx="([^"]+)" cy="([^"]+)" r="25.5" fill="([^"]+)"/g)]
+      const dots = [...svg.matchAll(/<circle cx="([^"]+)" cy="([^"]+)" r="25.5" fill="([^"]+)"/g)]
         .map(([, x, y, fill]) => ({x:Number(x), y:Number(y), fill}));
+      assert.equal(dots.length, 7, `day ${day}, ${phase} at ${elapsed}ms`);
+      return dots;
     };
     const initial = balls('show', 0);
-    assert.equal(initial.length, 7);
     const marked = initial.findIndex(ball => ball.fill === '#ffdb66');
     assert.ok(marked >= 0);
     for (let ms = 1200; ms <= q.flash; ms += 50) {
@@ -222,10 +223,20 @@ async function readTarget(page, name) {
   }, name);
 }
 
-test('pins follow both axes and score against the visible geometry on desktop and touch', async t => {
+async function launchBrowser(t) {
   const { chromium } = require('playwright');
   const browser = await chromium.launch({channel: 'chrome'});
   t.after(() => browser.close());
+  return browser;
+}
+
+async function freezeClock(page) {
+  await page.clock.install({time: new Date('2026-12-14T16:00:00Z')});
+  await page.clock.pauseAt(new Date('2026-12-14T16:00:10Z'));
+}
+
+test('pins follow both axes and score against the visible geometry on desktop and touch', async t => {
+  const browser = await launchBrowser(t);
   for (const mobile of [false, true]) {
     const page = await browser.newPage({
       viewport: mobile ? {width: 390, height: 844} : {width: 1280, height: 768},
@@ -234,8 +245,7 @@ test('pins follow both axes and score against the visible geometry on desktop an
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
-    await page.clock.install({time: new Date('2026-12-14T16:00:00Z')});
-    await page.clock.pauseAt(new Date('2026-12-14T16:00:10Z'));
+    await freezeClock(page);
     await page.goto(file);
     const board = page.locator('#scene');
     const pin = () => board.locator('circle[fill="#9684ff"]').evaluate(c =>
@@ -304,14 +314,11 @@ test('pins follow both axes and score against the visible geometry on desktop an
 });
 
 async function touchGame(t) {
-  const { chromium } = require('playwright');
-  const browser = await chromium.launch({channel: 'chrome'});
-  t.after(() => browser.close());
+  const browser = await launchBrowser(t);
   const page = await browser.newPage({
     viewport: {width: 375, height: 740}, isMobile: true, hasTouch: true, reducedMotion: 'reduce'
   });
-  await page.clock.install({time: new Date('2026-12-14T16:00:00Z')});
-  await page.clock.pauseAt(new Date('2026-12-14T16:00:10Z'));
+  await freezeClock(page);
   await page.goto(file);
   const scene = page.locator('#scene'), submit = page.locator('#submit');
   const open = async name => {
@@ -547,14 +554,11 @@ test('the shadow ends where the ray through the post meets the ground, in either
 });
 
 test('swap shades, spot the change and match observed speeds with touch and keyboard controls', async t => {
-  const { chromium } = require('playwright');
-  const browser = await chromium.launch({channel: 'chrome'});
-  t.after(() => browser.close());
+  const browser = await launchBrowser(t);
   const page = await browser.newPage({viewport: {width: 390, height: 844}, hasTouch: true, isMobile: true});
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  await page.clock.install({time: new Date('2026-12-14T16:00:00Z')});
-  await page.clock.pauseAt(new Date('2026-12-14T16:00:10Z'));
+  await freezeClock(page);
   await page.goto(file);
   const scene = page.locator('#scene'), submit = page.locator('#submit');
   const open = async name => {
@@ -635,16 +639,26 @@ test('swap shades, spot the change and match observed speeds with touch and keyb
   assert.deepEqual(errors, []);
 });
 
+async function checkGlow(page, boosted) {
+  assert.equal(await page.locator('#scene rect[fill="url(#glow)"]').count(), 1);
+  const stops = await page.locator('#scene radialGradient#glow stop').evaluateAll(nodes =>
+    nodes.map(stop => [stop.offset.baseVal, stop.getAttribute('stop-color'), Number(getComputedStyle(stop).stopOpacity)]));
+  const opacity = boosted ? [1, .89, .51, .15, 0] : [.17, .1513, .0867, .0255, 0];
+  assert.equal(stops.length, 5);
+  for (const [i, [offset, colour, alpha]] of stops.entries()) {
+    assert.equal(offset, i / 4);
+    assert.equal(colour, boosted ? '#fff1a9' : '#b4bbff');
+    assert.ok(Math.abs(alpha - opacity[i]) < 1e-6, `glow opacity at stop ${i}: ${alpha}`);
+  }
+}
+
 test('play eight sets, practise, resume, replay and reload using only local files', async t => {
-  const { chromium } = require('playwright');
-  const browser = await chromium.launch({channel: 'chrome'});
-  t.after(() => browser.close());
+  const browser = await launchBrowser(t);
   const page = await browser.newPage({viewport: {width: 1280, height: 800}, timezoneId: 'America/Toronto'});
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('request', request => { if (!request.url().startsWith('file:')) errors.push(request.url()); });
-  await page.clock.install({time: new Date('2026-12-14T16:00:00Z')});
-  await page.clock.pauseAt(new Date('2026-12-14T16:00:10Z'));
+  await freezeClock(page);
   await page.goto(file);
   const submit = page.locator('#submit');
   const prompt = page.locator('#prompt');
@@ -727,7 +741,12 @@ test('play eight sets, practise, resume, replay and reload using only local file
         await press('ArrowRight');
       }
       const greys = () => page.locator('#scene > rect[fill^="rgb"]').evaluateAll(nodes => nodes.map(n => n.getAttribute('fill')));
-      const shades = q.name === 'True grey' ? await greys() : [];
+      const shades = q.name === 'True grey' ? await greys() : null;
+      const glow = q.name === 'Find the glow';
+      if (glow) {
+        assert.ok(q.review);
+        await checkGlow(page, false);
+      }
       await submit.click();
       assert.ok(await page.locator('#feedback b').isVisible());
       assert.doesNotMatch(await page.locator('#game').innerHTML(), invalid);
@@ -741,15 +760,19 @@ test('play eight sets, practise, resume, replay and reload using only local file
           assert.equal(await page.locator('#review').innerText(), q.review[1]);
           await page.clock.fastForward(q.reveal);
         }
-        if (q.name === 'True grey') {
+        if (shades) {
           assert.equal(shades.length, 2);
           assert.deepEqual(await greys(), shades);
         }
+        if (glow) await checkGlow(page, true);
         await page.click('#review');
         if (q.reveal || q.flash) await page.clock.fastForward(q.reveal || q.flash);
         else {
-          assert.deepEqual(await greys(), shades);
+          assert.equal(await page.locator('#review').innerText(), q.review[1]);
+          if (shades) assert.deepEqual(await greys(), shades);
+          if (glow) await checkGlow(page, false);
           await page.click('#review');
+          if (glow) await checkGlow(page, true);
         }
         assert.equal(await page.locator('#review').innerText(), q.review[0]);
         assert.equal(await page.locator('#status .score').innerText(), score);
@@ -793,16 +816,13 @@ test('each challenge belongs to exactly one quiz, in the order shown in the libr
 });
 
 test('category quizzes keep their own score and place across practice and daily play', async t => {
-  const { chromium } = require('playwright');
-  const browser = await chromium.launch({channel: 'chrome'});
-  t.after(() => browser.close());
+  const browser = await launchBrowser(t);
   const page = await browser.newPage({
     viewport: {width: 375, height: 812}, isMobile: true, hasTouch: true, timezoneId: 'America/Toronto'
   });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  await page.clock.install({time: new Date('2026-12-14T16:00:00Z')});
-  await page.clock.pauseAt(new Date('2026-12-14T16:00:10Z'));
+  await freezeClock(page);
   await page.goto(file);
   const submit = page.locator('#submit');
   const library = async () => {
@@ -878,9 +898,7 @@ test('category quizzes keep their own score and place across practice and daily 
 });
 
 test('the game has a stable title and the opening screen keeps the Twitter handle visible', async t => {
-  const { chromium } = require('playwright');
-  const browser = await chromium.launch({channel: 'chrome'});
-  t.after(() => browser.close());
+  const browser = await launchBrowser(t);
   for (const mobile of [false, true]) {
     const page = await browser.newPage({isMobile: mobile, hasTouch: mobile, timezoneId: 'America/Toronto'});
     await page.clock.install({time: new Date('2026-12-14T16:00:00Z')});
@@ -913,9 +931,7 @@ test('the game has a stable title and the opening screen keeps the Twitter handl
 });
 
 test('the eyes track the mouse only inside the logo and respect reduced motion', async t => {
-  const { chromium } = require('playwright');
-  const browser = await chromium.launch({channel: 'chrome'});
-  t.after(() => browser.close());
+  const browser = await launchBrowser(t);
   const page = await browser.newPage({hasTouch: true, reducedMotion: 'no-preference'});
   await page.goto(file);
   const eyes = page.locator('#eyes');
@@ -940,9 +956,7 @@ test('the eyes track the mouse only inside the logo and respect reduced motion',
 });
 
 test('GA4 runs only in production and counts plays separately from page views', async t => {
-  const { chromium } = require('playwright');
-  const browser = await chromium.launch({channel: 'chrome'});
-  t.after(() => browser.close());
+  const browser = await launchBrowser(t);
   const page = await browser.newPage({timezoneId: 'America/Toronto', serviceWorkers: 'block'});
   const origin = 'https://www.jasonwillems.com';
   const preview = 'http://localhost:4000';
@@ -957,8 +971,7 @@ test('GA4 runs only in production and counts plays separately from page views', 
     const asset = path.join(root, '../..', url.pathname, url.pathname.endsWith('/') ? 'index.html' : '');
     return fs.existsSync(asset) ? route.fulfill({path: asset}) : route.fulfill({status: 404});
   });
-  await page.clock.install({time: new Date('2026-12-14T16:00:00Z')});
-  await page.clock.pauseAt(new Date('2026-12-14T16:00:10Z'));
+  await freezeClock(page);
   await page.goto(preview + '/sites/eyeball-it/');
   await page.click('#submit');
   assert.equal(await page.evaluate(() => window.dataLayer), undefined);

@@ -77,7 +77,6 @@ export function prepareCorpus(questions, featured, starter, ladders, rankingProm
       brand: question.brand,
       category: category.id,
       group: category.group,
-      company: `${question.brand} · ${category.name}`,
       ask: question.question,
       namingContext,
       options,

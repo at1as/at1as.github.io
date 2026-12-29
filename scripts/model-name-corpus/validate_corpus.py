@@ -18,7 +18,8 @@ rankings=read('rankings.json')
 boundary_export=read('boundary_cases.json')
 boundary=boundary_export['cases']
 holdouts=read('holdout_candidates.json')
-round_ids=read('starter_round.json')['question_ids']
+starter=read('starter_round.json')
+round_ids=starter['question_ids']
 featured=read('featured_questions.json')['questions']
 categories={c['id'] for c in read('ladders.json')['meta']['categories']}
 
@@ -40,7 +41,8 @@ for ladder in ladders:
     assert all(n['id']==f"{ladder['id']}:{i}" for i,n in enumerate(tiers))
     assert len(ladder['caveat'])>=15 and len(ladder['scope'])>=15, ladder['id']
     for u in ladder['source_urls']:
-        assert urlparse(u).scheme=='https' and urlparse(u).netloc, (ladder['id'],u)
+        url=urlparse(u)
+        assert url.scheme=='https' and url.hostname and not url.username and not url.password, ladder['id']
 
 pairs=[]
 for q in questions:
@@ -71,12 +73,13 @@ for prompt in rankings:
     assert len(names) == len(set(names)) == 3 and set(names).issubset(labels), lineup
 
 assert len(set(round_ids))==len(round_ids)
-ai_ids=read('starter_round.json')['ai_question_ids']
+ai_ids=starter['ai_question_ids']
 ai_openers=[q for q in questions if q['id'] in ai_ids]
 assert len(ai_ids)==len({q['ladder_id'] for q in ai_openers})==6, 'six distinct AI families for the opening round'
 assert all(q['featured'] and q['category']=='ai' for q in ai_openers), 'AI opening round category and curation'
-assert all(x in set(qids) for x in round_ids)
-assert all(q['featured'] for q in questions if q['id'] in round_ids)
+openers=[q for q in questions if q['id'] in round_ids]
+assert len(openers)==len(round_ids) and all(q['featured'] for q in openers)
+assert len({q['ladder_id'] for q in openers})>=6, 'at least six distinct families for the opening round'
 assert featured == [q for q in questions if q['featured']], 'featured export differs from questions'
 assert boundary_export['meta']['playable_as_binary'] is False
 assert holdouts['meta']['playable'] is False
