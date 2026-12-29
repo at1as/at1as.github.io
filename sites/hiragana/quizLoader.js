@@ -108,105 +108,67 @@ const hiragana = {
   "ぴゃ": "pya",
   "ぴゅ": "pyu",
   "ぴょ": "pyo"
-}
+};
 
-function randomIndexInRange(limit, alreadyUsedElements) {
-  while (true) {
-    const index = Math.floor(Math.random() * limit);
+const symbols = Object.keys(hiragana);
+const readings = [...new Set(Object.values(hiragana))];
 
-    if (!alreadyUsedElements.includes(index)) {
-      return index;
-    }
+function shuffle(values) {
+  const items = [...values];
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [items[i], items[j]] = [items[j], items[i]];
   }
+  return items;
 }
 
-function shuffle(arr) {
-	const newArr = [...arr];
-	for (let i = newArr.length - 1 ; i > 0 ; i--) {
-		const rand = Math.floor(Math.random() * (i + 1));
-		[newArr[i], newArr[rand]] = [newArr[rand], newArr[i]];
-	}
-
-	return newArr;
+function choicesFor(symbol) {
+  const answer = hiragana[symbol];
+  const choices = [answer];
+  // A listed alternative such as "zu" must not be another choice for "dzu, zu".
+  const used = new Set(answer.split(", "));
+  for (const reading of shuffle(readings)) {
+    const variants = reading.split(", ");
+    if (variants.some(value => used.has(value))) continue;
+    choices.push(reading);
+    if (choices.length === 4) break;
+    for (const value of variants) used.add(value);
+  }
+  return shuffle(choices);
 }
+
+const question = document.getElementById("show-symbol");
+const feedback = document.getElementById("answer-grader");
+const cards = [...document.querySelectorAll("#card-container button")];
 
 function nextQuestion() {
-  const multipleChoices = 4;
-  const hiraganaSymbols = Object.keys(hiragana);
-  const hiraganaSetSize = Object.keys(hiragana).length;
-
-  const katakanaSymbols = Object.keys(hiragana);
-  const katakanaSetSize = Object.keys(hiragana).length;
-
-  const symbolIndexes = [];
-  for (let i = 0 ; i < multipleChoices ; i++) {
-    const newSymbol = randomIndexInRange(hiraganaSetSize, symbolIndexes);
-    symbolIndexes.push(newSymbol)
-  }
-
-  updatePageForNextQuestion(symbolIndexes, hiraganaSymbols);
-}
-
-function updatePageForNextQuestion(symbolIndexes, hiraganaSymbols) {
-  const quizValues    = symbolIndexes.map((x) => hiraganaSymbols[x]);
-  const quizAnswers   = quizValues.map((x) => hiragana[x]);
-  const targetValue   = quizValues[0];
-  const targetAns     = hiragana[targetValue];
-  const answerOptions = document.getElementById('answer-options');
-
-  document.getElementById('answer-grader').innerHTML = '';
-  document.getElementById('show-symbol').innerHTML 	 = targetValue;
-
-  shuffle(quizAnswers).forEach((el, idx) => {
-    document.getElementById(`card-${idx+1}`).innerHTML = el;
-    document.getElementById(`card-container-${idx+1}`).style.backgroundColor = null;
+  const symbol = symbols[Math.floor(Math.random() * symbols.length)];
+  const choices = choicesFor(symbol);
+  question.textContent = symbol;
+  feedback.textContent = "";
+  cards.forEach((card, i) => {
+    card.querySelector(".reading").textContent = choices[i];
+    card.removeAttribute("data-result");
   });
 }
 
-function checkAnswer(num) {
-  const question     = document.getElementById('show-symbol').innerHTML.trim();
-  const targetAns    = hiragana[question];
-  const selectedAns  = document.getElementById(`card-${num}`).innerHTML.trim();
-  const answerGrader = document.getElementById('answer-grader');
-
-  if (selectedAns !== targetAns) {
-    answerGrader.innerHTML = `<span style="color:red">"${selectedAns}" was Incorrect</span>`;
-    document.getElementById(`card-container-${num}`).style.backgroundColor = "red";
-  } else {
-    answerGrader.innerHTML = `<span style="color:green">"${targetAns}" was Correct</span>`;
-    document.getElementById(`card-container-${num}`).style.backgroundColor = "green";
-  }
+function checkAnswer(card) {
+  const choice = card.querySelector(".reading").textContent;
+  const correct = choice === hiragana[question.textContent];
+  card.dataset.result = correct ? "correct" : "incorrect";
+  feedback.textContent = `"${choice}" was ${correct ? "Correct" : "Incorrect"}`;
 }
 
-window.onload = function() {
-  nextQuestion();
-
-  [1, 2, 3, 4].forEach((x) => {
-    document.getElementById(`card-container-${x}`).addEventListener("click", checkAnswer.bind(null, x))
-  });
-
-  document.getElementById('answer-submit').addEventListener("click", nextQuestion);
-  
-  document.onkeydown = function(e) {
-    switch (e.keyCode) {
-      case 39: //left
-        nextQuestion();
-        break;
-      case 19: //enter
-        nextQuestion();
-        break;
-      case 49: //1
-        checkAnswer(1);
-        break;
-      case 50: //2
-        checkAnswer(2);
-        break;
-      case 51: //3
-        checkAnswer(3);
-        break;
-      case 52:
-        checkAnswer(4);
-        break;
-    }
+for (const card of cards) card.addEventListener("click", () => checkAnswer(card));
+document.getElementById("answer-submit").addEventListener("click", nextQuestion);
+document.addEventListener("keydown", event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+  if (/^[1-4]$/.test(event.key)) {
+    checkAnswer(cards[Number(event.key) - 1]);
+  } else if (event.key === "ArrowLeft" || event.key === "ArrowRight" ||
+             (event.key === "Enter" && event.target.tagName !== "BUTTON")) {
+    event.preventDefault();
+    nextQuestion();
   }
-}
+});
+nextQuestion();
