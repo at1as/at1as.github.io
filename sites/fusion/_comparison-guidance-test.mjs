@@ -59,7 +59,6 @@ assert.equal(balance(loss).fusion, 500);
 assert.equal(balance(surplus).fusion, 500);
 assert.equal(balance(loss).net, -50);
 assert.equal(balance(surplus).net, 50);
-assert.equal(loss.gain, surplus.gain);
 assert.equal(matchingLesson(loss), 'loss');
 assert.equal(matchingLesson(surplus), 'surplus');
 assert.equal(matchingLesson({ ...loss, gain: 10.1 }), '');

@@ -435,8 +435,8 @@ const C = {
   energy: "#9ee4cb",
   white: "#fff3d5",
 };
-const esc = (value) =>
-  String(value).replace(
+export const escapeMarkup = (value) =>
+  String(value ?? "").replace(
     /[&<>"']/g,
     (c) =>
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
@@ -453,11 +453,9 @@ const circle = (cx, cy, r, cls = "machine-metal", extra = "") =>
 const rect = (x, y, w, h, cls = "machine-metal", rx = 0, extra = "") =>
   `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" class="${cls}" ${extra}/>`;
 const text = (x, y, value, cls = "machine-label", extra = "") =>
-  `<text x="${x}" y="${y}" class="${cls}" ${extra}>${esc(value)}</text>`;
+  `<text x="${x}" y="${y}" class="${cls}" ${extra}>${escapeMarkup(String(value))}</text>`;
 const line = (x, y, x2, y2, cls = "machine-metal", extra = "") =>
   path(`M${x} ${y}L${x2} ${y2}`, cls, extra);
-const group = (content, opacity = 1, extra = "") =>
-  `<g opacity="${opacity}" ${extra}>${content}</g>`;
 const leader = (d, x, y, label, cls = "machine-label", extra = "") =>
   path(d, "machine-leader") + text(x, y, label, cls, extra);
 const pointsPath = (pts) =>
@@ -1454,9 +1452,9 @@ export function renderMachine(id, stage = 0, opts = {}) {
       toroidal ? (s === 3 ? "Heating / exhaust" : "Heating") : "Driver / energy"),
   ].join("");
   const step = operatingStep(approach, s, opts);
-  return `<svg xmlns="http://www.w3.org/2000/svg" class="machine-svg" viewBox="0 0 760 470" role="img" aria-label="${esc(approach.name + ": " + step.title)}">
-    <title>${esc(approach.name + " — " + step.title)}</title>
-    <desc>${esc(step.text)} ${colorNotes}</desc>
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="machine-svg" viewBox="0 0 760 470" role="img" aria-label="${escapeMarkup(approach.name + ": " + step.title)}">
+    <title>${escapeMarkup(approach.name + " — " + step.title)}</title>
+    <desc>${escapeMarkup(String(step.text))} ${colorNotes}</desc>
     <style>
       .machine-svg{display:block;width:100%;height:auto;background:${C.ink};font-family:Arial,Helvetica,sans-serif}
       .machine-svg path,.machine-svg ellipse,.machine-svg rect{vector-effect:non-scaling-stroke}
@@ -1467,20 +1465,14 @@ export function renderMachine(id, stage = 0, opts = {}) {
       .machine-support{fill:none;stroke:#3a515e;stroke-width:5}
       .machine-shadow{fill:#07131e;stroke:none}
       .machine-coil{fill:none;stroke:#75a1b7;stroke-width:3;stroke-linejoin:round}
-      .machine-coil-edge{fill:none;stroke:#b3d2dc;stroke-width:.7;opacity:.65}
       .machine-torus-coil{fill:none;stroke:#839aa7;stroke-width:3;stroke-linejoin:round}
       .machine-torus-coil-edge{fill:none;stroke:#d0dce1;stroke-width:.65;opacity:.65}
       .machine-torus-field{fill:none;stroke:${C.field};stroke-width:1.8;stroke-linecap:round}
-      .machine-overview-field{fill:none;stroke:${C.field};stroke-width:1.25;stroke-linecap:round;opacity:.8}
-      .machine-overview-field.emphasized{stroke-width:2;opacity:1}
-      .machine-overview-field-arrow{fill:${C.field};stroke:none}
-      .machine-overview-core{fill:none;stroke:${C.plasma};stroke-width:3;stroke-linecap:round;opacity:.85}
       .machine-divertor{fill:#294a46;stroke:${C.energy};stroke-width:1.3;stroke-linejoin:round}
       .machine-solenoid{fill:#1d3e50;stroke:#6c9bb0;stroke-width:1.5}
       .machine-plasma-surface{fill:none;stroke:${C.plasma};stroke-width:2;opacity:.34}
       .machine-plasma-fill{fill:${C.plasma};fill-opacity:.13;stroke:${C.plasma};stroke-width:1.75}
       .machine-field{fill:none;stroke:${C.field};stroke-width:1.25;opacity:.9}
-      .machine-field-dash{fill:none;stroke:${C.field};stroke-width:1.25;stroke-dasharray:5 5;opacity:.7}
       .machine-legend-plasma{fill:none;stroke:${C.plasma};stroke-width:3}
       .machine-particle{fill:${C.plasma};stroke:none}
       .machine-particle-track{fill:none;stroke:${C.plasma};stroke-width:1.6;stroke-dasharray:8 6;opacity:.8}
@@ -1494,7 +1486,6 @@ export function renderMachine(id, stage = 0, opts = {}) {
       .machine-label-energy{fill:${C.energy};font-size:14px;font-weight:500}
       .machine-energy{fill:none;stroke:${C.energy};stroke-width:2}
       .machine-energy-fill{fill:${C.energy};fill-opacity:.2;stroke:${C.energy};stroke-width:1}
-      .machine-exhaust{fill:none;stroke:${C.energy};stroke-width:5;stroke-linejoin:round}
       .machine-hole{fill:${C.ink};stroke:#49616f;stroke-width:1}
       .machine-ring{fill:#18374b;stroke:#79aec9;stroke-width:4}
       .machine-ring-top{fill:#36586b;stroke:#a5c6d2;stroke-width:2}

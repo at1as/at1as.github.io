@@ -800,6 +800,11 @@ const normalize = (value) =>
   String(value || "")
     .replaceAll(" ", "_")
     .replaceAll("-", "_");
+function usesFastIgnition(id, entityId, variant, enabled = false) {
+  return id === "direct-laser" && (enabled || /fast_ignition|proton_boron/.test(variant) ||
+    ["hb11", "marvel_fusion", "focused_energy", "ex_fusion"].includes(entityId));
+}
+
 const PATCHES = {
   iter: {
     sources: ["PHY_022", "PHY_019"],
@@ -1042,14 +1047,7 @@ export function getReactorContent(id, options = {}) {
     connectsTo: [...p.connectsTo],
     sourceIds: [...sourceIds],
   }));
-  const fastIgnition =
-    id === "direct-laser" &&
-    (options.fastIgnition ||
-      /fast_ignition|proton_boron/.test(variant) ||
-      ["hb11", "marvel_fusion", "focused_energy", "ex_fusion"].includes(
-        entityId,
-      ));
-  if (fastIgnition) {
+  if (usesFastIgnition(id, entityId, variant, options.fastIgnition)) {
     const proton = ["hb11", "focused_energy"].includes(entityId);
     parts.push({
       ...part(
@@ -1142,12 +1140,7 @@ export function getEntityReactorOptions(entity) {
     id,
     entityId,
     variant,
-    fastIgnition:
-      id === "direct-laser" &&
-      (/fast_ignition|proton_boron/.test(variant || "") ||
-        ["hb11", "focused_energy", "marvel_fusion", "ex_fusion"].includes(
-          entityId,
-        )),
+    fastIgnition: usesFastIgnition(id, entityId, variant),
     title:
       entityId === "general_fusion"
         ? "LM26 compression mechanism"

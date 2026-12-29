@@ -35,10 +35,6 @@ def display_text(text):
     return re.sub(r'\br\s+and\s+d\b', 'R&D', text, flags=re.I)
 
 
-def clean(text):
-    return re.sub(r'\s+', ' ', LINK.sub('', text).replace('**', '')).strip()
-
-
 def refs(text):
     return list(dict.fromkeys(C['source_aliases'].get(k, k) for k, _ in LINK.findall(text) if re.fullmatch(r'[A-Z][A-Z0-9_]+', k)))
 
