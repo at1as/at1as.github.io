@@ -143,7 +143,6 @@ const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-8, `${a} ≠ ${b}`);
 assert.ok(massAfterU < massBeforeU);
 close(massDifferenceU, 0.018882833325);
 assert.ok(reactionEnergyMeV > 17.58 && reactionEnergyMeV < 17.6);
-assert.equal(reactionEnergyMeV.toFixed(1), "17.6");
 const steps = Array.from({ length: 6 }, (_, stage) => renderReaction(stage));
 for (const svg of steps) {
   assert.match(svg, /role="img" aria-label="[^"]+"/);

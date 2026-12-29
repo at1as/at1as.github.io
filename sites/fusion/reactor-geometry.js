@@ -227,20 +227,12 @@ export function buildReactor(id, options = {}) {
     for (let i = 0; i < count; i++)
       tracer(group, fn, 0.16, i / count, material, 0.045, phase);
   }
-  function bolts(group, center, radius, axis = "x", count = 10) {
+  function bolts(group, center, radius, count = 10) {
     for (let i = 0; i < count; i++) {
       const a = (i / count) * TAU,
         c = V(...center);
-      if (axis === "x") {
-        c.y += Math.cos(a) * radius;
-        c.z += Math.sin(a) * radius;
-      } else if (axis === "y") {
-        c.x += Math.cos(a) * radius;
-        c.z += Math.sin(a) * radius;
-      } else {
-        c.x += Math.cos(a) * radius;
-        c.y += Math.sin(a) * radius;
-      }
+      c.y += Math.cos(a) * radius;
+      c.z += Math.sin(a) * radius;
       ball(group, c.x, c.y, c.z, 0.045, M.silver);
     }
   }
@@ -324,7 +316,7 @@ export function buildReactor(id, options = {}) {
     if (beamPaths.length) openBeamPorts(shell, beamPaths, 0.15);
     for (const x of [-length / 2, length / 2]) {
       ring(group, [x, 0, 0], radius, 0.12, M.silver, "x");
-      bolts(group, [x, 0, 0], radius, "x", 12);
+      bolts(group, [x, 0, 0], radius, 12);
     }
     for (const a of [0, Math.PI]) {
       rod(

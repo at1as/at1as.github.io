@@ -14,7 +14,7 @@ import {
 } from "./atlas-metadata.js?v=25096282";
 import { engineeringDiagram } from "./engineering-diagrams.js?v=254957c9";
 import { engineeringPanels } from "./engineering-content.js?v=58f3c44b";
-import { approaches, operatingStep, renderMachine } from "./diagrams.js?v=55e5784a";
+import { approaches, operatingStep, renderMachine, escapeMarkup as esc } from "./diagrams.js?v=b79656dd";
 import { balance, balanceEquations, defaults, readScenario, targetCost } from "./model.js?v=14bf766b";
 import { fuelCopy, recordCopy, glossaryCopy } from "./reader-content.js?v=7ade9df4";
 import { comparisonClaims, comparisonAssessment } from "./comparison-content.js?v=561ff1ae";
@@ -29,17 +29,9 @@ import {
   getEntityReactorOptions,
   getInfrastructureContent,
   getReactorContent,
-} from "./reactor-content.js?v=493bea54";
+} from "./reactor-content.js?v=23d354e4";
 const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)];
-const esc = (x) =>
-  String(x ?? "").replace(
-    /[&<>"']/g,
-    (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        c
-      ],
-  );
 const human = (x) => String(x ?? "")
   .replaceAll("_", " ")
   .replace(/\br\s+and\s+d\b/gi, "R&D");
@@ -191,7 +183,7 @@ function mountReactor(host, id, options = {}) {
     mount.observer?.disconnect();
     try {
       if (!reactorFactory) {
-        const module = await import("./reactor-explorer.js?v=c37b2d5f");
+        const module = await import("./reactor-explorer.js?v=e0a8b083");
         reactorFactory = module.createReactorExplorer;
       }
       if (mount.cancelled || !host.isConnected) return;
@@ -255,7 +247,7 @@ $("#close-source").onclick = () => $("#source-dialog").close();
 $("#source-dialog").addEventListener("close", () => {
   if (sourceFocus?.isConnected) sourceFocus.focus({ preventScroll: true });
 });
-$("#source-dialog").addEventListener("click", (e) => {
+function closeOnBackdrop(e) {
   if (e.target !== e.currentTarget) return;
   const r = e.target.getBoundingClientRect();
   if (
@@ -265,25 +257,15 @@ $("#source-dialog").addEventListener("click", (e) => {
     e.clientY > r.bottom
   )
     e.target.close();
-});
+}
+$("#source-dialog").addEventListener("click", closeOnBackdrop);
 $("#close-dialog").onclick = () => $("#detail-dialog").close();
 $("#detail-dialog").addEventListener("close", () => {
   releaseDialogReactors();
   if (lastFocus?.isConnected) lastFocus.focus({ preventScroll: true });
   updateURL({ entity: "" });
 });
-$("#detail-dialog").addEventListener("click", (e) => {
-  if (e.target === $("#detail-dialog")) {
-    const r = e.target.getBoundingClientRect();
-    if (
-      e.clientX < r.left ||
-      e.clientX > r.right ||
-      e.clientY < r.top ||
-      e.clientY > r.bottom
-    )
-      e.target.close();
-  }
-});
+$("#detail-dialog").addEventListener("click", closeOnBackdrop);
 const reactionSteps = [
   [
     "Start with the fuel",
@@ -369,27 +351,6 @@ $("#reaction-play").onclick = () => {
     reduced ? 5000 : 3000,
   );
 };
-function machineId(e) {
-  return (
-    {
-      tokamak: "tokamak",
-      spherical_tokamak: "spherical",
-      stellarator: "stellarator",
-      magnetic_mirror: "mirror",
-      levitated_dipole: "dipole",
-      beam_frc: "beam-frc",
-      pulsed_frc: "pulsed-frc",
-      z_pinch: "z-pinch",
-      magnetized_target: "magnetized-target",
-      laser_indirect: "indirect-laser",
-      laser_direct: "direct-laser",
-      hybrid_direct_drive: "hybrid-laser",
-      hybrid_fast_ignition: "hybrid-ignition",
-      pulsed_power_inertial: "pulsed-power",
-      electrostatic: "electrostatic",
-    }[e.approachId] || null
-  );
-}
 function setMachineMode(mode, { focus = false } = {}) {
   machineMode = mode === "cycle" ? "cycle" : "cutaway";
   updateCompressionControl();
@@ -462,9 +423,10 @@ function machine() {
     button.disabled = nextIndex < 0 || nextIndex >= select.options.length;
   });
   if (data) {
-    const entities = data.entities.filter((e) =>
-      machineId(e) === approach && (!fastIgnition || getEntityReactorOptions(e)?.fastIgnition),
-    );
+    const entities = data.entities.filter((e) => {
+      const options = getEntityReactorOptions(e);
+      return options?.id === approach && (!fastIgnition || options.fastIgnition);
+    });
     $("#machine-entities").innerHTML = entities.length
       ? `<span class="machine-footer-label">PURSUED BY</span><div class="entity-chips">${entities
           .map((e) => `<button type="button" data-entity="${e.id}">${esc(e.name)}</button>`)
@@ -856,14 +818,16 @@ function approachOverview() {
   const counts = new Map();
   for (const e of companies) {
     const id = e.approachId || "unclassified";
-    if (!counts.has(id))
+    if (!counts.has(id)) {
+      const model = getEntityReactorOptions(e);
       counts.set(id, {
         id,
         name:
-          approaches.find((a) => a.id === machineId(e))?.name ||
+          approaches.find((a) => a.id === model?.id)?.name ||
           "Other approaches",
         count: 0,
       });
+    }
     counts.get(id).count++;
   }
   const rows = [...counts.values()].sort(
@@ -1056,7 +1020,6 @@ let mapSites = [],
 const mapView = initialMapView();
 let mapController, mapSelectionKey = "";
 function sites(entities) {
-  mapController?.dispose();
   mapSites = selectedSites(data.sites, entities, $("#filter-country").value);
   const visible = mapSites.filter(isMappedSite);
   const grid =
@@ -1141,9 +1104,8 @@ function tray() {
 function entityDetail(id) {
   const e = entityMap?.get(id);
   if (!e) return;
-  const m = machineId(e);
-  const configuration = approaches.find((a) => a.id === m);
   const options = getEntityReactorOptions(e);
+  const configuration = approaches.find((a) => a.id === options?.id);
   updateURL({ entity: e.id });
   modal(
     "ORGANIZATION FIELD NOTES",
@@ -1151,10 +1113,10 @@ function entityDetail(id) {
     <h2>${esc(e.name)}</h2>
     ${configuration ? `<p class="entity-reactor-type"><span>Reactor type</span><strong>${esc(configuration.name)}</strong></p>` : ""}
     <p>${esc(e.displaySummary || e.summary)}</p>
-    ${m ? '<section class="company-reactor"><div class="reactor-slot" id="entity-reactor"></div></section>' : infrastructure(e)}
+    ${options ? '<section class="company-reactor"><div class="reactor-slot" id="entity-reactor"></div></section>' : infrastructure(e)}
     ${configuration ? `<h3>${esc(configuration.name)}</h3><p>${esc(configuration.description)}</p>` : ""}
     ${e.mechanism ? `<h3>How it works</h3><p>${esc(e.mechanism)}</p>` : ""}
-    ${configuration ? `<button data-goto-machine="${m}" data-fast="${!!options?.fastIgnition}">Explore the reactor family in 3D →</button>` : ""}
+    ${configuration ? `<button data-goto-machine="${configuration.id}" data-fast="${!!options.fastIgnition}">Explore the reactor family in 3D →</button>` : ""}
     ${fuelDetails(e)}
     <h3>Evidence ledger</h3>
     ${e.claims.map((c) => `<div class="ledger">${evidenceLabels(c)}<p>${esc(c.displayText || c.text)}</p>${c.date ? `<p class="detail-meta">${esc(c.dateRole)}: ${esc(c.date)}</p>` : ""}${citations(c.sourceIds)}</div>`).join("")}
@@ -1167,7 +1129,7 @@ function entityDetail(id) {
     ${e.assessment.map((a) => `<div class="ledger"><p>${esc(a.displayText || a.text)}</p>${citations(a.sourceIds)}</div>`).join("")}
     ${e.role !== "public" ? '<p class="quiet">Company announcements are attributed, and future targets are listed separately from measured results.</p>' : ""}`,
   );
-  if (m) mountReactor($("#entity-reactor"), options?.id || m, options || {});
+  if (options) mountReactor($("#entity-reactor"), options.id, options);
 }
 function comparisonRecord(claim) {
   return `<div class="comparison-record">${evidenceLabels(claim)}<p>${esc(claim.displayText || claim.text)}</p>${claim.date ? `<p class="comparison-date">${esc(claim.dateRole)}: ${esc(claim.date)}</p>` : ""}<details class="comparison-sources"><summary>Sources</summary>${citations(claim.sourceIds)}</details></div>`;
@@ -1641,11 +1603,11 @@ async function init() {
     $("#atlas-stats").innerHTML =
       `<span><b>${data.entities.filter((e) => e.role !== "public").length}</b>companies & suppliers</span><span><b>${data.entities.filter((e) => e.role === "public").length}</b>public programs</span><span><b>${data.sources.length}</b>sources</span>`;
     atlasConfigurations = [
-      ...new Map(data.entities.filter(e => e.approachId).map(e => [e.approachId, {
-        id: e.approachId,
-        name: approaches.find(a => a.id === machineId(e))?.name || e.approach,
-        family: atlasFamilyId(e.family),
-      }])).values(),
+      ...new Map(data.entities.filter(e => e.approachId).map(e => {
+        const model = getEntityReactorOptions(e);
+        const name = approaches.find(a => a.id === model?.id)?.name || e.approach;
+        return [e.approachId, { id: e.approachId, name, family: atlasFamilyId(e.family) }];
+      })).values(),
     ].sort((a, b) => a.name.localeCompare(b.name));
     $("#filter-family").innerHTML = '<option value="">All families</option>' +
       atlasFamilies.map(f => `<option value="${esc(f.id)}">${esc(f.label)}</option>`).join("");

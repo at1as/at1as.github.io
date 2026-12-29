@@ -11,19 +11,13 @@ def research_data():
     corrections = json.loads((ROOT / '_corrections.json').read_text())
     assert hashlib.sha256(original).hexdigest() == corrections['base_sha256'], 'Review corrections against the new handoff'
     data = json.loads(original)
-    entities = {e['id']: e for e in data['entities']}
-    for entity_id, edit in corrections['entities'].items():
-        entity = entities[entity_id]
-        assert edit['expected'].keys() == edit['replace'].keys()
-        for field, expected in edit['expected'].items():
-            assert entity.get(field) == expected, f'Review stale correction: {entity_id}.{field}'
-        entity.update(edit['replace'])
     for section, key in (
+        ('entities', 'entities'),
         ('claims', 'claims_replace'),
         ('funding_events', 'funding_events_replace'),
         ('sources', 'sources_replace'),
     ):
-        if key not in corrections:
+        if section != 'entities' and key not in corrections:
             continue
         by_id = {row['id']: row for row in data[section]}
         for row_id, edit in corrections[key].items():

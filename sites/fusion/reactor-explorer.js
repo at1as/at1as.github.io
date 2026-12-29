@@ -1,15 +1,7 @@
 import * as THREE from "./assets/vendor/three.module.min.js?v=e2b5ee6b";
-import { buildReactor, applyReactorLayers } from "./reactor-geometry.js?v=f1d36b82";
-import { getReactorContent } from "./reactor-content.js?v=493bea54";
-import { renderMachine } from "./diagrams.js?v=55e5784a";
-const esc = (v) =>
-  String(v ?? "").replace(
-    /[&<>"']/g,
-    (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        c
-      ],
-  );
+import { buildReactor, applyReactorLayers } from "./reactor-geometry.js?v=468df94c";
+import { getReactorContent } from "./reactor-content.js?v=23d354e4";
+import { renderMachine, escapeMarkup as esc } from "./diagrams.js?v=b79656dd";
 let nextId = 0;
 
 /** One disposable, keyboard-accessible inspection surface, shared by the atlas and company notes. */
@@ -180,8 +172,6 @@ export function createReactorExplorer(host, id, options = {}) {
       const cutoff = description.getBoundingClientRect().bottom - inspector.getBoundingClientRect().bottom;
       if (cutoff > 0) inspector.scrollTop = cutoff + 14;
     }
-    if (!renderer && q('[data-action="focus"]'))
-      q('[data-action="focus"]').disabled = true;
     apply();
     if (focused) focusPart();
     host.dispatchEvent(

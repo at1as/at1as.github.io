@@ -60,8 +60,6 @@ for (const e of snapshot.entities)
     assert.equal(featuredClaim(e, claim.category).category, claim.category);
 assert.deepEqual(snapshot.entities.filter(e => e.role === 'public' && matchesFuel(e, 'D-T')).map(e => e.canonicalId),
   ['nif', 'jet', 'iter', 'omega', 'step', 'best']);
-assert.ok(matchesFuel(byId.nif, 'D-T'), 'NIF must remain visible under its experimental fuel');
-assert.ok(matchesFuel(byId.iter, 'D-T'), 'planned research fuel is searchable without implying operation');
 assert.ok(!matchesFuel(byId.w7x, 'D-T'));
 assert.ok(matchesFuel(byId.w7x, 'H') && matchesFuel(byId.w7x, 'D-D'));
 assert.ok(!matchesFuel(byId.ifmif_dones, 'D-D'), 'accelerated deuterons are not a D–D fusion-fuel cycle');
