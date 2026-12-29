@@ -351,7 +351,7 @@
         <div class="filters-toolbar">
           <div class="filter-prefixed-control filter-search-control has-inline-clear">
             <span class="filter-prefix" aria-hidden="true">⌕</span>
-            <input class="filter-inline-input filter-title-input" id="title-search" type="search" placeholder="Search by title" spellcheck="false">
+            <input class="filter-inline-input filter-title-input" id="title-search" aria-label="Search by title" type="search" placeholder="Search by title" spellcheck="false">
             <button type="button" class="filter-clear-btn" onclick="clear_filter('title-search')" aria-label="Clear title filter"><i class="fa fa-times-circle clear-filter"></i></button>
           </div>
           <div class="filters-results-summary">
@@ -386,7 +386,7 @@
             <div class="filter-card filter-card-half filter-card-inline-group">
               <div class="filter-prefixed-control filter-prefixed-control-rating">
                 <span class="filter-prefix" aria-hidden="true"><span class="filter-prefix-star">★</span> MIN RATING</span>
-                <select class="native-filter-select filter-inline-input" id="rating-search" data-filter-type="rating"></select>
+                <select class="native-filter-select filter-inline-input" id="rating-search" aria-label="Minimum IMDb rating" data-filter-type="rating"></select>
               </div>
               <div class="filter-prefixed-control filter-prefixed-control-votes has-inline-clear">
                 <span class="filter-prefix" aria-hidden="true">MIN VOTES</span>
@@ -398,11 +398,11 @@
             <div class="filter-card filter-card-half filter-card-inline-group">
               <div class="filter-prefixed-control">
                 <span class="filter-prefix" aria-hidden="true">From</span>
-                <select class="native-filter-select filter-inline-input" id="year-min-search" data-filter-type="year"></select>
+                <select class="native-filter-select filter-inline-input" id="year-min-search" aria-label="From year" data-filter-type="year"></select>
               </div>
               <div class="filter-prefixed-control">
                 <span class="filter-prefix" aria-hidden="true">To</span>
-                <select class="native-filter-select filter-inline-input" id="year-max-search" data-filter-type="year"></select>
+                <select class="native-filter-select filter-inline-input" id="year-max-search" aria-label="To year" data-filter-type="year"></select>
               </div>
             </div>
 
@@ -612,15 +612,15 @@
                 <td name="genre_data" class="vertical-row">
                   Crime,<br/>Drama,<br/>Thriller
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Bryan Cranston&#34;, &#34;Anna Gunn&#34;, &#34;Aaron Paul&#34;, &#34;Dean Norris&#34;, &#34;Betsy Brandt&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Bryan Cranston,<br/>Anna Gunn,<br/>Aaron Paul,<br/>Dean Norris,<br/>Betsy Brandt
                 </td>
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;, &#34;Spanish&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                     English, Spanish
                   
                 </td>
-                <td name="creator_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="creator_data" data-performers="[&#34;Vince Gilligan&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   
                     Vince Gilligan
@@ -662,15 +662,15 @@
                 <td name="genre_data" class="vertical-row">
                   Action,<br/>Drama,<br/>History,<br/>War
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Scott Grimes&#34;, &#34;Damian Lewis&#34;, &#34;Ron Livingston&#34;, &#34;Matthew Leitch&#34;, &#34;Shane Taylor&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Scott Grimes,<br/>Damian Lewis,<br/>Ron Livingston,<br/>Matthew Leitch,<br/>Shane Taylor
                 </td>
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;, &#34;German&#34;, &#34;French&#34;, &#34;Dutch&#34;, &#34;Latin&#34;, &#34;Polish&#34;, &#34;Spanish&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                     English, German, French, Dutch, Latin, Polish, Spanish
                   
                 </td>
-                <td name="creator_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="creator_data" data-performers="[&#34;Steven Spielberg&#34;, &#34;Tom Hanks&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   
                     Steven Spielberg,<br>Tom Hanks
@@ -712,15 +712,15 @@
                 <td name="genre_data" class="vertical-row">
                   Drama,<br/>History,<br/>Thriller
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Jared Harris&#34;, &#34;Jessie Buckley&#34;, &#34;Stellan Skarsg\u00e5rd&#34;, &#34;Emily Watson&#34;, &#34;Adam Nagaitis&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Jared Harris,<br/>Jessie Buckley,<br/>Stellan Skarsgård,<br/>Emily Watson,<br/>Adam Nagaitis
                 </td>
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;, &#34;Russian&#34;, &#34;Ukrainian&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                     English, Russian, Ukrainian
                   
                 </td>
-                <td name="creator_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="creator_data" data-performers="[&#34;Craig Mazin&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   
                     Craig Mazin
@@ -762,15 +762,15 @@
                 <td name="genre_data" class="vertical-row">
                   Drama,<br/>Fantasy
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Peter Dinklage&#34;, &#34;Lena Headey&#34;, &#34;Kit Harington&#34;, &#34;Emilia Clarke&#34;, &#34;Sophie Turner&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Peter Dinklage,<br/>Lena Headey,<br/>Kit Harington,<br/>Emilia Clarke,<br/>Sophie Turner
                 </td>
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                     English
                   
                 </td>
-                <td name="creator_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="creator_data" data-performers="[&#34;David Benioff&#34;, &#34;D.B. Weiss&#34;, &#34;David J. Peterson&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   
                     David Benioff,<br>D.B. Weiss,<br>David J. Peterson
@@ -812,15 +812,15 @@
                 <td name="genre_data" class="vertical-row">
                   Crime,<br/>Drama
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;James Gandolfini&#34;, &#34;Lorraine Bracco&#34;, &#34;Edie Falco&#34;, &#34;Michael Imperioli&#34;, &#34;Dominic Chianese&#34;]" class="hidden-sm hidden-xs vertical-row">
                   James Gandolfini,<br/>Lorraine Bracco,<br/>Edie Falco,<br/>Michael Imperioli,<br/>Dominic Chianese
                 </td>
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;, &#34;Italian&#34;, &#34;Russian&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                     English, Italian, Russian
                   
                 </td>
-                <td name="creator_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="creator_data" data-performers="[&#34;David Chase&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   
                     David Chase
@@ -862,15 +862,15 @@
                 <td name="genre_data" class="vertical-row">
                   Animation,<br/>Action,<br/>Adventure,<br/>Drama,<br/>Fantasy,<br/>Horror
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Jessie James Grelle&#34;, &#34;Bryce Papenbrook&#34;, &#34;Trina Nishimura&#34;, &#34;Y\u00fbki Kaji&#34;, &#34;Yui Ishikawa&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Jessie James Grelle,<br/>Bryce Papenbrook,<br/>Trina Nishimura,<br/>Yûki Kaji,<br/>Yui Ishikawa
                 </td>
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;Japanese&#34;, &#34;English&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                     Japanese, English
                   
                 </td>
-                <td name="creator_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="creator_data" data-performers="[&#34;Yasuko Kobayashi&#34;, &#34;Hiroshi Seko&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   
                     Yasuko Kobayashi,<br>Hiroshi Seko
@@ -912,15 +912,15 @@
                 <td name="genre_data" class="vertical-row">
                   Crime,<br/>Drama,<br/>Mystery,<br/>Thriller
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Benedict Cumberbatch&#34;, &#34;Martin Freeman&#34;, &#34;Una Stubbs&#34;, &#34;Rupert Graves&#34;, &#34;Louise Brealey&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Benedict Cumberbatch,<br/>Martin Freeman,<br/>Una Stubbs,<br/>Rupert Graves,<br/>Louise Brealey
                 </td>
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                     English
                   
                 </td>
-                <td name="creator_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="creator_data" data-performers="[&#34;Steven Moffat&#34;, &#34;Mark Gatiss&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   
                     Steven Moffat,<br>Mark Gatiss
@@ -962,15 +962,15 @@
                 <td name="genre_data" class="vertical-row">
                   Crime,<br/>Drama
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Bob Odenkirk&#34;, &#34;Jonathan Banks&#34;, &#34;Rhea Seehorn&#34;, &#34;Patrick Fabian&#34;, &#34;Michael Mando&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Bob Odenkirk,<br/>Jonathan Banks,<br/>Rhea Seehorn,<br/>Patrick Fabian,<br/>Michael Mando
                 </td>
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;, &#34;Spanish&#34;, &#34;Vietnamese&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                     English, Spanish, Vietnamese
                   
                 </td>
-                <td name="creator_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="creator_data" data-performers="[&#34;Vince Gilligan&#34;, &#34;Peter Gould&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   
                     Vince Gilligan,<br>Peter Gould
@@ -1012,15 +1012,15 @@
                 <td name="genre_data" class="vertical-row">
                   Comedy
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Rainn Wilson&#34;, &#34;John Krasinski&#34;, &#34;Jenna Fischer&#34;, &#34;Leslie David Baker&#34;, &#34;Brian Baumgartner&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Rainn Wilson,<br/>John Krasinski,<br/>Jenna Fischer,<br/>Leslie David Baker,<br/>Brian Baumgartner
                 </td>
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;, &#34;Spanish&#34;, &#34;German&#34;, &#34;French&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                     English, Spanish, German, French
                   
                 </td>
-                <td name="creator_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="creator_data" data-performers="[]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   
                 </td>
@@ -1060,15 +1060,15 @@
                 <td name="genre_data" class="vertical-row">
                   Animation,<br/>Adventure,<br/>Comedy,<br/>Sci-Fi
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Chris Parnell&#34;, &#34;Spencer Grammer&#34;, &#34;Sarah Chalke&#34;, &#34;Justin Roiland&#34;, &#34;Kari Wahlgren&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Chris Parnell,<br/>Spencer Grammer,<br/>Sarah Chalke,<br/>Justin Roiland,<br/>Kari Wahlgren
                 </td>
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                     English
                   
                 </td>
-                <td name="creator_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="creator_data" data-performers="[&#34;Dan Harmon&#34;, &#34;Justin Roiland&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   
                     Dan Harmon,<br>Justin Roiland
@@ -1110,15 +1110,15 @@
                 <td name="genre_data" class="vertical-row">
                   Comedy,<br/>Romance
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Jennifer Aniston&#34;, &#34;Courteney Cox&#34;, &#34;Lisa Kudrow&#34;, &#34;Matt LeBlanc&#34;, &#34;Matthew Perry&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Jennifer Aniston,<br/>Courteney Cox,<br/>Lisa Kudrow,<br/>Matt LeBlanc,<br/>Matthew Perry
                 </td>
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;, &#34;Spanish&#34;, &#34;Italian&#34;, &#34;French&#34;, &#34;Dutch&#34;, &#34;Hebrew&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                     English, Spanish, Italian, French, Dutch, Hebrew
                   
                 </td>
-                <td name="creator_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="creator_data" data-performers="[&#34;David Crane&#34;, &#34;Marta Kauffman&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   
                     David Crane,<br>Marta Kauffman
@@ -1160,15 +1160,15 @@
                 <td name="genre_data" class="vertical-row">
                   Crime,<br/>Drama,<br/>Mystery,<br/>Thriller
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Matthew McConaughey&#34;, &#34;Colin Farrell&#34;, &#34;Mahershala Ali&#34;, &#34;Woody Harrelson&#34;, &#34;Rachel McAdams&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Matthew McConaughey,<br/>Colin Farrell,<br/>Mahershala Ali,<br/>Woody Harrelson,<br/>Rachel McAdams
                 </td>
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                     English
                   
                 </td>
-                <td name="creator_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="creator_data" data-performers="[&#34;Nic Pizzolatto&#34;, &#34;Issa L\u00f3pez&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   
                     Nic Pizzolatto,<br>Issa López
@@ -1210,15 +1210,15 @@
                 <td name="genre_data" class="vertical-row">
                   Crime,<br/>Drama,<br/>Mystery,<br/>Sci-Fi,<br/>Thriller
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Anjana Vasan&#34;, &#34;Cristin Milioti&#34;, &#34;Jesse Plemons&#34;, &#34;Aaron Paul&#34;, &#34;Jimmi Simpson&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Anjana Vasan,<br/>Cristin Milioti,<br/>Jesse Plemons,<br/>Aaron Paul,<br/>Jimmi Simpson
                 </td>
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                     English
                   
                 </td>
-                <td name="creator_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="creator_data" data-performers="[&#34;Charlie Brooker&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   
                     Charlie Brooker
@@ -1260,15 +1260,15 @@
                 <td name="genre_data" class="vertical-row">
                   Drama,<br/>Fantasy,<br/>Horror,<br/>Mystery,<br/>Sci-Fi,<br/>Thriller
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Winona Ryder&#34;, &#34;David Harbour&#34;, &#34;Finn Wolfhard&#34;, &#34;Millie Bobby Brown&#34;, &#34;Gaten Matarazzo&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Winona Ryder,<br/>David Harbour,<br/>Finn Wolfhard,<br/>Millie Bobby Brown,<br/>Gaten Matarazzo
                 </td>
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                     English
                   
                 </td>
-                <td name="creator_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="creator_data" data-performers="[&#34;Matt Duffer&#34;, &#34;Ross Duffer&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   
                     Matt Duffer,<br>Ross Duffer
@@ -1310,15 +1310,15 @@
                 <td name="genre_data" class="vertical-row">
                   Crime,<br/>Drama,<br/>Mystery,<br/>Thriller
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Michael C. Hall&#34;, &#34;Jennifer Carpenter&#34;, &#34;David Zayas&#34;, &#34;James Remar&#34;, &#34;C.S. Lee&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Michael C. Hall,<br/>Jennifer Carpenter,<br/>David Zayas,<br/>James Remar,<br/>C.S. Lee
                 </td>
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;, &#34;Spanish&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                     English, Spanish
                   
                 </td>
-                <td name="creator_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="creator_data" data-performers="[&#34;James Manos Jr.&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   
                     James Manos Jr.
@@ -1360,15 +1360,15 @@
                 <td name="genre_data" class="vertical-row">
                   Action,<br/>Adventure,<br/>Fantasy,<br/>Sci-Fi
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Pedro Pascal&#34;, &#34;Chris Bartlett&#34;, &#34;Katee Sackhoff&#34;, &#34;Carl Weathers&#34;, &#34;Emily Swallow&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Pedro Pascal,<br/>Chris Bartlett,<br/>Katee Sackhoff,<br/>Carl Weathers,<br/>Emily Swallow
                 </td>
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                     English
                   
                 </td>
-                <td name="creator_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="creator_data" data-performers="[&#34;Jon Favreau&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   
                     Jon Favreau
@@ -1410,15 +1410,15 @@
                 <td name="genre_data" class="vertical-row">
                   Action,<br/>Comedy,<br/>Crime,<br/>Sci-Fi
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Karl Urban&#34;, &#34;Jack Quaid&#34;, &#34;Antony Starr&#34;, &#34;Erin Moriarty&#34;, &#34;Jessie T. Usher&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Karl Urban,<br/>Jack Quaid,<br/>Antony Starr,<br/>Erin Moriarty,<br/>Jessie T. Usher
                 </td>
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                     English
                   
                 </td>
-                <td name="creator_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="creator_data" data-performers="[&#34;Eric Kripke&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   
                     Eric Kripke
@@ -1460,15 +1460,15 @@
                 <td name="genre_data" class="vertical-row">
                   Drama
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Anya Taylor-Joy&#34;, &#34;Chloe Pirrie&#34;, &#34;Bill Camp&#34;, &#34;Marielle Heller&#34;, &#34;Marcin Dorocinski&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Anya Taylor-Joy,<br/>Chloe Pirrie,<br/>Bill Camp,<br/>Marielle Heller,<br/>Marcin Dorocinski
                 </td>
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;, &#34;French&#34;, &#34;Spanish&#34;, &#34;Russian&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                     English, French, Spanish, Russian
                   
                 </td>
-                <td name="creator_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="creator_data" data-performers="[&#34;Scott Frank&#34;, &#34;Allan Scott&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   
                     Scott Frank,<br>Allan Scott
@@ -1510,15 +1510,15 @@
                 <td name="genre_data" class="vertical-row">
                   Action,<br/>Adventure,<br/>Drama,<br/>Horror,<br/>Sci-Fi,<br/>Thriller
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Bella Ramsey&#34;, &#34;Pedro Pascal&#34;, &#34;Gabriel Luna&#34;, &#34;Isabela Merced&#34;, &#34;Young Mazino&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Bella Ramsey,<br/>Pedro Pascal,<br/>Gabriel Luna,<br/>Isabela Merced,<br/>Young Mazino
                 </td>
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;, &#34;Indonesian&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                     English, Indonesian
                   
                 </td>
-                <td name="creator_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="creator_data" data-performers="[&#34;Neil Druckmann&#34;, &#34;Craig Mazin&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   
                     Neil Druckmann,<br>Craig Mazin
@@ -1560,15 +1560,15 @@
                 <td name="genre_data" class="vertical-row">
                   Comedy,<br/>Drama,<br/>Romance
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Josh Radnor&#34;, &#34;Jason Segel&#34;, &#34;Cobie Smulders&#34;, &#34;Neil Patrick Harris&#34;, &#34;Alyson Hannigan&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Josh Radnor,<br/>Jason Segel,<br/>Cobie Smulders,<br/>Neil Patrick Harris,<br/>Alyson Hannigan
                 </td>
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;, &#34;Persian&#34;, &#34;Chinese&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                     English, Persian, Chinese
                   
                 </td>
-                <td name="creator_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="creator_data" data-performers="[&#34;Carter Bays&#34;, &#34;Craig Thomas&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   
                     Carter Bays,<br>Craig Thomas
@@ -1610,15 +1610,15 @@
                 <td name="genre_data" class="vertical-row">
                   Adventure,<br/>Drama,<br/>Fantasy,<br/>Mystery,<br/>Sci-Fi,<br/>Thriller
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Naveen Andrews&#34;, &#34;Matthew Fox&#34;, &#34;Jorge Garcia&#34;, &#34;Josh Holloway&#34;, &#34;Daniel Dae Kim&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Naveen Andrews,<br/>Matthew Fox,<br/>Jorge Garcia,<br/>Josh Holloway,<br/>Daniel Dae Kim
                 </td>
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;, &#34;Portuguese&#34;, &#34;Spanish&#34;, &#34;Arabic&#34;, &#34;French&#34;, &#34;Korean&#34;, &#34;German&#34;, &#34;Latin&#34;, &#34;Russian&#34;, &#34;Japanese&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                     English, Portuguese, Spanish, Arabic, French, Korean, German, Latin, Russian, Japanese
                   
                 </td>
-                <td name="creator_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="creator_data" data-performers="[&#34;J.J. Abrams&#34;, &#34;Jeffrey Lieber&#34;, &#34;Damon Lindelof&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   
                     J.J. Abrams,<br>Jeffrey Lieber,<br>Damon Lindelof
@@ -1660,15 +1660,15 @@
                 <td name="genre_data" class="vertical-row">
                   Action,<br/>Crime,<br/>Drama,<br/>Mystery,<br/>Thriller
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Dominic Purcell&#34;, &#34;Wentworth Miller&#34;, &#34;Amaury Nolasco&#34;, &#34;Robert Knepper&#34;, &#34;Sarah Wayne Callies&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Dominic Purcell,<br/>Wentworth Miller,<br/>Amaury Nolasco,<br/>Robert Knepper,<br/>Sarah Wayne Callies
                 </td>
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;, &#34;Spanish&#34;, &#34;Arabic&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                     English, Spanish, Arabic
                   
                 </td>
-                <td name="creator_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="creator_data" data-performers="[&#34;Paul T. Scheuring&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   
                     Paul T. Scheuring
@@ -1710,15 +1710,15 @@
                 <td name="genre_data" class="vertical-row">
                   Drama,<br/>Horror,<br/>Thriller
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Norman Reedus&#34;, &#34;Melissa McBride&#34;, &#34;Lauren Cohan&#34;, &#34;Danai Gurira&#34;, &#34;Christian Serratos&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Norman Reedus,<br/>Melissa McBride,<br/>Lauren Cohan,<br/>Danai Gurira,<br/>Christian Serratos
                 </td>
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                     English
                   
                 </td>
-                <td name="creator_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="creator_data" data-performers="[&#34;Frank Darabont&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   
                     Frank Darabont
@@ -1760,15 +1760,15 @@
                 <td name="genre_data" class="vertical-row">
                   Action,<br/>Crime,<br/>Drama,<br/>Mystery,<br/>Thriller
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Lee Jung-jae&#34;, &#34;Wi Ha-joon&#34;, &#34;Jeon Young-soo&#34;, &#34;Halley Kim&#34;, &#34;Lee Byung-hun&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Lee Jung-jae,<br/>Wi Ha-joon,<br/>Jeon Young-soo,<br/>Halley Kim,<br/>Lee Byung-hun
                 </td>
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;Korean&#34;, &#34;English&#34;, &#34;Urdu&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                     Korean, English, Urdu
                   
                 </td>
-                <td name="creator_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="creator_data" data-performers="[&#34;Hwang Dong-hyuk&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   
                     Hwang Dong-hyuk
@@ -1810,15 +1810,15 @@
                 <td name="genre_data" class="vertical-row">
                   Action,<br/>Adventure,<br/>Drama,<br/>Fantasy,<br/>Mystery
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Freya Allan&#34;, &#34;Anya Chalotra&#34;, &#34;Eamon Farren&#34;, &#34;Henry Cavill&#34;, &#34;Mim\u00ee M Khayisa&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Freya Allan,<br/>Anya Chalotra,<br/>Eamon Farren,<br/>Henry Cavill,<br/>Mimî M Khayisa
                 </td>
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                     English
                   
                 </td>
-                <td name="creator_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="creator_data" data-performers="[&#34;Lauren Schmidt Hissrich&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   
                     Lauren Schmidt Hissrich
