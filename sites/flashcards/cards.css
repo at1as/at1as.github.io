@@ -1,0 +1,28 @@
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  background: #3f3f5f;
+  color: white;
+}
+main {
+  align-self: center;
+  padding: 1rem;
+  text-align: center;
+  font-size: max(1.2rem, var(--card-size));
+  overflow-wrap: anywhere;
+}
+nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+a { padding: 1rem; color: inherit; }
+a:focus-visible { outline: 2px solid white; outline-offset: -4px; }
+@media (max-width: 28rem) {
+  nav { flex-wrap: wrap; }
+  nav span { order: -1; width: 100%; text-align: center; }
+}
