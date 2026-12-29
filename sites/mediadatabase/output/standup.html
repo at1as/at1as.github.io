@@ -334,7 +334,7 @@
         <div class="filters-toolbar">
           <div class="filter-prefixed-control filter-search-control has-inline-clear">
             <span class="filter-prefix" aria-hidden="true">⌕</span>
-            <input class="filter-inline-input filter-title-input" id="title-search" type="search" placeholder="Search by title" spellcheck="false">
+            <input class="filter-inline-input filter-title-input" id="title-search" aria-label="Search by title" type="search" placeholder="Search by title" spellcheck="false">
             <button type="button" class="filter-clear-btn" onclick="clear_filter('title-search')" aria-label="Clear title filter"><i class="fa fa-times-circle clear-filter"></i></button>
           </div>
           <div class="filters-results-summary">
@@ -369,7 +369,7 @@
             <div class="filter-card filter-card-half filter-card-inline-group">
               <div class="filter-prefixed-control filter-prefixed-control-rating">
                 <span class="filter-prefix" aria-hidden="true"><span class="filter-prefix-star">★</span> MIN RATING</span>
-                <select class="native-filter-select filter-inline-input" id="rating-search" data-filter-type="rating"></select>
+                <select class="native-filter-select filter-inline-input" id="rating-search" aria-label="Minimum IMDb rating" data-filter-type="rating"></select>
               </div>
               <div class="filter-prefixed-control filter-prefixed-control-votes has-inline-clear">
                 <span class="filter-prefix" aria-hidden="true">MIN VOTES</span>
@@ -381,11 +381,11 @@
             <div class="filter-card filter-card-half filter-card-inline-group">
               <div class="filter-prefixed-control">
                 <span class="filter-prefix" aria-hidden="true">From</span>
-                <select class="native-filter-select filter-inline-input" id="year-min-search" data-filter-type="year"></select>
+                <select class="native-filter-select filter-inline-input" id="year-min-search" aria-label="From year" data-filter-type="year"></select>
               </div>
               <div class="filter-prefixed-control">
                 <span class="filter-prefix" aria-hidden="true">To</span>
-                <select class="native-filter-select filter-inline-input" id="year-max-search" data-filter-type="year"></select>
+                <select class="native-filter-select filter-inline-input" id="year-max-search" aria-label="To year" data-filter-type="year"></select>
               </div>
             </div>
 
@@ -600,15 +600,15 @@
                 <td name="genres_data" class="hidden-sm hidden-xs vertical-row">
                   Comedy
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Dave Chappelle&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Dave Chappelle
                 </td>
                 
-                  <td name="director_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                  <td name="director_data" data-performers="[&#34;Stan Lathan&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                     Stan Lathan
                   </td>
                 
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   English
                   
@@ -647,15 +647,15 @@
                 <td name="genres_data" class="hidden-sm hidden-xs vertical-row">
                   Comedy
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Louis C.K.&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Louis C.K.
                 </td>
                 
-                  <td name="director_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                  <td name="director_data" data-performers="[&#34;Louis C.K.&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                     Louis C.K.
                   </td>
                 
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   English
                   
@@ -694,15 +694,15 @@
                 <td name="genres_data" class="hidden-sm hidden-xs vertical-row">
                   Documentary,<br>Comedy
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Ricky Gervais&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Ricky Gervais
                 </td>
                 
-                  <td name="director_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                  <td name="director_data" data-performers="[&#34;John L. Spencer&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                     John L. Spencer
                   </td>
                 
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   English
                   
@@ -741,15 +741,15 @@
                 <td name="genres_data" class="hidden-sm hidden-xs vertical-row">
                   Comedy
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Dave Chappelle&#34;, &#34;Daphne Dorman&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Dave Chappelle,<br/>Daphne Dorman
                 </td>
                 
-                  <td name="director_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                  <td name="director_data" data-performers="[&#34;Stan Lathan&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                     Stan Lathan
                   </td>
                 
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   English
                   
@@ -788,15 +788,15 @@
                 <td name="genres_data" class="hidden-sm hidden-xs vertical-row">
                   Comedy
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Anthony Jeselnik&#34;, &#34;Peggy&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Anthony Jeselnik,<br/>Peggy
                 </td>
                 
-                  <td name="director_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                  <td name="director_data" data-performers="[&#34;Adam Dubin&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                     Adam Dubin
                   </td>
                 
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   English
                   
@@ -835,15 +835,15 @@
                 <td name="genres_data" class="hidden-sm hidden-xs vertical-row">
                   Comedy
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Ricky Gervais&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Ricky Gervais
                 </td>
                 
-                  <td name="director_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                  <td name="director_data" data-performers="[&#34;John L. Spencer&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                     John L. Spencer
                   </td>
                 
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   English
                   
@@ -882,15 +882,15 @@
                 <td name="genres_data" class="hidden-sm hidden-xs vertical-row">
                   Comedy
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Ali Wong&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Ali Wong
                 </td>
                 
-                  <td name="director_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                  <td name="director_data" data-performers="[&#34;Jaime Eliezer Karas&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                     Jaime Eliezer Karas
                   </td>
                 
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   English
                   
@@ -929,15 +929,15 @@
                 <td name="genres_data" class="hidden-sm hidden-xs vertical-row">
                   Comedy
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Joe Rogan&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Joe Rogan
                 </td>
                 
-                  <td name="director_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                  <td name="director_data" data-performers="[&#34;Anthony Giordano&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                     Anthony Giordano
                   </td>
                 
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   English
                   
@@ -976,15 +976,15 @@
                 <td name="genres_data" class="hidden-sm hidden-xs vertical-row">
                   Documentary,<br>Comedy
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Ricky Gervais&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Ricky Gervais
                 </td>
                 
-                  <td name="director_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                  <td name="director_data" data-performers="[&#34;John L. Spencer&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                     John L. Spencer
                   </td>
                 
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   English
                   
@@ -1023,15 +1023,15 @@
                 <td name="genres_data" class="hidden-sm hidden-xs vertical-row">
                   Comedy
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Jimmy Carr&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Jimmy Carr
                 </td>
                 
-                  <td name="director_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                  <td name="director_data" data-performers="[&#34;Amanda Baker&#34;, &#34;Brian Klein&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                     Amanda Baker,<br>Brian Klein
                   </td>
                 
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   English
                   
@@ -1070,15 +1070,15 @@
                 <td name="genres_data" class="hidden-sm hidden-xs vertical-row">
                   Comedy
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Dave Chappelle&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Dave Chappelle
                 </td>
                 
-                  <td name="director_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                  <td name="director_data" data-performers="[&#34;Stan Lathan&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                     Stan Lathan
                   </td>
                 
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   English
                   
@@ -1117,15 +1117,15 @@
                 <td name="genres_data" class="hidden-sm hidden-xs vertical-row">
                   Documentary,<br>Comedy
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Chris Rock&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Chris Rock
                 </td>
                 
-                  <td name="director_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                  <td name="director_data" data-performers="[&#34;Joel Gallen&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                     Joel Gallen
                   </td>
                 
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   English
                   
@@ -1164,15 +1164,15 @@
                 <td name="genres_data" class="hidden-sm hidden-xs vertical-row">
                   Documentary,<br>Comedy
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Ricky Gervais&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Ricky Gervais
                 </td>
                 
-                  <td name="director_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                  <td name="director_data" data-performers="[&#34;John L. Spencer&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                     John L. Spencer
                   </td>
                 
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   English
                   
@@ -1211,15 +1211,15 @@
                 <td name="genres_data" class="hidden-sm hidden-xs vertical-row">
                   Documentary,<br>Comedy
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Dave Chappelle&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Dave Chappelle
                 </td>
                 
-                  <td name="director_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                  <td name="director_data" data-performers="[&#34;Rikki Hughes&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                     Rikki Hughes
                   </td>
                 
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                 </td>
               </tr>
@@ -1256,15 +1256,15 @@
                 <td name="genres_data" class="hidden-sm hidden-xs vertical-row">
                   Comedy
                 </td>
-                <td name="stars_data" class="hidden-sm hidden-xs vertical-row">
+                <td name="stars_data" data-performers="[&#34;Neil Downanlich&#34;, &#34;Ari Matti Mustonen&#34;, &#34;Joe Rogan&#34;]" class="hidden-sm hidden-xs vertical-row">
                   Neil Downanlich,<br/>Ari Matti Mustonen,<br/>Joe Rogan
                 </td>
                 
-                  <td name="director_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                  <td name="director_data" data-performers="[&#34;Anthony Giordano&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                     Anthony Giordano
                   </td>
                 
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                 </td>
               </tr>

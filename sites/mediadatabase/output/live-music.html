@@ -335,7 +335,7 @@
         <div class="filters-toolbar">
           <div class="filter-prefixed-control filter-search-control has-inline-clear">
             <span class="filter-prefix" aria-hidden="true">⌕</span>
-            <input class="filter-inline-input filter-title-input" id="title-search" type="search" placeholder="Search by artist or title" spellcheck="false">
+            <input class="filter-inline-input filter-title-input" id="title-search" aria-label="Search by artist or title" type="search" placeholder="Search by artist or title" spellcheck="false">
             <button type="button" class="filter-clear-btn" onclick="clear_filter('title-search')" aria-label="Clear title filter"><i class="fa fa-times-circle clear-filter"></i></button>
           </div>
           <div class="filters-results-summary">
@@ -370,7 +370,7 @@
             <div class="filter-card filter-card-half filter-card-inline-group">
               <div class="filter-prefixed-control filter-prefixed-control-rating">
                 <span class="filter-prefix" aria-hidden="true"><span class="filter-prefix-star">★</span> MIN RATING</span>
-                <select class="native-filter-select filter-inline-input" id="rating-search" data-filter-type="rating"></select>
+                <select class="native-filter-select filter-inline-input" id="rating-search" aria-label="Minimum IMDb rating" data-filter-type="rating"></select>
               </div>
               <div class="filter-prefixed-control filter-prefixed-control-votes has-inline-clear">
                 <span class="filter-prefix" aria-hidden="true">MIN VOTES</span>
@@ -382,11 +382,11 @@
             <div class="filter-card filter-card-half filter-card-inline-group">
               <div class="filter-prefixed-control">
                 <span class="filter-prefix" aria-hidden="true">From</span>
-                <select class="native-filter-select filter-inline-input" id="year-min-search" data-filter-type="year"></select>
+                <select class="native-filter-select filter-inline-input" id="year-min-search" aria-label="From year" data-filter-type="year"></select>
               </div>
               <div class="filter-prefixed-control">
                 <span class="filter-prefix" aria-hidden="true">To</span>
-                <select class="native-filter-select filter-inline-input" id="year-max-search" data-filter-type="year"></select>
+                <select class="native-filter-select filter-inline-input" id="year-max-search" aria-label="To year" data-filter-type="year"></select>
               </div>
             </div>
 
@@ -613,11 +613,11 @@
                   Richard Kruspe,<br/>Paul Landers,<br/>Till Lindemann,<br/>Flake Lorenz,<br/>Rammstein
                 </td>
                 
-                  <td name="director_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                  <td name="director_data" data-performers="[&#34;Paul Dugdale&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                     Paul Dugdale
                   </td>
                 
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;German&#34;, &#34;Spanish&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   German, Spanish
                   
@@ -666,11 +666,11 @@
                   Flea,<br/>John Frusciante,<br/>Anthony Kiedis,<br/>Red Hot Chili Peppers,<br/>Chad Smith
                 </td>
                 
-                  <td name="director_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                  <td name="director_data" data-performers="[&#34;Nick Wickham&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                     Nick Wickham
                   </td>
                 
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   English
                   
@@ -719,11 +719,11 @@
                   Matt Bellamy,<br/>Dominic Howard,<br/>Morgan Nicholls,<br/>Justin Solis,<br/>Chris Wolstenholme
                 </td>
                 
-                  <td name="director_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                  <td name="director_data" data-performers="[&#34;Matt Askem&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                     Matt Askem
                   </td>
                 
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   English
                   
@@ -772,11 +772,11 @@
                   Colin Greenwood,<br/>Jonny Greenwood,<br/>Malcolm Hughes,<br/>Ed O'Brien,<br/>Phil Selway
                 </td>
                 
-                  <td name="director_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                  <td name="director_data" data-performers="[&#34;David Barnard&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                     David Barnard
                   </td>
                 
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   English
                   
@@ -825,11 +825,11 @@
                   Chris Cornell,<br/>Tim Commerford,<br/>Brad Wilk,<br/>Tom Morello
                 </td>
                 
-                  <td name="director_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                  <td name="director_data" data-performers="[&#34;Lawrence Jordan&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                     Lawrence Jordan
                   </td>
                 
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   English
                   
@@ -878,11 +878,11 @@
                   Ian Anderson,<br/>Glenn Cornick,<br/>Clive Bunker,<br/>Tony Iommi,<br/>Pete Townshend
                 </td>
                 
-                  <td name="director_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                  <td name="director_data" data-performers="[&#34;Michael Lindsay-Hogg&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                     Michael Lindsay-Hogg
                   </td>
                 
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   English
                   
@@ -931,11 +931,11 @@
                   Lou Reed,<br/>Steve Hunter,<br/>Fernando Saunders,<br/>Tony Thunder Smith,<br/>Rupert Christie
                 </td>
                 
-                  <td name="director_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                  <td name="director_data" data-performers="[&#34;Julian Schnabel&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                     Julian Schnabel
                   </td>
                 
-                <td name="languages_data" class="hidden-sm hidden-xs vertical-row" style="display:none">
+                <td name="languages_data" data-performers="[&#34;English&#34;]" class="hidden-sm hidden-xs vertical-row" style="display:none">
                   
                   English
                   
