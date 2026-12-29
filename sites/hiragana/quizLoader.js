@@ -156,7 +156,7 @@ function checkAnswer(card) {
   const choice = card.querySelector(".reading").textContent;
   const correct = choice === hiragana[question.textContent];
   card.dataset.result = correct ? "correct" : "incorrect";
-  feedback.textContent = `"${choice}" was ${correct ? "Correct" : "Incorrect"}`;
+  feedback.textContent = correct ? `“${choice}” is correct!` : `“${choice}” is incorrect.`;
 }
 
 for (const card of cards) card.addEventListener("click", () => checkAnswer(card));

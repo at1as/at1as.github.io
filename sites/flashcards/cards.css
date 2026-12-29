@@ -1,28 +1,88 @@
 body {
-  margin: 0;
-  min-height: 100vh;
-  min-height: 100dvh;
-  display: grid;
-  grid-template-rows: 1fr auto;
-  background: #3f3f5f;
-  color: white;
+  --paper: #f7f6fb;
+  --ink: #282338;
+  --accent: #6344a5;
+  --line: #dedbe8;
+  --muted: #655e77;
 }
-main {
-  align-self: center;
-  padding: 1rem;
-  text-align: center;
-  font-size: max(1.2rem, var(--card-size));
+
+.panel {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(23rem, 53svh, 28rem);
+  padding: clamp(1.25rem, 5vw, 3rem);
+  color: #f9f7ff;
+  background: radial-gradient(ellipse at top right, #3c305d, transparent 65%), #211f32;
+}
+
+.panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("./drop.svg") no-repeat right -5rem bottom -6rem / min(25rem, 76vw);
+  opacity: .12;
+  z-index: -1;
+}
+
+.position {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  color: #cfbaf9;
+  font-size: .8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+}
+
+progress {
+  width: 5rem;
+  height: .3rem;
+  border: none;
+  border-radius: 1rem;
+  overflow: hidden;
+  appearance: none;
+  background: #5e5379;
+}
+progress::-webkit-progress-bar { background: #5e5379; }
+progress::-webkit-progress-value { background: #cfbaf9; }
+progress::-moz-progress-bar { background: #cfbaf9; }
+
+h2 {
+  margin: 1.25rem 0 1.6rem;
+  font-size: clamp(1.25rem, 4vw, 1.75rem);
+  font-weight: 550;
+  letter-spacing: -.03em;
+  line-height: 1.3;
+}
+
+pre {
+  margin-block: auto;
+  font-size: clamp(1rem, 3vw, 1.25rem);
+  line-height: 1.55;
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-nav {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font: 1rem/1.5 system-ui, sans-serif;
+
+pre.short { font-size: clamp(1.35rem, 5vw, 2rem); }
+code { font-family: "SFMono-Regular", Menlo, Consolas, "DejaVu Sans Mono", monospace; }
+.module { color: #99d6ff; }
+.call, .string { color: #88e4ce; }
+.keyword { color: #dbb5ff; }
+.value { color: #ffc78d; }
+
+.panel p {
+  border-top: 1px solid #ffffff29;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  max-width: 38rem;
+  color: #d7d3e5;
+  line-height: 1.7;
 }
-a { padding: 1rem; color: inherit; }
-a:focus-visible { outline: 2px solid white; outline-offset: -4px; }
-@media (max-width: 28rem) {
-  nav { flex-wrap: wrap; }
-  nav span { order: -1; width: 100%; text-align: center; }
+
+.panel p code { color: white; }
+@media (max-width: 23rem) {
+  .action { padding-inline: .65rem; gap: .25rem; }
 }

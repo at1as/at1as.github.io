@@ -1,0 +1,80 @@
+body {
+  --paper: #faf9f5;
+  --ink: #1e302f;
+  --accent: #195851;
+  --line: #dbded8;
+  --muted: #55635e;
+}
+
+.panel {
+  display: grid;
+  place-items: center;
+  min-height: clamp(15rem, 38svh, 21rem);
+  background: #fcf3df url("./fuji.svg") center / 100% 100% no-repeat;
+  border: 1px solid #25342412;
+}
+
+#show-symbol {
+  color: #1b2d30;
+  font: 500 min(10rem, 21vw, 20svh)/1.25 "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif;
+}
+
+.prompt {
+  margin: 1.75rem 0 1rem;
+  text-align: center;
+  font-size: 1.0625rem;
+  font-weight: 550;
+}
+
+#answer-grader:not(:empty) + span { display: none; }
+
+#card-container {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .8rem;
+}
+
+#card-container button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 5rem;
+  padding: .75rem .4rem .75rem 2.35rem;
+  border-radius: .875rem;
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 2px #20322c09;
+  background: white;
+}
+
+button kbd { position: absolute; left: .75rem; }
+.reading { font-size: clamp(1.125rem, 3vw, 1.5rem); font-weight: 550; line-height: 1.25; }
+.keys kbd:nth-child(3) { margin-left: 1rem; }
+
+@media (hover: hover) {
+  #card-container button:hover { border-color: var(--accent); }
+}
+
+#card-container [data-result="correct"] {
+  color: #125c42;
+  border-color: #499578;
+  background: #e1f4e9;
+}
+#card-container [data-result="incorrect"] {
+  color: #9b3224;
+  border-color: #d97862;
+  background: #ffebe4;
+}
+[data-result] kbd { color: inherit; border-color: currentColor; }
+
+@media (max-width: 40rem) {
+  #card-container { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+  #card-container button { min-height: 4rem; }
+  #answer-submit { flex: 1; }
+  .prompt { margin: 1.25rem 0 .875rem; }
+  .panel { min-height: clamp(12rem, 33svh, 17rem); }
+  #show-symbol { font-size: min(24vw, 16svh); }
+}
+
+@media (scripting: none) {
+  #show-symbol, .prompt, #card-container, .controls { display: none; }
+}
