@@ -164,13 +164,9 @@ include Insights when the page exists in the snapshot.
 
 ## Kurzweil Scorecard
 
-`sites/kurzweil/` is a generated static copy of the [Kurzweil Scorecard](https://github.com/at1as/kurzweil-scorecard). That repository is the source of truth for the application, research and export tooling; this directory is not a submodule.
+[The Scorecard](https://www.jasonwillems.com/kurzweil-scorecard/) publishes directly from the [source repository](https://github.com/at1as/kurzweil-scorecard) via GitHub Pages. Merge changes into its `main` branch. The [publishing guide](https://github.com/at1as/kurzweil-scorecard/blob/main/docs/STATIC_EXPORT.md) covers checks and recovery.
 
-To update it, commit changes in the source repository, run its `npm run export:site` and `npm run test:export`, then use `npm run export:copy -- --write` from that source checkout. Follow its [export guide](https://github.com/at1as/kurzweil-scorecard/blob/main/docs/STATIC_EXPORT.md) for the full verification and copy process. Do not edit the generated files here. The export manifest protects against replacing a locally edited copy.
-
-Review the export and `sites/index.html` link on a dedicated branch, record the source commit SHA in the hosting commit message, and build this Jekyll site before pushing. Include only the intended site files, leaving unrelated local work out of the commit.
-
-Jekyll generates compatibility pages for the retired v0.3 prediction URLs from the archived release data. They open the matching evidence drawer, use the surviving record for merged predictions, and carry forward the old reading selection. The redirect files live in the build output so copying a new Scorecard export does not remove them.
+This site links to the project and advertises its sitemap in `robots.txt`. Jekyll generates redirects for the former `/sites/kurzweil/` pages, including the retired prediction links. Browsers can also follow old data and evidence bookmarks through the 404 page. Scripts downloading those files should use `/kurzweil-scorecard/` directly.
 
 ## Analytics
 

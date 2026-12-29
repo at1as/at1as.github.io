@@ -1,6 +1,0 @@
-:HL["/sites/kurzweil/_next/static/chunks/0mpiewbej3lf8.css","style"]
-:HL["/sites/kurzweil/_next/static/media/inter_latin_wght_normal-s.p.0gsaq8ukbf34m.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
-:HL["/sites/kurzweil/_next/static/media/newsreader_latin_wght_normal-s.p.0rbocftmutivq.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
-2:[["children",{"s":"__PAGE__","h":160}]]
-1:[["children",{"s":"sources","h":96,"c":"$Q2"}]]
-0:{"b":"25f014f348dc5bc709f022e7","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

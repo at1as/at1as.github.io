@@ -108,8 +108,9 @@ def check(site_dir):
     advertised = [line.split(":", 1)[1].strip() for line in robots_text.splitlines()
                   if line.lower().startswith("sitemap:")]
     origin = "https://www.jasonwillems.com"
-    require(sorted(advertised) == [origin + "/games-sitemap.xml", origin + "/sitemap.xml"],
-            "Advertise the production site and games sitemaps in robots.txt")
+    scorecard = origin + "/kurzweil-scorecard/"
+    expected_maps = [origin + "/games-sitemap.xml", scorecard + "sitemap.xml", origin + "/sitemap.xml"]
+    require(sorted(advertised) == expected_maps, "Advertise the main, games and Scorecard sitemaps in robots.txt")
     robots = RobotFileParser()
     robots.parse(robots_text.splitlines())
 
@@ -127,6 +128,7 @@ def check(site_dir):
     games = ElementTree.parse(site_dir / "games-sitemap.xml").getroot()
     game_urls = [node.text for node in games.findall("sm:url/sm:loc", namespace)]
     require(game_urls and len(game_urls) == len(set(game_urls)), "Empty or duplicate game URLs")
+    project_urls = {*game_urls, scorecard}
     metadata = {}
 
     feed_url = origin + "/feed.xml"
@@ -149,6 +151,22 @@ def check(site_dir):
         return not any("noindex" in value.lower()
                        for key in ("robots", "googlebot")
                        for value in head.meta.get(key, []))
+
+    # Old bookmarks must resolve even after the exported application is gone.
+    for suffix, destination in [
+        ("", ""), ("predictions/", "predictions/"),
+        ("predictions/K015/", "predictions/?evidence=K014"),
+        ("predictions/AUD-001/", "predictions/?evidence=AUD-001&view=intake"),
+    ]:
+        route = "/sites/kurzweil/" + suffix
+        redirect = site_dir / route.lstrip("/") / "index.html"
+        require(redirect.is_file(), f"Missing redirect: {route}")
+        if redirect.is_file():
+            head = read_page(redirect)
+            target = scorecard + destination
+            require(head.canonicals == [target] and target in {urljoin(origin, link) for link in head.links},
+                    f"Wrong Scorecard redirect: {route}")
+            require(not indexable(head) and origin + route not in listed, f"Indexable redirect: {route}")
 
     # Every sitemap entry must resolve to crawlable HTML with metadata in its head.
     for url in urls:
@@ -235,14 +253,14 @@ def check(site_dir):
                         f"Breadcrumb URLs differ from canonical hierarchy: {route}")
         if route == "/sites/":
             links = {urljoin(url, href) for href in head.links}
-            for game in game_urls:
-                require(game in links, f"Game missing from the project directory: {game}")
+            for project in project_urls:
+                require(project in links, f"Missing project link: {project}")
         for href in head.links:
             target = urlsplit(urljoin(url, href))
             if f"{target.scheme}://{target.netloc}" != origin:
                 continue
-            # Separately deployed games can be linked from essays as well as Projects.
-            if href in game_urls and href not in listed:
+            # Project Pages share our domain but publish from their own repositories.
+            if target.geturl() in project_urls and target.geturl() not in listed:
                 continue
             path = site_dir / unquote(target.path).lstrip("/")
             require(path.is_file() or (path / "index.html").is_file(),
@@ -323,7 +341,7 @@ def check(site_dir):
         total += len(expected)
         print(f"{prefix}: {len(expected)} canonical public pages checked")
     # Crawlers need the same scripts and styles as visitors.
-    for resource in ["/assets/js/main.js", "/assets/css/main.css", "/sites/kurzweil/_next/static/example.js", "/sites/what-if-i-joined/_next/static/example.js"]:
+    for resource in ["/assets/js/main.js", "/assets/css/main.css", "/kurzweil-scorecard/_next/static/example.js", "/sites/what-if-i-joined/_next/static/example.js"]:
         require(crawl_allowed(robots, origin + resource), f"Rendering resource blocked: {resource}")
     if errors:
         raise SystemExit("SEO check failed:\n- " + "\n- ".join(errors))

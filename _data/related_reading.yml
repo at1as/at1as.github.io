@@ -17,7 +17,7 @@
   - post: 2026-02-04-AI-Coding-Tokenized
 
 2025-10-09-The-Plateau:
-  - project: /sites/kurzweil/
+  - project: /kurzweil-scorecard/
     title: The Kurzweil Scorecard
   - project: /sites/fusion/
     title: The Paths to Fusion Power
@@ -55,7 +55,7 @@
   - post: 2025-07-28-LLM-Function-Calls
 
 2026-05-25-acquired-10years:
-  - project: /sites/kurzweil/
+  - project: /kurzweil-scorecard/
     title: The Kurzweil Scorecard
 
 2026-05-31-Personalized-Software-Era:

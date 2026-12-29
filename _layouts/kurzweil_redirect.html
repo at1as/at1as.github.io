@@ -1,0 +1,28 @@
+{% assign target = page.redirect_to | relative_url -%}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, follow">
+  <title>Kurzweil Scorecard moved</title>
+  <link rel="canonical" href="{{ page.redirect_to | absolute_url | escape }}">
+  <noscript><meta http-equiv="refresh" content="0; url={{ target | escape }}"></noscript>
+</head>
+<body>
+  <a id="destination" href="{{ target | escape }}">Open the Kurzweil Scorecard</a>
+  <script>
+    const destination = new URL(document.getElementById('destination').href);
+    if (destination.searchParams.has('evidence')) {
+      const reading = new URLSearchParams(location.search).get('reading');
+      if (['reference', 'strict', 'broader'].includes(reading)) {
+        destination.searchParams.set('evidenceReading', reading);
+      }
+    } else {
+      destination.search = location.search;
+    }
+    destination.hash = location.hash;
+    location.replace(destination.href);
+  </script>
+</body>
+</html>
