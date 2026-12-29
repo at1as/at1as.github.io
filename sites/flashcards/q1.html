@@ -4,15 +4,38 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Elixir flashcards · Question 1 of 2</title>
-  <link rel="stylesheet" href="./cards.css">
+  <meta name="description" content="Practice Elixir with a short flashcard on Enum.map_reduce/3. Predict the returned list and accumulator, then check your answer.">
+  <link rel="canonical" href="https://www.jasonwillems.com/sites/flashcards/q1.html">
+  <link rel="icon" href="./drop.svg">
+  <link rel="stylesheet" href="../../assets/css/practice.css">
+  <link rel="stylesheet" href="./cards.css?v=2">
   <script defer src="./navigation.js"></script>
 </head>
 <body>
-  <main style="--card-size: 2.391vw">Enum.map_reduce([1, 2, 3, 4, 5], 0, fn(x, acc) -> {x, x + acc} end)</main>
-  <nav aria-label="Flashcards">
-    <a rel="prev" href="./a2.html" aria-keyshortcuts="ArrowLeft">← Previous</a>
-    <span>Question 1/2</span>
-    <a rel="next" href="./a1.html" aria-keyshortcuts="ArrowRight">Show answer →</a>
-  </nav>
+  <main>
+    <header>
+      <h1><img src="./drop.svg" alt="">Elixir flashcards</h1>
+      <a class="projects" href="/sites/">Projects <span aria-hidden="true">↗</span></a>
+    </header>
+    <section class="panel">
+      <div class="position">
+        <span>Question 1 of 2</span>
+        <progress value="1" max="2" aria-label="Card number"></progress>
+      </div>
+      <h2>What does this call return?</h2>
+      <pre><code><span class="module">Enum</span>.<span class="call">map_reduce</span>(
+  [<span class="value">1, 2, 3, 4, 5</span>],
+  <span class="value">0</span>,
+  <span class="keyword">fn</span>(x, acc) <span class="keyword">-&gt;</span>
+    {x, x + acc}
+  <span class="keyword">end</span>
+)</code></pre>
+    </section>
+    <nav class="controls" aria-label="Flashcards">
+      <a rel="prev" href="./a2.html" class="action" aria-keyshortcuts="ArrowLeft"><span aria-hidden="true">←</span> Previous</a>
+      <p class="keys"><kbd>←</kbd><kbd>→</kbd> Navigate</p>
+      <a rel="next" href="./a1.html" class="action primary" aria-keyshortcuts="ArrowRight">Show answer <span aria-hidden="true">→</span></a>
+    </nav>
+  </main>
 </body>
 </html>

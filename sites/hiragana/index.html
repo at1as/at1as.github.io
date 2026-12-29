@@ -3,37 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hiragana Test</title>
-  <style>
-    body { background: #efefef; color: #212529; text-align: center; font: 1rem/1.5 system-ui, sans-serif; }
-    main { max-width: 58rem; margin: auto; }
-    h1 { font-size: 2.5rem; font-weight: 500; margin: 0; }
-    #show-symbol { display: inline-block; font-size: min(15.625rem, 40vw); border: 1px solid #999; border-radius: 5px; padding: 10px; background: linear-gradient(to bottom right, #c2a9a980, #ede7e74d); }
-    #answer-grader { min-height: 1.6em; margin: .5rem 0; font-size: clamp(1.125rem, 5vw, 1.875rem); font-weight: 700; }
-    #card-container { display: grid; gap: .5rem; grid-template-columns: repeat(4, 1fr); }
-    button { border: 1px solid #ccc; border-radius: 4px; background: white; color: inherit; font: inherit; padding: .75rem; text-align: left; cursor: pointer; }
-    button:focus-visible { outline: 3px solid #092a54; outline-offset: 2px; }
-    .reading { display: block; text-align: center; font-size: clamp(1.75rem, 5vw, 3rem); }
-    [data-result="correct"] { background: #136532; color: white; }
-    [data-result="incorrect"] { background: #b31d2b; color: white; }
-    #answer-submit { background: #0067ce; color: white; margin-top: 1rem; width: min(100%, 25rem); text-align: center; }
-    @media (max-width: 44rem) { #card-container { grid-template-columns: 1fr 1fr; } }
-  </style>
-  <script defer src="./quizLoader.js?v=f3187471"></script>
+  <title>Hiragana practice · Japanese reading quiz</title>
+  <meta name="description" content="Practice reading 109 hiragana characters and combinations. Pick the matching romaji from four choices and get immediate feedback.">
+  <link rel="canonical" href="https://www.jasonwillems.com/sites/hiragana/">
+  <link rel="icon" href="./blossom.svg">
+  <link rel="stylesheet" href="../../assets/css/practice.css">
+  <link rel="stylesheet" href="./quiz.css">
+  <script defer src="./quizLoader.js?v=24ade775"></script>
 </head>
 <body>
   <main>
-    <h1>Hiragana Test</h1>
-    <div id="show-symbol" lang="ja" aria-live="polite"></div>
-    <p id="answer-grader" role="status"></p>
-    <div id="card-container">
-      <button type="button" id="card-container-1">1. <span id="card-1" class="reading"></span></button>
-      <button type="button" id="card-container-2">2. <span id="card-2" class="reading"></span></button>
-      <button type="button" id="card-container-3">3. <span id="card-3" class="reading"></span></button>
-      <button type="button" id="card-container-4">4. <span id="card-4" class="reading"></span></button>
+    <header>
+      <h1><img src="./blossom.svg" alt="">Hiragana practice</h1>
+      <a class="projects" href="/sites/">Projects <span aria-hidden="true">↗</span></a>
+    </header>
+    <div class="panel">
+      <div id="show-symbol" lang="ja" aria-live="polite"></div>
+      <noscript>Enable JavaScript to practice hiragana.</noscript>
     </div>
-    <button type="button" id="answer-submit">Next Question</button>
-    <p>Press 1–4 to answer. Press ← or → for the next question.</p>
+    <p class="prompt">
+      <span id="answer-grader" role="status"></span>
+      <span>Which reading matches?</span>
+    </p>
+    <div id="card-container" role="group" aria-label="Readings">
+      <button type="button" id="card-container-1" aria-keyshortcuts="1"><kbd>1</kbd><span id="card-1" class="reading"></span></button>
+      <button type="button" id="card-container-2" aria-keyshortcuts="2"><kbd>2</kbd><span id="card-2" class="reading"></span></button>
+      <button type="button" id="card-container-3" aria-keyshortcuts="3"><kbd>3</kbd><span id="card-3" class="reading"></span></button>
+      <button type="button" id="card-container-4" aria-keyshortcuts="4"><kbd>4</kbd><span id="card-4" class="reading"></span></button>
+    </div>
+    <div class="controls">
+      <p class="keys"><kbd>1</kbd>–<kbd>4</kbd> Answer <kbd>←</kbd><kbd>→</kbd> Next</p>
+      <button type="button" class="action primary" id="answer-submit">Next question <span aria-hidden="true">→</span></button>
+    </div>
   </main>
 </body>
 </html>

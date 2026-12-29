@@ -4,15 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Elixir flashcards · Answer 1 of 2</title>
-  <link rel="stylesheet" href="./cards.css">
+  <meta name="description" content="Enum.map_reduce/3 keeps each element unchanged here and adds it to the running total. The final accumulator is 15.">
+  <link rel="canonical" href="https://www.jasonwillems.com/sites/flashcards/a1.html">
+  <link rel="icon" href="./drop.svg">
+  <link rel="stylesheet" href="../../assets/css/practice.css">
+  <link rel="stylesheet" href="./cards.css?v=2">
   <script defer src="./navigation.js"></script>
 </head>
 <body>
-  <main style="--card-size: 6.875vw">{ [1, 2, 3, 4, 5], 15 }</main>
-  <nav aria-label="Flashcards">
-    <a rel="prev" href="./q1.html" aria-keyshortcuts="ArrowLeft">← Previous</a>
-    <span>Answer 1/2</span>
-    <a rel="next" href="./q2.html" aria-keyshortcuts="ArrowRight">Next question →</a>
-  </nav>
+  <main>
+    <header>
+      <h1><img src="./drop.svg" alt="">Elixir flashcards</h1>
+      <a class="projects" href="/sites/">Projects <span aria-hidden="true">↗</span></a>
+    </header>
+    <section class="panel">
+      <div class="position">
+        <span>Answer 1 of 2</span>
+        <progress value="1" max="2" aria-label="Card number"></progress>
+      </div>
+      <h2>The list and its sum</h2>
+      <pre><code>{[<span class="value">1, 2, 3, 4, 5</span>], <span class="value">15</span>}</code></pre>
+      <p>Each step returns <code>x</code> unchanged and adds it to <code>acc</code>. The result pairs the original list with the final total of <code>15</code>.</p>
+    </section>
+    <nav class="controls" aria-label="Flashcards">
+      <a rel="prev" href="./q1.html" class="action" aria-keyshortcuts="ArrowLeft"><span aria-hidden="true">←</span> Question</a>
+      <p class="keys"><kbd>←</kbd><kbd>→</kbd> Navigate</p>
+      <a rel="next" href="./q2.html" class="action primary" aria-keyshortcuts="ArrowRight">Next question <span aria-hidden="true">→</span></a>
+    </nav>
+  </main>
 </body>
 </html>
