@@ -92,8 +92,16 @@ export function mountMapViewport(root, view, renderMarkers, sites = []) {
     motionTarget = null;
   }
 
+  // The SVG uses xMidYMid meet. Its max-height can leave gutters on both sides.
+  function mapBounds() {
+    const box = svg.getBoundingClientRect();
+    const scale = Math.min(box.width / world.width, box.height / world.height);
+    const width = world.width * scale, height = world.height * scale;
+    return { width, height, left: box.left + (box.width - width) / 2, top: box.top + (box.height - height) / 2 };
+  }
+
   function draw() {
-    const width = svg.getBoundingClientRect().width;
+    const width = mapBounds().width;
     svg.setAttribute('viewBox', `${view.x} ${view.y} ${world.width / view.zoom} ${world.height / view.zoom}`);
     zoomIn.disabled = view.zoom >= maxMapZoom;
     zoomOut.disabled = view.zoom <= 1;
@@ -133,7 +141,7 @@ export function mountMapViewport(root, view, renderMarkers, sites = []) {
   on(reset, 'click', () => moveTo(initialMapView()));
 
   function touchGeometry() {
-    const [a, b] = [...pointers.values()], rect = svg.getBoundingClientRect();
+    const [a, b] = [...pointers.values()], rect = mapBounds();
     return { distance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), anchor: { x: ((a.x + b.x) / 2 - rect.left) / rect.width, y: ((a.y + b.y) / 2 - rect.top) / rect.height } };
   }
   function startDrag(id, point) {
@@ -172,7 +180,7 @@ export function mountMapViewport(root, view, renderMarkers, sites = []) {
       svg.classList.add('is-dragging');
     }
     suppressClick = true;
-    const rect = svg.getBoundingClientRect();
+    const rect = mapBounds();
     const now = performance.now(), dt = Math.max(1, now - drag.lastTime);
     drag.vx = (event.clientX - drag.lastX) / dt;
     drag.vy = (event.clientY - drag.lastY) / dt;
@@ -189,7 +197,7 @@ export function mountMapViewport(root, view, renderMarkers, sites = []) {
     if (reducedMotion || Math.hypot(vx, vy) < 0.1) return;
     let previous = performance.now(), began = previous;
     function step(now) {
-      const dt = Math.min(32, now - previous), rect = svg.getBoundingClientRect();
+      const dt = Math.min(32, now - previous), rect = mapBounds();
       previous = now;
       vx *= Math.exp(-dt / 130);
       vy *= Math.exp(-dt / 130);
@@ -233,7 +241,7 @@ export function mountMapViewport(root, view, renderMarkers, sites = []) {
     if (!event.ctrlKey && !event.metaKey) return;
     event.preventDefault();
     stopMotion();
-    const rect = svg.getBoundingClientRect();
+    const rect = mapBounds();
     update(zoomMapView(view, Math.exp(-clamp(event.deltaY, -100, 100) * 0.01), {
       x: (event.clientX - rect.left) / rect.width,
       y: (event.clientY - rect.top) / rect.height,
@@ -242,7 +250,7 @@ export function mountMapViewport(root, view, renderMarkers, sites = []) {
   on(svg, 'dblclick', (event) => {
     if (event.target.closest('[data-cluster]')) return;
     event.preventDefault();
-    const rect = svg.getBoundingClientRect();
+    const rect = mapBounds();
     moveTo(zoomMapView(view, event.shiftKey ? 0.5 : 2, { x: (event.clientX - rect.left) / rect.width, y: (event.clientY - rect.top) / rect.height }));
   });
   on(svg, 'keydown', (event) => {

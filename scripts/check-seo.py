@@ -263,6 +263,7 @@ def check(site_dir):
         descriptions, titles = [], []
         files = list(app_root.rglob("index.html"))
         files.extend(app_root / name for name in app.get("pages", []))
+        files.extend(app_root / name for name in app.get("optional_pages", []) if (app_root / name).is_file())
         for file in sorted(files):
             route = "/" + file.relative_to(site_dir).as_posix().removesuffix("index.html")
             url = origin + route

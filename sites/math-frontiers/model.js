@@ -14,10 +14,12 @@
     return problem.milestones.filter(m => includeReports || !reported(m));
   }
   function year(date) {
-    const parts = date.split('-').map(Number);
-    const start = Date.UTC(parts[0], 0, 1);
-    return parts[0] + (Date.UTC(parts[0], (parts[1] || 1) - 1, parts[2] || 1) - start) /
-      (Date.UTC(parts[0] + 1, 0, 1) - start);
+    if (!/^\d{4}(-\d{2}(-\d{2})?)?$/.test(date)) return NaN;
+    const [y, month = 1, day = 1] = date.split('-').map(Number);
+    const instant = new Date(Date.UTC(y, month - 1, day));
+    if (instant.getUTCMonth() !== month - 1 || instant.getUTCDate() !== day) return NaN;
+    const start = Date.UTC(y, 0, 1);
+    return y + (instant - start) / (Date.UTC(y + 1, 0, 1) - start);
   }
   function stepPath(points) {
     if (!points.length) return '';

@@ -57,6 +57,8 @@
     const width = Math.max(240, Math.round(element.getBoundingClientRect().width) || 960);
     const margin = {top:38, right:20, bottom:38, left:52};
     const svg = d3.select(element).attr('viewBox', `0 0 ${width} ${height}`).attr('role','img').attr('aria-label',title).attr('tabindex',0);
+    // The SVG survives redraws, even when there are no points to inspect.
+    svg.on('keydown.inspect', null);
     svg.selectAll('*').remove(); svg.append('title').text(title);
     const x = d3.scaleUtc().domain(domain.map(date)).range([margin.left,width-margin.right]);
     const y = d3.scaleLinear().range([height-margin.bottom,margin.top]);
@@ -101,7 +103,7 @@
       .attr('fill','transparent').on('pointermove',event=>show(pointAt(event)))
       .on('pointerleave',()=>{if(pinned>=0)show(pinned);else guide.attr('visibility','hidden');})
       .on('click',event=>{if(onSelect){show(pointAt(event));select();}});
-    svg.on('keydown',event=> {
+    svg.on('keydown.inspect',event=> {
       if(event.target!==svg.node()) return;
       if (event.key==='ArrowLeft' || event.key==='ArrowRight') { event.preventDefault(); show(current+(event.key==='ArrowLeft'?-1:1)); }
       if ((event.key==='Enter'||event.key===' ') && onSelect) { event.preventDefault(); show(current); select(); }

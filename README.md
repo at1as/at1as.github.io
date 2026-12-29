@@ -139,6 +139,29 @@ Use Buttondown for confirmed subscriptions. After a production build, run
 `node scripts/test-migration-guide.cjs` with Chrome and Playwright to check
 reading times and event payloads offline.
 
+## Media Database demo
+
+The exporter renders a curated catalog with the sibling [Media-Database](https://github.com/at1as/Media-Database)
+checkout's `SiteGenerator.build_site`. Change shared pages, filters and detail links
+there. This repo handles selection, JPEG conversion, local path removal and hosting metadata.
+Use the sibling Python 3.11+ environment with its dependencies, ImageMagick
+(`magick`) and `rsvg-convert`. From this repo, run the synthetic tests and then
+preview an export in a separate directory.
+
+```sh
+../Media-Database/mediadb/bin/python -B scripts/test_export_mediadatabase_demo.py
+../Media-Database/mediadb/bin/python -B scripts/export_mediadatabase_demo.py --dest /tmp/mediadatabase-preview
+```
+
+The second command reads local catalogs and cached posters. Review the selected
+titles, file names and images before publishing. Omit `--dest` to refresh
+`sites/mediadatabase/`. The exporter stages and validates both `output/` and
+`resources/` before replacing the directory in a single atomic exchange.
+Replacing an existing demo requires a macOS or Linux filesystem that supports
+directory exchange. An unsupported filesystem leaves the existing demo in place.
+The script never commits or deploys. The sitemap and project link checks
+include Insights when the page exists in the snapshot.
+
 ## Kurzweil Scorecard
 
 `sites/kurzweil/` is a generated static copy of the [Kurzweil Scorecard](https://github.com/at1as/kurzweil-scorecard). That repository is the source of truth for the application, research and export tooling; this directory is not a submodule.

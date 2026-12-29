@@ -12,7 +12,8 @@ from __future__ import annotations
 
 import argparse
 import copy
-from datetime import datetime, timezone
+import contextlib
+import ctypes
 import json
 import os
 from pathlib import Path
@@ -20,6 +21,8 @@ import re
 import shutil
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
+from urllib.parse import unquote, urlsplit
 
 
 REPO_URL = "https://github.com/at1as/Media-Database"
@@ -182,7 +185,7 @@ def _poster_key(item: dict, mediatype: str) -> str:
 
 def _has_poster(source_root: Path, subdir: str, item: dict, mediatype: str) -> Path | None:
     key = _poster_key(item, mediatype)
-    if not key:
+    if not key or Path(key).name != key:
         return None
     candidate = source_root / "_output" / "images" / subdir / f"{key}.png"
     return candidate if candidate.is_file() else None
@@ -198,7 +201,7 @@ def select_curated(
 ) -> dict:
     """Pick top-voted renderable items with posters and rich metadata."""
     candidates = []
-    seen_output_names = set()
+    seen_titles = set()
     for key, raw in data.items():
         if not renderable_fn(raw, mediatype):
             continue
@@ -207,14 +210,14 @@ def select_curated(
             continue
         title = str(raw.get("title") or "").strip()
         year = str(raw.get("year") or "").strip()
-        if not title or not year:
+        if not title or not year or Path(year).name != year:
             continue
-        # Avoid duplicate HTML output filenames for same title/year
+        # Curate one edition per title and year. The generator assigns filenames.
         dedup_year = year[:4] if mediatype == "series" else year
         dedup_key = (title.lower(), dedup_year)
-        if dedup_key in seen_output_names:
+        if dedup_key in seen_titles:
             continue
-        seen_output_names.add(dedup_key)
+        seen_titles.add(dedup_key)
 
         richness = 0
         if raw.get("description"):
@@ -238,16 +241,7 @@ def select_curated(
         # Prefer complete metadata first, then highest IMDb vote count
         candidates.sort(key=lambda row: (row[0] >= 5, row[1], row[0]), reverse=True)
         candidates = candidates[:limit]
-        # Display sorted by rating desc then votes desc for an appealing default view
-        candidates.sort(
-            key=lambda row: (float(row[3].get("rating") or 0), row[1]),
-            reverse=True,
-        )
-    else:
-        candidates.sort(
-            key=lambda row: (float(row[3].get("rating") or 0), row[1]),
-            reverse=True,
-        )
+    candidates.sort(key=lambda row: (float(row[3].get("rating") or 0), row[1]), reverse=True)
 
     result = {}
     for _, _, key, raw in candidates:
@@ -269,6 +263,7 @@ def transcode_posters(
     selected: dict,
     source_root: Path,
     dest_output: Path,
+    render_root: Path,
     subdir: str,
     mediatype: str,
     max_width: int = 340,
@@ -276,11 +271,13 @@ def transcode_posters(
     """Transcode only selected demo posters into lightweight JPEGs (read-only on source)."""
     dest_dir = dest_output / "images" / subdir
     dest_dir.mkdir(parents=True, exist_ok=True)
+    cached = render_root / "_output" / "images" / subdir
+    cached.mkdir(parents=True)
     count = 0
     for item in selected.values():
         src = _has_poster(source_root, subdir, item, mediatype)
         if not src:
-            continue
+            raise FileNotFoundError(f"Selected poster disappeared from {subdir}")
         key = _poster_key(item, mediatype)
         dst = dest_dir / f"{key}.jpg"
         subprocess.run(
@@ -301,6 +298,8 @@ def transcode_posters(
             ],
             check=True,
         )
+        # Insights checks this cache before emitting a poster URL.
+        (cached / src.name).symlink_to(dst)
         count += 1
     return count
 
@@ -384,7 +383,6 @@ def build_seo_head(
     description: str,
     canonical_url: str,
     include_jsonld: bool,
-    counts: dict[str, int],
 ) -> str:
     og_alt = (
         "Movie and TV Database: open-source static media catalog with IMDb ratings, "
@@ -453,24 +451,6 @@ def build_seo_head(
     return "\n".join(parts)
 
 
-def label_catalog_posters(html: str) -> str:
-    """The poster is a separate link from the title in the list view."""
-    def label_row(match: re.Match) -> str:
-        row = match.group()
-        poster = re.search(r'<img class="catalog-list-poster"[^>]*>', row)
-        if not poster or ' alt=' in poster.group():
-            return row
-        # The source template already HTML-escapes the title for an attribute.
-        title = re.search(r'data-sort-key="([^"]+)"', row)
-        year = re.search(r'<td name="year_data"[^>]*>\s*(\d{4})', row)
-        if not title or not year:
-            raise ValueError("Cannot identify the title and year of a catalog poster")
-        alt = f'{title[1]} ({year[1]})'
-        return row.replace(poster.group(), f'{poster.group()[:-1]} alt="{alt}">', 1)
-
-    return re.sub(r'<tr class="movie-row">.*?</tr>', label_row, html, flags=re.S)
-
-
 def postprocess_html(
     html: str,
     *,
@@ -481,7 +461,7 @@ def postprocess_html(
     is_about: bool = False,
 ) -> str:
     # 1. Rewrite _resources -> resources so Jekyll never drops underscore directories
-    html = html.replace("../_resources/", "../resources/").replace("../../_resources/", "../../resources/")
+    html = html.replace("../_resources/", "../resources/")
 
     # 2. Point poster images to transcoded .jpg copies
     html = re.sub(
@@ -490,11 +470,8 @@ def postprocess_html(
         html,
     )
 
-    # 3. Fix legacy typo in favicon rel attribute
-    html = html.replace('rel="shotcut icon"', 'rel="shortcut icon"')
-
-    # 4. Strip any local <video> playback tag so no broken local file path leaks
-    html = re.sub(r'\s*<video\b[^>]*>.*?</video>', "", html, flags=re.S)
+    # 3. Strip local playback even if the generator adds another source.
+    html = re.sub(r'\s*<video\b[^>]*>.*?</video>', "", html, flags=re.S | re.I)
 
     if is_detail:
         # Mark demo detail iframe pages noindex, follow and keep title clean
@@ -505,8 +482,7 @@ def postprocess_html(
         )
         return html
 
-    # Top-level catalog & about pages
-    html = label_catalog_posters(html)
+    # Top-level pages
     if page_title:
         html = re.sub(r"<title>.*?</title>", f"<title>{page_title}</title>", html, count=1, flags=re.S)
 
@@ -540,12 +516,190 @@ def postprocess_html(
     return html
 
 
+# subdirectory, generator media type, curation limit option
+CATALOGS = (
+    ("movies", "movie", "movies"),
+    ("series", "series", "series"),
+    ("standup", "standup", "standup"),
+    ("live-music", "live_music", None),
+)
+
+# Only hosted metadata belongs here. The source application renders every page.
+PAGES = {
+    "index.html": (
+        "Movie & TV Database — Local Media Catalog Demo | Jason Willems",
+        "Interactive demo of Media Database: browse a curated sample of movies, TV series, stand-up, and live concerts with IMDb ratings, poster tiles, and filters.",
+        "Movie &amp; TV Database — Sample Catalog",
+    ),
+    "series.html": (
+        "TV Series — Movie & TV Database Demo | Jason Willems",
+        "Browse a curated sample of TV series in the Media Database demo, with IMDb ratings, seasons, episodes, poster tiles, and multi-field filters.",
+        "TV Series — Movie &amp; TV Database Demo",
+    ),
+    "standup.html": (
+        "Stand-Up Specials — Movie & TV Database Demo | Jason Willems",
+        "Browse a curated sample of stand-up comedy specials in the Media Database demo, with IMDb ratings, trailers, poster tiles, and filters.",
+        "Stand-Up Specials — Movie &amp; TV Database Demo",
+    ),
+    "live-music.html": (
+        "Live Music Concerts — Movie & TV Database Demo | Jason Willems",
+        "Browse live concert films in the Media Database demo, complete with artists, runtimes, IMDb ratings, poster tiles, and filters.",
+        "Live Music Concerts — Movie &amp; TV Database Demo",
+    ),
+    "about.html": (
+        "About — Movie & TV Database | Jason Willems",
+        "About Media Database, an open-source Python tool that indexes local movie, TV, stand-up, and concert libraries into a searchable static catalog.",
+        None,
+    ),
+    "insights.html": (
+        "Collection Insights — Movie & TV Database Demo | Jason Willems",
+        "Explore genres, ratings, runtimes and cast connections in the curated Media Database demo.",
+        None,
+    ),
+}
+
+
+def hosted_page(path: Path) -> str:
+    title, description, heading = PAGES[path.name]
+    home = path.name == "index.html"
+    return postprocess_html(
+        path.read_text(encoding="utf-8"),
+        is_detail=False,
+        page_title=title,
+        sr_h1=heading,
+        is_about=path.name == "about.html",
+        seo_block=build_seo_head(
+            title=title,
+            description=description,
+            canonical_url=BASE_URL if home else BASE_URL + path.name,
+            include_jsonld=home,
+        ),
+    )
+
+
+def validate_demo(stage: Path, counts: dict[str, int]) -> None:
+    from lxml import html
+
+    output = stage / "output"
+    if not (output / "share-card.png").stat().st_size:
+        raise ValueError("Empty share card")
+    catalog_links = {}
+    for category, expected in counts.items():
+        details = {path.relative_to(output).as_posix() for path in (output / category).glob("*.html")}
+        if len(details) != expected:
+            raise ValueError(f"Unexpected number of detail pages in {category}")
+        index = "index.html" if category == "movies" else f"{category}.html"
+        catalog_links[index] = details
+
+    def local_paths(links):
+        return {unquote(urlsplit(link).path).removeprefix("./") for link in links}
+
+    for path in output.rglob("*.html"):
+        text = path.read_text(encoding="utf-8")
+        if re.search(r"file://|/(?:Volumes|Users|home)/|<video\b", text, re.I):
+            raise ValueError(f"Local media reference in {path.name}")
+        page = html.fromstring(text)
+        links = page.xpath("//@href | //@src")
+        if path.parent == output:
+            if len(page.xpath("//h1")) != 1 or not page.xpath('//link[@rel="canonical"]'):
+                raise ValueError(f"Incomplete hosted page: {path.name}")
+            if path.name in catalog_links:
+                actual = local_paths(page.xpath("//a[@data-title-details]/@href"))
+                if actual != catalog_links[path.name]:
+                    raise ValueError(f"Incomplete catalog links in {path.name}")
+                if page.xpath('//img[@class="catalog-list-poster" and not(normalize-space(@alt))]'):
+                    raise ValueError(f"Unlabeled poster in {path.name}. Update Media-Database templates.")
+        if path == output / "insights.html":
+            rows = json.loads(page.get_element_by_id("catalog").text)
+            expected = set().union(*catalog_links.values())
+            if len(rows) != len(expected) or local_paths(row["href"] for row in rows) != expected:
+                raise ValueError("Incomplete Insights catalog")
+            for row in rows:
+                links.extend((row["href"], row["poster"]))
+        for link in links:
+            if not link:
+                raise ValueError(f"Empty link in {path.name}")
+            url = urlsplit(link)
+            if url.scheme or url.netloc or not url.path or url.path in (PROJECTS_URL, "/assets/js/project-links.js"):
+                continue
+            target = (path.parent / unquote(url.path)).resolve()
+            if not target.is_relative_to(stage) or not target.is_file() or not target.stat().st_size:
+                raise ValueError(f"Broken demo link in {path.name}: {link}")
+
+
+def publish(stage: Path, dest: Path) -> None:
+    """Exchange both trees in one filesystem operation, leaving the old copy in staging."""
+    if not dest.exists():
+        stage.rename(dest)
+        return
+    if any(p.name not in {"resources", "output", ".DS_Store"} for p in dest.iterdir()):
+        raise ValueError(f"Refusing to replace unrelated files in {dest}")
+    # Standard rename cannot replace a non-empty directory. Fail closed if the
+    # filesystem cannot exchange two directory names atomically.
+    libc = ctypes.CDLL(None, use_errno=True)
+    if sys.platform == "darwin":
+        result = libc.renamex_np(os.fsencode(stage), os.fsencode(dest), 0x2)  # RENAME_SWAP
+    elif sys.platform == "linux" and hasattr(libc, "renameat2"):
+        result = libc.renameat2(-100, os.fsencode(stage), -100, os.fsencode(dest), 2)  # AT_FDCWD, RENAME_EXCHANGE
+    else:
+        raise OSError("Atomic directory exchange unavailable. Choose a new --dest.")
+    if result != 0:
+        error = ctypes.get_errno()
+        raise OSError(error, os.strerror(error), dest)
+
+
+def export_demo(source: Path, dest: Path, limits: dict[str, int], generator) -> None:
+    source = source.resolve()
+    if dest.is_symlink() or dest.resolve().is_relative_to(source) or source.is_relative_to(dest.resolve()):
+        raise ValueError("Choose a dedicated demo directory separate from the source checkout")
+    dest = dest.resolve()
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(prefix=".media-export-", dir=dest.parent) as tmp:
+        work = Path(tmp)
+        stage = work / "demo"
+        output = stage / "output"
+        render = work / "render"
+        render.mkdir()
+        (render / "_templates").symlink_to(source / "_templates", target_is_directory=True)
+        shutil.copytree(source / "_resources", stage / "resources", ignore=shutil.ignore_patterns(".DS_Store"))
+
+        catalogs = []
+        counts = {}
+        for subdir, media_type, option in CATALOGS:
+            data = json.loads((source / "_data" / f"{media_type}_data.json").read_text(encoding="utf-8"))
+            limit = limits.get(option)
+            selected = select_curated(data, source, subdir, media_type, limit, generator._asset_is_renderable)
+            if not selected and limit != 0 and (media_type != "live_music" or data):
+                raise ValueError(f"No renderable {subdir} with posters")
+            catalogs.append(selected)
+            counts[subdir] = transcode_posters(selected, source, output, render, subdir, media_type)
+        if not any(counts.values()):
+            raise ValueError("Refusing to export an empty demo")
+
+        # The application resolves templates, poster cache and output relative
+        # to its working directory. Never run it against the user's live library.
+        with contextlib.chdir(render):
+            generator.build_site(*catalogs)
+        generated = render / "_output"
+        for name in PAGES:
+            (output / name).write_text(hosted_page(generated / name), encoding="utf-8")
+        for subdir in counts:
+            (output / subdir).mkdir()
+            for page in (generated / subdir).glob("*.html"):
+                detail = postprocess_html(page.read_text(encoding="utf-8"), is_detail=True)
+                (output / subdir / page.name).write_text(detail, encoding="utf-8")
+        build_share_card(source, output / "share-card.png")
+        validate_demo(stage, counts)
+        publish(stage, dest)
+    print(f"Exported curated demo to {dest}: {counts}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--source",
         type=Path,
-        default=Path("/Users/jasonwillems/Repos/Media-Database"),
+        default=Path(__file__).resolve().parents[2] / "Media-Database",
         help="Path to local Media-Database checkout (read-only).",
     )
     parser.add_argument(
@@ -559,232 +713,17 @@ def main() -> None:
     parser.add_argument("--standup", type=int, default=15)
     args = parser.parse_args()
 
-    source_root = args.source.resolve()
-    dest_root = args.dest.resolve()
-    dest_resources = dest_root / "resources"
-    dest_output = dest_root / "output"
+    if sys.version_info < (3, 11):
+        parser.error("Run with the Media-Database Python 3.11+ environment (see README).")
+    limits = {option: getattr(args, option) for _, _, option in CATALOGS if option}
+    if any(n < 0 for n in limits.values()):
+        parser.error("catalog limits must be nonnegative")
+    source = args.source.resolve()
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(source))
+    from src.site_generator import SiteGenerator
 
-    # Import SiteGenerator directly from the source repo (read-only)
-    sys.path.insert(0, str(source_root))
-    import jinja2  # noqa: E402
-    from src.site_generator import SiteGenerator  # noqa: E402
-
-    movie_data = json.loads((source_root / "_data" / "movie_data.json").read_text(encoding="utf-8"))
-    series_data = json.loads((source_root / "_data" / "series_data.json").read_text(encoding="utf-8"))
-    standup_data = json.loads((source_root / "_data" / "standup_data.json").read_text(encoding="utf-8"))
-    live_music_data = json.loads((source_root / "_data" / "live_music_data.json").read_text(encoding="utf-8"))
-
-    saved_movies = select_curated(
-        movie_data, source_root, "movies", "movie", args.movies, SiteGenerator._asset_is_renderable
-    )
-    saved_series = select_curated(
-        series_data, source_root, "series", "series", args.series, SiteGenerator._asset_is_renderable
-    )
-    saved_standup = select_curated(
-        standup_data, source_root, "standup", "standup", args.standup, SiteGenerator._asset_is_renderable
-    )
-    saved_live_music = select_curated(
-        live_music_data, source_root, "live-music", "live_music", None, SiteGenerator._asset_is_renderable
-    )
-
-    counts = {
-        "movies": len(saved_movies),
-        "series": len(saved_series),
-        "standup": len(saved_standup),
-        "live_music": len(saved_live_music),
-    }
-    print(f"Selected curated sample: {counts}")
-
-    # Rebuild destination cleanly
-    if dest_resources.exists():
-        shutil.rmtree(dest_resources)
-    if dest_output.exists():
-        shutil.rmtree(dest_output)
-
-    # Copy latest _resources -> resources (excluding .DS_Store)
-    shutil.copytree(
-        source_root / "_resources",
-        dest_resources,
-        ignore=shutil.ignore_patterns(".DS_Store"),
-    )
-
-    for sub in ("movies", "series", "standup", "live-music"):
-        (dest_output / sub).mkdir(parents=True, exist_ok=True)
-
-    # Render using exact latest Jinja2 templates from source repo
-    env = jinja2.Environment(loader=jinja2.FileSystemLoader([str(source_root / "_templates")]))
-    env.filters["seasonnumber"] = SiteGenerator.season_filter
-    env.filters["sanitize_title"] = SiteGenerator.sanitize_title_filter
-    env.filters["format_number"] = SiteGenerator.format_number_filter
-    env.filters["format_duration"] = SiteGenerator.format_duration_filter
-    env.filters["content_rating_parts"] = SiteGenerator.content_rating_parts
-    env.filters["imdb_title_url"] = SiteGenerator.imdb_title_url
-    env.filters["imdb_trailer_url"] = SiteGenerator.imdb_trailer_url
-    env.globals.update(
-        number_of_movies=counts["movies"],
-        number_of_live_music=counts["live_music"],
-    )
-
-    movie_index = env.get_template("index.html")
-    series_index = env.get_template("series.html")
-    standup_index = env.get_template("standup.html")
-    about_tpl = env.get_template("about.html")
-    movie_details = env.get_template("movie_details.html")
-    series_details = env.get_template("series_details.html")
-    standup_details = env.get_template("standup_details.html")
-
-    # 1. Top-level pages
-    top_pages = [
-        (
-            "index.html",
-            movie_index.render(
-                movie_list=saved_movies,
-                number_of_series=counts["series"],
-                number_of_standup=counts["standup"],
-                live_music=False,
-            ),
-            "Movie & TV Database — Local Media Catalog Demo | Jason Willems",
-            "Interactive demo of Media Database: browse a curated sample of movies, TV series, stand-up, and live concerts with IMDb ratings, poster tiles, and filters.",
-            BASE_URL,
-            "Movie &amp; TV Database — Sample Catalog",
-            True,
-            False,
-        ),
-        (
-            "series.html",
-            series_index.render(
-                series_list=saved_series,
-                number_of_movies=counts["movies"],
-                number_of_standup=counts["standup"],
-            ),
-            "TV Series — Movie & TV Database Demo | Jason Willems",
-            "Browse a curated sample of TV series in the Media Database demo, with IMDb ratings, seasons, episodes, poster tiles, and multi-field filters.",
-            f"{BASE_URL}series.html",
-            "TV Series — Movie &amp; TV Database Demo",
-            False,
-            False,
-        ),
-        (
-            "standup.html",
-            standup_index.render(
-                standup_list=saved_standup,
-                number_of_movies=counts["movies"],
-                number_of_series=counts["series"],
-            ),
-            "Stand-Up Specials — Movie & TV Database Demo | Jason Willems",
-            "Browse a curated sample of stand-up comedy specials in the Media Database demo, with IMDb ratings, trailers, poster tiles, and filters.",
-            f"{BASE_URL}standup.html",
-            "Stand-Up Specials — Movie &amp; TV Database Demo",
-            False,
-            False,
-        ),
-        (
-            "live-music.html",
-            movie_index.render(
-                movie_list=saved_live_music,
-                number_of_series=counts["series"],
-                number_of_standup=counts["standup"],
-                live_music=True,
-            ),
-            "Live Music Concerts — Movie & TV Database Demo | Jason Willems",
-            "Browse live concert films in the Media Database demo, complete with artists, runtimes, IMDb ratings, poster tiles, and filters.",
-            f"{BASE_URL}live-music.html",
-            "Live Music Concerts — Movie &amp; TV Database Demo",
-            False,
-            False,
-        ),
-        (
-            "about.html",
-            about_tpl.render(
-                number_of_movies=counts["movies"],
-                number_of_series=counts["series"],
-                number_of_standup=counts["standup"],
-                time=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-            ),
-            "About — Movie & TV Database | Jason Willems",
-            "About Media Database, an open-source Python tool that indexes local movie, TV, stand-up, and concert libraries into a searchable static catalog.",
-            f"{BASE_URL}about.html",
-            None,
-            False,
-            True,
-        ),
-    ]
-
-    for filename, raw_html, title, desc, canon, sr_h1, with_ld, is_about in top_pages:
-        seo = build_seo_head(
-            title=title,
-            description=desc,
-            canonical_url=canon,
-            include_jsonld=with_ld,
-            counts=counts,
-        )
-        out_html = postprocess_html(
-            raw_html,
-            is_detail=False,
-            page_title=title,
-            sr_h1=sr_h1,
-            seo_block=seo,
-            is_about=is_about,
-        )
-        (dest_output / filename).write_text(out_html, encoding="utf-8")
-
-    # 2. Detail pages (iframe modals)
-    for item in saved_movies.values():
-        fname = f"{SiteGenerator.sanitize_filename(item['title'])}({item['year']}).html"
-        raw = movie_details.render(
-            number_of_movies=counts["movies"],
-            movie=item,
-            number_of_series=counts["series"],
-            number_of_standup=counts["standup"],
-            location="",
-            live_music=False,
-        )
-        (dest_output / "movies" / fname).write_text(postprocess_html(raw, is_detail=True), encoding="utf-8")
-
-    for item in saved_series.values():
-        fname = f"{SiteGenerator.sanitize_filename(item['title'])}({str(item['year'])[:4]}).html"
-        raw = series_details.render(
-            number_of_series=counts["series"],
-            series=item,
-            number_of_movies=counts["movies"],
-            number_of_standup=counts["standup"],
-        )
-        (dest_output / "series" / fname).write_text(postprocess_html(raw, is_detail=True), encoding="utf-8")
-
-    for item in saved_standup.values():
-        fname = f"{SiteGenerator.sanitize_filename(item['title'])}({item['year']}).html"
-        raw = standup_details.render(
-            standup=item,
-            number_of_movies=counts["movies"],
-            number_of_series=counts["series"],
-            number_of_standup=counts["standup"],
-            location="",
-        )
-        (dest_output / "standup" / fname).write_text(postprocess_html(raw, is_detail=True), encoding="utf-8")
-
-    for item in saved_live_music.values():
-        fname = f"{SiteGenerator.sanitize_filename(item['title'])}({item['year']}).html"
-        raw = movie_details.render(
-            number_of_movies=counts["movies"],
-            movie=item,
-            number_of_series=counts["series"],
-            number_of_standup=counts["standup"],
-            location="",
-            live_music=True,
-        )
-        (dest_output / "live-music" / fname).write_text(postprocess_html(raw, is_detail=True), encoding="utf-8")
-
-    # 3. Transcode posters (read-only from source, writing compact JPEGs to destination)
-    n_posters = 0
-    n_posters += transcode_posters(saved_movies, source_root, dest_output, "movies", "movie")
-    n_posters += transcode_posters(saved_series, source_root, dest_output, "series", "series")
-    n_posters += transcode_posters(saved_standup, source_root, dest_output, "standup", "standup")
-    n_posters += transcode_posters(saved_live_music, source_root, dest_output, "live-music", "live_music")
-    print(f"Transcoded {n_posters} posters to compact JPEGs.")
-
-    # 4. Build 1200x630 PNG social share card
-    build_share_card(source_root, dest_output / "share-card.png")
-    print(f"Generated share card: {dest_output / 'share-card.png'}")
+    export_demo(source, args.dest, limits, SiteGenerator)
 
 
 if __name__ == "__main__":

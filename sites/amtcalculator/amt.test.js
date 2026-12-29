@@ -194,3 +194,14 @@ test("rejects unsupported years and filing statuses", () => {
   assert.throws(() => standardTaxDetails("single", 2017), /Unsupported tax year/);
   assert.throws(() => amtTaxDetails("qualifying_cat", 2026), /Unsupported filing status/);
 });
+
+test("the last safe cent and the first cent above it agree with the summary", () => {
+  for (const [income, maximum] of [[51000, 54253.84], [721000, 70643.75]]) {
+    const headroom = calculateISOHeadroom(income, 0, 0, "single", 2026);
+    assert.equal(headroom, maximum);
+    const summary = spread => calculateTaxSummary(income, spread, 0, 0, "single", 2026);
+    assert.equal(summary(headroom).additional_amt, 0);
+    assert.equal(summary(headroom).is_amt_due, false);
+    assert.equal(summary(headroom + 0.01).is_amt_due, true);
+  }
+});
