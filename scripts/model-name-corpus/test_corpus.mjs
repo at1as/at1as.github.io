@@ -71,9 +71,15 @@ test('every group can be exhausted without repeated questions or ladders within 
   }
 });
 
-test('the browser rejects duplicate IDs and questions with invalid answers or citations', () => {
+test('duplicate IDs are rejected independently of the featured question count', () => {
+  const data = readCorpus();
+  const { questions } = data[0];
+  questions.push(questions.find(q => !q.featured));
+  assert.throws(() => prepareCorpus(...data), /duplicate question IDs/);
+});
+
+test('the browser rejects invalid answers, mismatched citations and unreviewed questions', () => {
   for (const corrupt of [
-    questions => questions.push(questions[0]),
     questions => { questions[0].answer = questions[0].higher_than; },
     questions => { questions[0].source_urls = ['https://example.com/']; },
     questions => { questions[0].review_status = 'boundary'; }
@@ -81,6 +87,32 @@ test('the browser rejects duplicate IDs and questions with invalid answers or ci
     const data = readCorpus();
     corrupt(data[0].questions);
     assert.throws(() => prepareCorpus(...data), /Invalid quiz corpus/);
+  }
+});
+
+test('even matching citations must use HTTPS without credentials', () => {
+  for (const source of ['http://example.com/', 'https://user@example.com/', 'https://:pass@example.com/']) {
+    const data = readCorpus();
+    const ladder = data[3].ladders[0];
+    ladder.source_urls = [source];
+    for (const q of [...data[0].questions, ...data[1].questions]) {
+      if (q.ladder_id === ladder.id) q.source_urls = [source];
+    }
+    assert.throws(() => prepareCorpus(...data), /Invalid quiz corpus/, source);
+  }
+});
+
+test('the starter pool needs six distinct ladders, even with six featured questions', () => {
+  const data = readCorpus();
+  const featured = data[1].questions;
+  const byLadder = new Map(featured.map(q => [q.ladder_id, q.id]));
+  const extra = featured.find(q => byLadder.get(q.ladder_id) !== q.id);
+  const sibling = byLadder.get(extra.ladder_id);
+  byLadder.delete(extra.ladder_id);
+  const others = [...byLadder.values()].slice(0, roundSize - 2);
+  for (const ids of [[], [extra.id, sibling, ...others]]) {
+    data[2].question_ids = ids;
+    assert.throws(() => prepareCorpus(...data), /starter IDs/);
   }
 });
 
@@ -116,7 +148,14 @@ test('unfinished rankings resume in order without repeating a checked lineup or 
   const drafts = new Map([[question.ladderId, order]]);
   shown.add(question.ladderId);
   assert.deepEqual(selectRankingRound(corpus, group, shown, 1), []);
-  assert.ok(selectRankingRound(corpus, 'Technology', shown, 1, drafts).every(q => q.group === 'Technology'));
+  const eligible = new Set(corpus.rankings.filter(q => q.group === 'Technology' && !shown.has(q.ladderId)).map(q => q.id));
+  assert.ok(eligible.size > 0);
+  const technology = selectRankingRound(corpus, 'Technology', shown, 1, drafts);
+  assert.equal(technology.length, Math.min(roundSize, eligible.size));
+  for (const q of technology) {
+    assert.equal(q.group, 'Technology');
+    assert.ok(eligible.delete(q.id), q.id);
+  }
   for (const category of [group, '']) {
     const round = selectRankingRound(corpus, category, shown, 2, drafts);
     assert.equal(round[0].id, question.id);
@@ -128,15 +167,27 @@ test('unfinished rankings resume in order without repeating a checked lineup or 
 });
 
 test('every ranking has three distinct tiers in documented order and a reviewed source', () => {
-  const data = readCorpus();
-  for (const q of corpus.rankings) {
-    const ladder = data[3].ladders.find(l => l.id === q.ladderId);
-    assert.deepEqual(q.order, ladder.low_to_high.map(n => n.label).reverse().filter(n => q.order.includes(n)));
+  const [, , , { ladders }, prompts] = readCorpus();
+  assert.deepEqual(corpus.rankings.map(q => q.ladderId), prompts.map(p => p.ladder));
+  for (const [index, prompt] of prompts.entries()) {
+    const q = corpus.rankings[index];
+    const ladder = ladders.find(l => l.id === prompt.ladder);
+    const tiers = new Map(ladder.low_to_high.map(n => [n.label, n.tier]));
+    const expected = [...(prompt.names ?? tiers.keys())].sort((a, b) => tiers.get(b) - tiers.get(a));
+    assert.equal(q.id, `rank-${prompt.ladder}`);
+    assert.equal(q.ask, prompt.ask);
+    assert.deepEqual(q.order, expected, q.id);
     assert.equal(q.source, ladder.source_urls[0]);
     assert.equal(new Set(q.order).size, 3);
   }
   assert.ok(corpus.groups.every(group => corpus.rankings.some(q => q.group === group)));
-  for (const invalid of [{names:['x','y','z']}, {names:['x','x','x']}, {ladder:'nonexistent'}, {ask:''}]) {
+});
+
+test('rankings reject unknown or repeated tiers, missing ladders and empty prompts', () => {
+  const data = readCorpus();
+  const ladder = data[3].ladders.find(l => l.id === data[4][0].ladder);
+  const [a, b] = ladder.low_to_high.map(node => node.label);
+  for (const invalid of [{ names: [a, b, 'unknown'] }, { names: [a, b, a] }, { ladder: 'nonexistent' }, { ask: '' }]) {
     const edited = structuredClone(data);
     Object.assign(edited[4][0], invalid);
     assert.throws(() => prepareCorpus(...edited), /Invalid quiz corpus/);

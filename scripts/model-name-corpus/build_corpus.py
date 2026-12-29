@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Source-of-truth editorial entries for the What's Bigger Than Max? corpus.
 Run: python3 build_corpus.py    (from this folder)"""
-from __future__ import annotations
 import json
 from pathlib import Path
 
@@ -29,14 +28,14 @@ CATEGORIES=[
 ]
 
 L=[]
-def add(id, category, brand, title, names, metric, scope, story, caveat, sources, tags, pairs, priority=3, evidence='first_party', status='ready'):
+def add(id, category, brand, title, names, metric, scope, story, caveat, sources, tags, pairs, priority=3):
     # pairs: (lower_index, higher_index, why, difficulty, surprise, featured, ask)
     assert len(names)>=2
     item={'id':id,'category':category,'brand':brand,'title':title,
           'low_to_high':[{'id':f'{id}:{i}','label':name,'tier':i} for i,name in enumerate(names)],
           'ranking_metric':metric,'scope':scope,'story':story,'caveat':caveat,
-          'naming_quirks':tags,'editorial_priority':priority,'verification':evidence,
-          'status':status,'source_urls':sources,'verified_as_of':DATE, '_pairs':pairs}
+          'naming_quirks':tags,'editorial_priority':priority,'verification':'first_party',
+          'status':'ready','source_urls':sources,'verified_as_of':DATE, '_pairs':pairs}
     L.append(item)
 
 # AI models: vendor-defined tiers; never claim every benchmark is strictly ordered.
@@ -935,7 +934,6 @@ for ladder in L:
             'review_status':'editorially_curated',
         })
 
-# A single hand-picked starting round, no dynamically invented pairings.
 FEATURED_ORDER=[
  'google-gemini4-q01',
  'usda-olive-size-q01',

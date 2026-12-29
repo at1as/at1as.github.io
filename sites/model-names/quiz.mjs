@@ -1,4 +1,4 @@
-import { defaultGroup, loadCorpus, quizSettings, quizUrl, roundSize, selectRound, selectRankingRound } from './corpus.mjs?v=3';
+import { defaultGroup, loadCorpus, quizSettings, quizUrl, roundSize, selectRound, selectRankingRound } from './corpus.mjs?v=4';
 import { createRankList } from './rank-list.mjs?v=2';
 
 const card = document.getElementById('the-test');
@@ -295,14 +295,13 @@ function startRound(moveFocus = false, category = group, gameMode = mode, { fres
   answers = [];
   index = 0;
   score = 0;
-  message.textContent = '';
-  announcement.textContent = '';
-  summary.hidden = true;
   if (activeQuestions.length) {
     showQuestion(moveFocus);
     if (!moveFocus) announcement.textContent = `Question 1 of ${activeQuestions.length}. ${heading.textContent}`;
   } else {
     delete card.dataset.questionId;
+    announcement.textContent = '';
+    summary.hidden = true;
     main.hidden = true;
     runningScore.hidden = true;
     progress.hidden = true;
