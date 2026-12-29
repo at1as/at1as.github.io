@@ -166,7 +166,9 @@ include Insights when the page exists in the snapshot.
 
 [The Scorecard](https://www.jasonwillems.com/kurzweil-scorecard/) publishes directly from the [source repository](https://github.com/at1as/kurzweil-scorecard) via GitHub Pages. Merge changes into its `main` branch. The [publishing guide](https://github.com/at1as/kurzweil-scorecard/blob/main/docs/STATIC_EXPORT.md) covers checks and recovery.
 
-This site links to the project and advertises its sitemap in `robots.txt`. Jekyll generates redirects for the former `/sites/kurzweil/` pages, including the retired prediction links. Browsers can also follow old data and evidence bookmarks through the 404 page. Scripts downloading those files should use `/kurzweil-scorecard/` directly.
+This site advertises the project's sitemap in `robots.txt`. The former `/sites/kurzweil/` links carry the original social preview and forward readers to the live site, including links to retired prediction pages.
+
+Use a full Git checkout for Jekyll builds. The build restores the final public v0.5 assets from this repository's history into the output directory only. This keeps old share images, downloads and browser assets available. The archived manifest reflects the five replacement redirect pages. For current data and evidence use `/kurzweil-scorecard/`. New releases require no changes here.
 
 ## Analytics
 
