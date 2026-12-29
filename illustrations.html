@@ -20,16 +20,36 @@ illustrations:
 
   <nav class="illustration-topics" aria-label="Illustrations">
     {% for item in page.illustrations %}
-    <a href="/illustrations/{{ item.file }}" data-width="{{ item.width }}" data-height="{{ item.height }}"
-       {% if forloop.first %}aria-current="true"{% endif %}>{{ item.title | escape }}</a>
+    <a href="/illustrations/{{ item.file }}" data-topic="{{ item.file | split: '.' | first }}"
+       data-width="{{ item.width }}" data-height="{{ item.height }}">{{ item.title | escape }}</a>
     {% endfor %}
   </nav>
 
   {% assign first = page.illustrations.first %}
   <a id="full-illustration" href="/illustrations/{{ first.file }}">
-    <img src="/illustrations/{{ first.file }}" width="{{ first.width }}" height="{{ first.height }}"
+    <img src="/illustrations/{{ first.file }}" width="{{ first.width }}" height="{{ first.height }}" loading="lazy"
          alt="{{ first.title }} illustration, full size">
   </a>
+
+  <noscript>
+    <style>
+      .linked-illustration { display: none; }
+      .linked-illustration:target {
+        display: block;
+        margin: auto;
+        scroll-margin-top: 100vh;
+        background-size: contain;
+        background-repeat: no-repeat;
+        cursor: zoom-in;
+      }
+      .container:has(.linked-illustration:target) #full-illustration { display: none; }
+    </style>
+    {% for item in page.illustrations offset:1 %}
+    <a class="linked-illustration" id="{{ item.file | split: '.' | first }}" href="/illustrations/{{ item.file }}"
+       aria-label="{{ item.title | escape }} illustration, full size"
+       style="max-width: {{ item.width }}px; aspect-ratio: {{ item.width }} / {{ item.height }}; background-image: url('/illustrations/{{ item.file }}')"></a>
+    {% endfor %}
+  </noscript>
 </div>
 
 <style>
@@ -63,16 +83,29 @@ illustrations:
   const fullSize = document.getElementById('full-illustration');
   const image = fullSize.querySelector('img');
 
-  topics.addEventListener('click', event => {
-    const topic = event.target.closest('a');
-    if (!topic || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    topics.querySelector('[aria-current]').removeAttribute('aria-current');
+  function showTopic(topic) {
+    topics.querySelector('[aria-current]')?.removeAttribute('aria-current');
     topic.setAttribute('aria-current', 'true');
     fullSize.href = topic.href;
     image.width = Number(topic.dataset.width);
     image.height = Number(topic.dataset.height);
     image.alt = topic.textContent + ' illustration, full size';
     image.src = topic.href;
+  }
+
+  function readTopic() {
+    const links = [...topics.querySelectorAll('a')];
+    const selected = links.find(link => link.dataset.topic === location.hash.slice(1));
+    showTopic(selected || links[0]);
+  }
+
+  readTopic();
+  window.addEventListener('hashchange', readTopic);
+  topics.addEventListener('click', event => {
+    const topic = event.target.closest('a');
+    if (!topic || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    showTopic(topic);
+    history.replaceState(history.state, '', '#' + topic.dataset.topic);
   });
 </script>

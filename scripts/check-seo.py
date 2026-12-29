@@ -25,6 +25,7 @@ class PageMetadata(HTMLParser):
         self.feeds = []
         self.meta = {}
         self.links = []
+        self.illustrations = {}
         self.unlabeled_posters = 0
         self.jsonld = []
         self.in_jsonld = False
@@ -44,6 +45,8 @@ class PageMetadata(HTMLParser):
             self.h1_count += 1
         if tag == "a" and attrs.get("href"):
             self.links.append(attrs["href"])
+            if attrs.get("data-topic"):
+                self.illustrations[attrs["data-topic"]] = attrs["href"]
         if tag == "img" and "catalog-list-poster" in attrs.get("class", "").split():
             if not (attrs.get("alt") or "").strip():
                 self.unlabeled_posters += 1
@@ -188,6 +191,21 @@ def check(site_dir):
                         head.value(f"{prefix}:image") == origin + "/sites/kurzweil/share-card.png",
                         f"Incomplete {prefix} Scorecard preview: {route}")
             require(not indexable(head) and origin + route not in listed, f"Indexable redirect: {route}")
+
+    # The numbered bookmarks predate the gallery. Their order is independent of its tabs.
+    gallery = read_page(site_dir / "illustrations/index.html")
+    for number, image in enumerate(("subatomic.webp", "double-slit.webp", "black-holes.webp",
+                                    "radioactive-decay.webp", "em-radiation.webp", "grades.jpg"), start=2):
+        route = f"/illustrations/{number}.html"
+        topic = Path(image).stem
+        target = "/illustrations/#" + topic
+        head = read_page(site_dir / route.lstrip("/"))
+        require(head.value("refresh") == "0; url=" + target and target in head.links,
+                f"Wrong illustration redirect: {route}")
+        require(head.canonicals == [origin + "/illustrations/"] and not indexable(head)
+                and origin + route not in listed, f"Check gallery canonical, noindex and sitemap: {route}")
+        require(gallery.illustrations.get(topic) == "/illustrations/" + image
+                and (site_dir / "illustrations" / image).is_file(), f"Missing gallery topic: {topic}")
 
     # Every sitemap entry must resolve to crawlable HTML with metadata in its head.
     for url in urls:
