@@ -1,7 +1,7 @@
 import * as THREE from "./assets/vendor/three.module.min.js?v=e2b5ee6b";
 import { buildReactor, applyReactorLayers } from "./reactor-geometry.js?v=f1d36b82";
-import { getReactorContent } from "./reactor-content.js?v=39f8c5b3";
-import { renderMachine } from "./diagrams.js?v=e236ee4c";
+import { getReactorContent } from "./reactor-content.js?v=493bea54";
+import { renderMachine } from "./diagrams.js?v=55e5784a";
 const esc = (v) =>
   String(v ?? "").replace(
     /[&<>"']/g,
@@ -500,6 +500,10 @@ export function createReactorExplorer(host, id, options = {}) {
   const inspectorObserver = new ResizeObserver(sizeInspector);
   inspectorObserver.observe(q(".reactor-visual"));
   let resizeObserver, intersectionObserver;
+  function disconnectViewer() {
+    resizeObserver?.disconnect();
+    intersectionObserver?.disconnect();
+  }
   try {
     renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -763,6 +767,7 @@ export function createReactorExplorer(host, id, options = {}) {
     detail();
     apply();
   } catch (error) {
+    disconnectViewer();
     renderer?.dispose();
     renderer = null;
     model?.dispose?.();
@@ -806,8 +811,7 @@ export function createReactorExplorer(host, id, options = {}) {
       pause();
       restoreMaterials();
       inspectorObserver.disconnect();
-      resizeObserver?.disconnect();
-      intersectionObserver?.disconnect();
+      disconnectViewer();
       document.removeEventListener("visibilitychange", onVisibility);
       motionPreference.removeEventListener("change", onMotionPreference);
       host.removeEventListener("click", onClick);

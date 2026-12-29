@@ -28,14 +28,7 @@ python3 scripts/check-seo.py --site-dir /tmp/fusion-atlas-production
 python3 sites/fusion/_extract.py
 python3 sites/fusion/_validate.py
 node sites/fusion/_assets.mjs   # regenerate illustrations with rsvg-convert after artwork edits
-node sites/fusion/_test.mjs
-node sites/fusion/_reactor-test.mjs
-node sites/fusion/_map-test.mjs
-node sites/fusion/_atlas-exploration-test.mjs
-node sites/fusion/_comparison-guidance-test.mjs
-node sites/fusion/_physics-history-data-test.mjs
-node sites/fusion/_plasma-experiment-test.mjs
-node sites/fusion/_self-heating-test.mjs
+npm test --prefix sites/fusion  # all Node suites, no install needed
 node sites/fusion/_version.mjs   # after any runtime edit; `--check` verifies
 JEKYLL_ENV=production bundle exec ruby -E UTF-8 -S jekyll build
 make check-seo

@@ -1093,18 +1093,17 @@ export function getReactorContent(id, options = {}) {
     });
     parts.find((p) => p.id === "target").connectsTo.push("coils", "heating");
   }
+  // Remove only deliberately omitted equipment. A misspelled connection
+  // must remain visible to the integrity checks.
+  const omitted = new Set();
   if (options.experimental || EXPERIMENTS.has(entityId)) {
-    const laser = ["direct-laser", "indirect-laser", "hybrid-laser"].includes(
-      id,
-    );
-    parts = parts.filter(
-      (p) => (p.id !== "blanket" || entityId === "iter") && !(laser && p.id === "injector") &&
-        !(id === "mirror" && p.id === "collector"),
-    );
+    if (entityId !== "iter") omitted.add("blanket");
+    if (["direct-laser", "indirect-laser", "hybrid-laser"].includes(id)) omitted.add("injector");
+    if (id === "mirror") omitted.add("collector");
   }
-  const valid = new Set(parts.map((p) => p.id));
+  parts = parts.filter(p => !omitted.has(p.id));
   for (const p of parts)
-    p.connectsTo = unique(p.connectsTo).filter((key) => valid.has(key));
+    p.connectsTo = unique(p.connectsTo).filter(key => !omitted.has(key));
   return {
     title: options.title || base.title,
     subtitle: options.subtitle || base.subtitle,

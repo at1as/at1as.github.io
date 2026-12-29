@@ -39,6 +39,12 @@ jobs:
         with:
           # The last public Scorecard export supplies assets for old bookmarks.
           fetch-depth: 0
+      - name: Check Fusion models, data and asset versions
+        working-directory: sites/fusion
+        run: |
+          npm test
+          python3 -B _validate.py
+          node _version.mjs --check
       - name: Setup Ruby
         # https://github.com/ruby/setup-ruby/releases/tag/v1.207.0
         uses: ruby/setup-ruby@4a9ddd6f338a97768b8006bf671dfbad383215f4

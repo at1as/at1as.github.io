@@ -12,24 +12,24 @@ import {
   atlasFamilies, atlasFamilyId, atlasFamilyLabel, matchesApproach,
   readApproachFilters, claimSourceLabels, sourceTypeLabel,
 } from "./atlas-metadata.js?v=25096282";
-import { engineeringDiagram } from "./engineering-diagrams.js?v=2cdefa92";
+import { engineeringDiagram } from "./engineering-diagrams.js?v=254957c9";
 import { engineeringPanels } from "./engineering-content.js?v=58f3c44b";
-import { approaches, operatingStep, renderMachine } from "./diagrams.js?v=e236ee4c";
-import { balance, defaults, readScenario, targetCost } from "./model.js?v=e68462d3";
+import { approaches, operatingStep, renderMachine } from "./diagrams.js?v=55e5784a";
+import { balance, balanceEquations, defaults, readScenario, targetCost } from "./model.js?v=14bf766b";
 import { fuelCopy, recordCopy, glossaryCopy } from "./reader-content.js?v=7ade9df4";
 import { comparisonClaims, comparisonAssessment } from "./comparison-content.js?v=561ff1ae";
-import { learningScenarios, matchingLesson, targetsPerDay } from "./learning-guide.js?v=04f66d83";
+import { learningScenarios, matchingLesson, targetsPerDay } from "./learning-guide.js?v=34434ca5";
 import {
-  sortAtlasRows, fundingSortValues, evidenceSortValues,
+  readComparison, sortAtlasRows, fundingSortValues, evidenceSortValues,
   isMappedSite, isPlannedSite, mapSiteCounts, matchesFuel, selectedSites, matchesSearch, featuredClaim,
   readFundingState, fundingURLState, hasFundingFilters,
-} from "./atlas-exploration.js?v=f43de26e";
+} from "./atlas-exploration.js?v=a46dc47a";
 import { clusterMapSites, initialMapView, mountMapViewport } from "./map-viewport.js?v=ca3fa0e9";
 import {
   getEntityReactorOptions,
   getInfrastructureContent,
   getReactorContent,
-} from "./reactor-content.js?v=39f8c5b3";
+} from "./reactor-content.js?v=493bea54";
 const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (x) =>
@@ -73,9 +73,7 @@ let approach = params.get("approach") || "tokamak",
     ? params.get("view")
     : defaultAtlasView,
   scenario = readScenario(params),
-  comparison = new Set(
-    (params.get("compare") || "").split(",").filter(Boolean),
-  );
+  comparison = new Set();
 let lastFocus,
   showAllCards = false,
   fastIgnition = approach === "direct-laser" && params.get("variant") === "fast-ignition";
@@ -193,7 +191,7 @@ function mountReactor(host, id, options = {}) {
     mount.observer?.disconnect();
     try {
       if (!reactorFactory) {
-        const module = await import("./reactor-explorer.js?v=e3f0cb07");
+        const module = await import("./reactor-explorer.js?v=c37b2d5f");
         reactorFactory = module.createReactorExplorer;
       }
       if (mount.cancelled || !host.isConnected) return;
@@ -692,7 +690,7 @@ function calc() {
   ]
     .map(
       ([label, v, c]) =>
-        `<div class="power-row"><div><span>${label}</span><strong>${fmt(v)} MW</strong></div><div class="power-bar-track"><div class="power-bar ${c}" style="width:${(v / max) * 100}%"></div></div></div>`,
+        `<div class="power-row"><div><span>${label}</span><strong>${v < 10 ? v.toLocaleString("en-US", { maximumSignificantDigits: 3 }) : fmt(v)} MW</strong></div><div class="power-bar-track"><div class="power-bar ${c}" style="width:${(v / max) * 100}%"></div></div></div>`,
     )
     .join("");
   const scale = Math.max(r.gross, r.consumption, 1);
@@ -702,8 +700,7 @@ function calc() {
     r.threshold === null
       ? "Break-even gain unavailable: no delivered or captured electrical energy"
       : `Electrical break-even gain ≈ ${fmt(r.threshold)} with these assumptions`;
-  $("#equations").innerHTML =
-    `<code>Fusion = ${p.mode === "continuous" ? `${fmt(p.gain)} × ${fmt(p.heating)}` : `${fmt(p.energy)} × ${fmt(p.gain)} × ${fmt(p.rate)}`} = ${fmt(r.fusion)} MW<br>Gross = ${p.thermal} × ${p.capture} × ${fmt(r.fusion)} = ${fmt(r.gross)} MW<br>Driver = ${fmt(r.delivered)} / ${p.driver} = ${fmt(r.driver)} MW<br>${p.mode === "inertia" ? `Other = ${fmt(p.aux)} MJ × ${fmt(p.rate)} Hz = ${fmt(r.aux)} MW<br>` : ""}Net = ${fmt(r.gross)} − ${fmt(r.driver)} − ${fmt(r.aux)} = ${fmt(r.net)} MW</code>`;
+  $("#equations").innerHTML = `<code>${balanceEquations(p, r).join("<br>")}</code>`;
   $("#target-cost").textContent =
     p.mode === "continuous"
       ? "Select a pulsed mode to estimate the contribution of target manufacturing to electricity cost"
@@ -1640,16 +1637,7 @@ async function init() {
     const initialFunding = readFundingState(params, fundingRows(data.entities));
     Object.assign(fundingFilters, initialFunding.filters);
     Object.assign(tableSort.funding, initialFunding.sort);
-    comparison = new Set(
-      [...comparison]
-        .map((id) =>
-          entityMap.has(id)
-            ? id
-            : data.entities.find((e) => e.canonicalId === id)?.id,
-        )
-        .filter(Boolean)
-        .slice(0, 3),
-    );
+    comparison = readComparison(params, data.entities);
     $("#atlas-stats").innerHTML =
       `<span><b>${data.entities.filter((e) => e.role !== "public").length}</b>companies & suppliers</span><span><b>${data.entities.filter((e) => e.role === "public").length}</b>public programs</span><span><b>${data.sources.length}</b>sources</span>`;
     atlasConfigurations = [

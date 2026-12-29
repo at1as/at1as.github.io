@@ -781,13 +781,14 @@ function mirror(s) {
     "High-field throat",
     "machine-label-field",
   );
-  out += text(
-    380,
-    297,
-    "Central plasma",
-    "machine-label-plasma",
-    'text-anchor="middle"',
-  );
+  if (s >= 1)
+    out += text(
+      380,
+      297,
+      "Central plasma",
+      "machine-label-plasma",
+      'text-anchor="middle"',
+    );
   return out;
 }
 
@@ -841,13 +842,14 @@ function dipole(s) {
     369,
     "Internal superconducting ring",
   );
-  out += leader(
-    "M536 189L599 163H684",
-    577,
-    147,
-    "Dipole field",
-    "machine-label-field",
-  );
+  if (s >= 1)
+    out += leader(
+      "M536 189L599 163H684",
+      577,
+      147,
+      "Dipole field",
+      "machine-label-field",
+    );
   return out;
 }
 
@@ -1032,13 +1034,14 @@ function pinch(s) {
     "machine-label-plasma",
     'text-anchor="middle"',
   );
-  out += leader(
-    "M480 175L598 73H663",
-    537,
-    56,
-    "Encircling field",
-    "machine-label-field",
-  );
+  if (s >= 1)
+    out += leader(
+      "M480 175L598 73H663",
+      537,
+      56,
+      "Encircling field",
+      "machine-label-field",
+    );
   return out;
 }
 

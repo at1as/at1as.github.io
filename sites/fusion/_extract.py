@@ -314,9 +314,10 @@ def runtime_bundle(full):
     return bundle
 
 
-(ROOT / '_data-full.json').write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n')
-(ROOT / 'data.json').write_text(json.dumps(runtime_bundle(data), ensure_ascii=False, separators=(',', ':')) + '\n')
-(ROOT / 'fusion_atlas.json').write_bytes(canonical_bytes)
-shutil.copyfile(report_path, ROOT / '_research.md')
-(ROOT / 'research-report.md').write_text(display_text(report))
-print(json.dumps(data['meta']['counts'], indent=2))
+if __name__ == "__main__":
+    (ROOT / '_data-full.json').write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n')
+    (ROOT / 'data.json').write_text(json.dumps(runtime_bundle(data), ensure_ascii=False, separators=(',', ':')) + '\n')
+    (ROOT / 'fusion_atlas.json').write_bytes(canonical_bytes)
+    shutil.copyfile(report_path, ROOT / '_research.md')
+    (ROOT / 'research-report.md').write_text(display_text(report))
+    print(json.dumps(data['meta']['counts'], indent=2))
