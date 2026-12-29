@@ -43,6 +43,26 @@ export function balance(p) {
     ratio: consumption > 0 ? gross / consumption : null,
   };
 }
+// The slider steps produce up to seven decimal places. Division by driver
+// efficiency can repeat, so mark both that quotient and the resulting net.
+const power = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 10 });
+export function balanceEquations(p, r) {
+  const show = power.format;
+  const roundedDriver = Number(r.driver.toPrecision(10));
+  const driverSign = Math.abs(roundedDriver - r.driver) > 4 * Number.EPSILON * r.driver ? "≈" : "=";
+  const fusion = p.mode === "continuous"
+    ? `${p.gain} × ${p.heating}`
+    : `${p.energy} × ${p.gain} × ${p.rate}`;
+  const lines = [
+    `Fusion = ${fusion} = ${show(r.fusion)} MW`,
+    `Gross = ${p.thermal} × ${p.capture} × ${show(r.fusion)} = ${show(r.gross)} MW`,
+    `Driver = ${show(r.delivered)} / ${p.driver} ${driverSign} ${show(r.driver)} MW`,
+  ];
+  if (p.mode === "inertia") lines.push(`Other = ${p.aux} MJ × ${p.rate} Hz = ${show(r.aux)} MW`);
+  lines.push(`Net = ${show(r.gross)} − ${show(r.driver)} − ${show(r.aux)} ${driverSign} ${show(r.net)} MW`);
+  return lines;
+}
+
 export const defaults = {
   continuous: {
     mode: "continuous",

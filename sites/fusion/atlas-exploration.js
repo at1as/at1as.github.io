@@ -17,6 +17,16 @@ export function sortAtlasRows(rows, valueFor, direction = "ascending") {
     }).map(({ row }) => row);
 }
 
+export function readComparison(params, entities) {
+  const ids = new Set();
+  for (const key of (params.get("compare") || "").split(",")) {
+    const match = entities.find(e => e.id === key) || entities.find(e => e.canonicalId === key);
+    if (match) ids.add(match.id);
+    if (ids.size === 3) break;
+  }
+  return ids;
+}
+
 export const fundingSortValues = {
   organization: row => row.entity.name,
   // ISO dates sort chronologically without inventing a day for month/year precision.

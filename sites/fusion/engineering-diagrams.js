@@ -1,5 +1,5 @@
-import { balance } from "./model.js?v=e68462d3";
-import { targetsPerDay } from "./learning-guide.js?v=04f66d83";
+import { balance } from "./model.js?v=14bf766b";
+import { targetsPerDay } from "./learning-guide.js?v=34434ca5";
 
 // Both teaching cases have identical plasma performance and thermal conversion.
 export const efficiencyExamples = [0.5, 0.25].map(efficiency => ({

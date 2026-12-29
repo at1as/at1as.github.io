@@ -67,10 +67,17 @@ function validate(id, options = {}) {
     plasma: true,
     flow: false,
   });
+  let flowMeshes = 0;
   model.root.traverse((mesh) => {
-    if (mesh.isMesh && mesh.material.isMeshStandardMaterial)
+    if (!mesh.isMesh) return;
+    if (mesh.userData.layer === "flow") {
+      flowMeshes++;
+      assert.equal(mesh.visible, false, `${id}: energy path still visible`);
+    }
+    if (mesh.material.isMeshStandardMaterial)
       assert.equal(mesh.visible, true, `${id}: Energy paths off hid equipment`);
   });
+  if (!options.experimental) assert.ok(flowMeshes > 0, `${id}: no energy paths tested`);
   applyReactorLayers(model, {
     structure: true,
     field: true,
@@ -220,7 +227,9 @@ function validate(id, options = {}) {
     );
   }
   if (id === "dipole") {
-    for (const path of paths("field")) {
+    const lines = paths("field");
+    assert.ok(lines.length, "dipole: missing flux lines");
+    for (const path of lines) {
       assert.ok(path.closed, "dipole: flux line terminates in the chamber");
       for (const p of path.getPoints(180))
         assert.ok(
@@ -353,8 +362,10 @@ function validate(id, options = {}) {
     }
   }
   if (id === "electrostatic") {
+    const lines = paths("field");
+    assert.ok(lines.length, "electrostatic: missing magnetic field");
     assert.ok(
-      paths("field").every((p) => !p.closed),
+      lines.every((p) => !p.closed),
       "electrostatic: magnetic lines must pass along chamber, not orbit cathode",
     );
     const arrows = group("field").children.filter(

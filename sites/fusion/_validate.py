@@ -8,6 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 from _research import canonical_bytes
+from _extract import data as generated, runtime_bundle
 
 ROOT = Path(__file__).resolve().parent
 subprocess.run([sys.executable, str(ROOT / '_handoff/scripts/validate_data.py'),
@@ -152,12 +153,8 @@ for key in ('rawMarkdown', 'research_notes', 'additionalContext'):
     assert all(key not in e for e in runtime['entities']), f'runtime data.json must omit {key}'
 for key in ('editorialSections', 'storyContent', 'powerBalance', 'qualityNotes'):
     assert key not in runtime, f'runtime data.json must omit {key}'
-assert len(runtime['entities']) == len(data['entities'])
-assert len(runtime['sites']) == len(data['sites'])
-assert len(runtime['sources']) == len(data['sources'])
-assert len(runtime['results']) == len(data['results'])
-assert sum(len(e['claims']) for e in runtime['entities']) == len(claims)
-assert sum(len(e['funding']) for e in runtime['entities']) == len(funding)
+assert data == generated, 'Stale full adapter data. Run _extract.py and review the diff.'
+assert runtime == runtime_bundle(generated), 'Stale runtime data.json. Run _extract.py and review the diff.'
 check_refs(runtime)
 
 print(f"Adapter PASS: {len(entities)} entities, {len(sites)} site-role records, {len(claims)} claims, {len(funding)} funding observations, {len(sources)} sources; canonical values and qualifications retained.")

@@ -6,7 +6,7 @@ import {
   massDifferenceU,
   reactionEnergyMeV,
 } from "./reaction-physics.js";
-import { balance, defaults, readScenario, targetCost } from "./model.js";
+import { balance, balanceEquations, defaults, readScenario, targetCost } from "./model.js";
 import { approaches, operatingStep, renderMachine } from "./diagrams.js";
 import { torusPoint, torusPointVisible } from "./schematic-torus.js";
 import { coil, divertor, field } from "./tokamak-overview.js";
@@ -181,6 +181,16 @@ close(balance(defaults.continuous).net, 50);
 const smallPlant = { ...defaults.continuous, heating: 1, driver: 1, aux: 0 };
 close(balance({ ...smallPlant, gain: 2.4 }).net, -0.04);
 close(balance({ ...smallPlant, gain: 2.6 }).net, 0.04);
+for (const [gain, gross, net] of [[2.4, "0.96", "-0.04"], [2.5, "1", "0"], [2.6, "1.04", "0.04"]]) {
+  const p = { ...smallPlant, gain };
+  const lines = balanceEquations(p, balance(p));
+  assert.equal(lines[1], `Gross = 0.4 × 1 × ${gain} = ${gross} MW`);
+  assert.equal(lines.at(-1), `Net = ${gross} − 1 − 0 = ${net} MW`);
+}
+const pulse = balanceEquations(defaults.inertia, balance(defaults.inertia));
+assert.match(pulse[2], /100 \/ 0\.12 ≈ 833\.333/);
+assert.equal(pulse[3], "Other = 5 MJ × 10 Hz = 50 MW");
+assert.match(pulse[4], /≈ 241\.666/);
 assert.equal(balance({ ...smallPlant, gain: 100, heating: 10, driver: 0.25, capture: 0.8, thermal: 0.05 }).net, 0,
   "40 MW of gross power and 40 MW of plant demand are break-even");
 close(balance({ ...defaults.continuous, driver: 0.25 }).net, -50);
@@ -261,6 +271,17 @@ for (const stage of [2, 3]) {
   assert.notEqual(step.title, indirect.stages[stage].title);
   assert.ok(frame.includes(step.title) && frame.includes(step.text));
   assert.doesNotMatch(frame, /class="machine-fusion-core"|NaN|undefined/);
+}
+for (const [id, label, shape] of [
+  ["mirror", "Central plasma", "machine-plasma-fill"],
+  ["dipole", "Dipole field", "machine-field"],
+  ["z-pinch", "Encircling field", "machine-field"],
+]) {
+  for (const stage of [0, 1, 2, 3]) {
+    const svg = renderMachine(id, stage);
+    assert.equal(svg.includes(`class="${shape}"`), stage > 0, `${id} stage ${stage}: ${shape}`);
+    assert.equal(svg.includes(`>${label}</text>`), stage > 0, `${id} stage ${stage}: ${label}`);
+  }
 }
 for (const [id, shape] of [
   ["tokamak", heroTorus],

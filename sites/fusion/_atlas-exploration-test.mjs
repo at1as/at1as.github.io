@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  sortAtlasRows, fundingSortValues, evidenceSortValues, mapSiteCounts, isMappedSite, matchesSearch, featuredClaim,
+  readComparison, sortAtlasRows, fundingSortValues, evidenceSortValues, mapSiteCounts, isMappedSite, matchesSearch, featuredClaim,
 } from "./atlas-exploration.js";
 
 const rows = [
@@ -33,6 +33,11 @@ assert.deepEqual(mapSiteCounts(sites), { circle: 1, square: 1, diamond: 1, hexag
 assert.deepEqual(mapSiteCounts(sites.slice(0, 2)), { circle: 1, square: 1, diamond: 0, hexagon: 0, planned: 1 }, "co-located records count separately");
 assert.deepEqual(mapSiteCounts([]), { circle: 0, square: 0, diamond: 0, hexagon: 0, planned: 0 });
 const snapshot = JSON.parse(readFileSync(new URL("./data.json", import.meta.url)));
+const compare = value => [...readComparison(new URLSearchParams({ compare: value }), snapshot.entities)];
+assert.deepEqual(compare("missing,cfs,commonwealth-fusion-systems,helion,nif,iter"),
+  ["commonwealth-fusion-systems", "helion", "national-ignition-facility"]);
+assert.deepEqual(compare("nif,nif,helion,cfs"), ["national-ignition-facility", "helion", "commonwealth-fusion-systems"]);
+assert.deepEqual(compare("unknown,"), []);
 const counts = mapSiteCounts(snapshot.sites);
 assert.equal(counts.circle + counts.square + counts.diamond + counts.hexagon, snapshot.sites.filter(isMappedSite).length);
 assert.equal(snapshot.sites.length - snapshot.sites.filter(isMappedSite).length, 3);

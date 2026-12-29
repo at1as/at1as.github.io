@@ -1,1 +1,1 @@
-{"private":true,"type":"module","scripts":{"test":"node _test.mjs","validate":"python3 _validate.py"}}
+{"private":true,"type":"module","scripts":{"test":"node --test _test.mjs _*-test.mjs","validate":"python3 _validate.py"}}
