@@ -1,9 +1,10 @@
 User-agent: *
 Allow: /
 
-# Site and separately deployed games
+# Main site and independently deployed projects
 Sitemap: https://www.jasonwillems.com/sitemap.xml
 Sitemap: https://www.jasonwillems.com/games-sitemap.xml
+Sitemap: https://www.jasonwillems.com/kurzweil-scorecard/sitemap.xml
 
 # Block common non-content paths
 Disallow: /_site/

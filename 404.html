@@ -8,6 +8,13 @@ stylesheets:
   - /assets/css/404.css
 ---
 
+<script>
+  // Recover direct browser bookmarks for downloads moved to the project site.
+  if (/^\/sites\/kurzweil\/(data|evidence)\//.test(location.pathname)) {
+    location.replace(location.pathname.replace(/^\/sites\/kurzweil\//, '/kurzweil-scorecard/') + location.search + location.hash);
+  }
+</script>
+
 <div class="not-found container">
   <p class="not-found-code">404</p>
   <div class="not-found-message">
