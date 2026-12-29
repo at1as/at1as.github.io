@@ -2,6 +2,7 @@
 """Check main-site and registered static-app SEO against the built sitemap."""
 import argparse
 from collections import Counter
+from hashlib import sha256
 from html.parser import HTMLParser
 import json
 from pathlib import Path
@@ -152,9 +153,21 @@ def check(site_dir):
                        for key in ("robots", "googlebot")
                        for value in head.meta.get(key, []))
 
-    # Old bookmarks must resolve even after the exported application is gone.
+    # The original Hacker News URL still gets shared and scraped without JavaScript.
+    archive = site_dir / "sites/kurzweil"
+    manifest = json.loads((archive / "export-manifest.json").read_text())
+    require(manifest["basePath"] == "/sites/kurzweil" and len(manifest["files"]) == 284,
+            "Incomplete archived Scorecard export")
+    for path, expected in manifest["files"].items():
+        asset = archive / path
+        require(asset.is_file() and sha256(asset.read_bytes()).hexdigest() == expected,
+                f"Missing or mismatched archived Scorecard file: {path}")
+    card = archive / "share-card.png"
+    require(card.is_file() and card.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n",
+            "Missing Scorecard preview PNG")
     for suffix, destination in [
         ("", ""), ("predictions/", "predictions/"),
+        ("sources/", "sources/"), ("methodology/", "methodology/"), ("categories/", "categories/"),
         ("predictions/K015/", "predictions/?evidence=K014"),
         ("predictions/AUD-001/", "predictions/?evidence=AUD-001&view=intake"),
     ]:
@@ -166,6 +179,14 @@ def check(site_dir):
             target = scorecard + destination
             require(head.canonicals == [target] and target in {urljoin(origin, link) for link in head.links},
                     f"Wrong Scorecard redirect: {route}")
+            require(head.value("refresh") == "0; url=" + target.removeprefix(origin),
+                    f"Missing no-script Scorecard redirect: {route}")
+            require(head.value("og:url") == target and head.value("twitter:card") == "summary_large_image",
+                    f"Wrong Scorecard share target: {route}")
+            for prefix in ("og", "twitter"):
+                require(head.value(f"{prefix}:title") == head.title and head.value(f"{prefix}:description") and
+                        head.value(f"{prefix}:image") == origin + "/sites/kurzweil/share-card.png",
+                        f"Incomplete {prefix} Scorecard preview: {route}")
             require(not indexable(head) and origin + route not in listed, f"Indexable redirect: {route}")
 
     # Every sitemap entry must resolve to crawlable HTML with metadata in its head.

@@ -1,18 +1,43 @@
 {% assign target = page.redirect_to | relative_url -%}
+{% assign canonical = page.redirect_to | absolute_url | escape -%}
+{% assign image = '/sites/kurzweil/share-card.png' | absolute_url | escape -%}
+{% assign title = 'Was Ray Kurzweil wrong?' -%}
+{% assign description = 'Of 64 Ray Kurzweil forecasts due by October 15, 2026, 18 came true on time and 11 later under our Balanced reading. Compare the evidence across three readings.' -%}
+{% assign alt = 'Was Ray Kurzweil wrong? Forecast outcomes compared across computing hardware, medicine, and robotics.' -%}
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, follow">
-  <title>Kurzweil Scorecard moved</title>
-  <link rel="canonical" href="{{ page.redirect_to | absolute_url | escape }}">
-  <noscript><meta http-equiv="refresh" content="0; url={{ target | escape }}"></noscript>
-</head>
-<body>
-  <a id="destination" href="{{ target | escape }}">Open the Kurzweil Scorecard</a>
+  <title>{{ title }}</title>
+  <link rel="canonical" href="{{ canonical }}">
+  <meta name="description" content="{{ description }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Kurzweil Scorecard">
+  <meta property="og:url" content="{{ canonical }}">
+  <meta property="og:title" content="{{ title }}">
+  <meta property="og:description" content="{{ description }}">
+  <meta property="og:image" content="{{ image }}">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{ alt }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@{{ site.twitter.username }}">
+  <meta name="twitter:title" content="{{ title }}">
+  <meta name="twitter:description" content="{{ description }}">
+  <meta name="twitter:image" content="{{ image }}">
+  <meta name="twitter:image:alt" content="{{ alt }}">
+  <style>
+    html { background: #f7f6f1; color: #252e28; }
+    .opening body { visibility: hidden; }
+    body { max-width: 36rem; margin: 16vh auto; padding: 0 1.5rem; font: 1rem/1.6 system-ui, sans-serif; }
+    h1 { font: 2.5rem/1.1 Georgia, serif; }
+    a { color: #304b3b; font-weight: 600; }
+  </style>
   <script>
-    const destination = new URL(document.getElementById('destination').href);
+    const destination = new URL({{ target | jsonify }}, location.origin);
     if (destination.searchParams.has('evidence')) {
       const reading = new URLSearchParams(location.search).get('reading');
       if (['reference', 'strict', 'broader'].includes(reading)) {
@@ -22,7 +47,21 @@
       destination.search = location.search;
     }
     destination.hash = location.hash;
-    location.replace(destination.href);
+    // Navigation can stop the HTML parser. Parse the fallback link before leaving.
+    document.documentElement.classList.add('opening');
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('destination').href = destination.href;
+      setTimeout(() => document.documentElement.classList.remove('opening'), 2000);
+      location.replace(destination.href);
+    });
   </script>
+  <noscript><meta http-equiv="refresh" content="0; url={{ target | escape }}"></noscript>
+</head>
+<body>
+  <main>
+    <h1>{{ title }}</h1>
+    <p>{{ description }}</p>
+    <a id="destination" href="{{ target | escape }}">Open the Kurzweil Scorecard →</a>
+  </main>
 </body>
 </html>
