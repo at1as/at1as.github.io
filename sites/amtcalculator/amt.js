@@ -462,17 +462,19 @@ function calculateIncomeTax(income, iso_gains, rsu_income, pension, filing_statu
   }, 0);
 }
 
+const TAX_TOLERANCE = 1e-9;
+
 // Maximum ISO bargain element realizable without triggering additional AMT.
 function calculateISOHeadroom(income, rsu_income, pension, filing_status, year) {
   const regular_tax = calculateIncomeTax(income, 0, rsu_income, pension, filing_status, year);
   const tmt_at_zero = calculateAMT(income, 0, rsu_income, pension, filing_status, year);
-  if (tmt_at_zero > regular_tax + 1e-9) {
+  if (tmt_at_zero > regular_tax + TAX_TOLERANCE) {
     return 0;
   }
 
   let lo = 0;
   let hi = 100000;
-  while (calculateAMT(income, hi, rsu_income, pension, filing_status, year) <= regular_tax + 1e-9) {
+  while (calculateAMT(income, hi, rsu_income, pension, filing_status, year) <= regular_tax + TAX_TOLERANCE) {
     lo = hi;
     hi *= 2;
     if (hi > 1e11) break;
@@ -480,7 +482,7 @@ function calculateISOHeadroom(income, rsu_income, pension, filing_status, year) 
 
   for (let i = 0; i < 60; i += 1) {
     const mid = (lo + hi) / 2;
-    if (calculateAMT(income, mid, rsu_income, pension, filing_status, year) <= regular_tax + 1e-9) {
+    if (calculateAMT(income, mid, rsu_income, pension, filing_status, year) <= regular_tax + TAX_TOLERANCE) {
       lo = mid;
     } else {
       hi = mid;
@@ -500,7 +502,8 @@ function calculateTaxSummary(income, iso_gains, rsu_income, pension, filing_stat
   const regular_tax = calculateIncomeTax(inc, iso, rsu, pen, filing_status, year);
   const amt_breakdown = calculateAMTBreakdown(inc, iso, rsu, pen, filing_status, year);
   const tentative_minimum_tax = amt_breakdown.tentative_minimum_tax;
-  const additional_amt = Math.max(0, tentative_minimum_tax - regular_tax);
+  const additional_amt = tentative_minimum_tax > regular_tax + TAX_TOLERANCE
+    ? tentative_minimum_tax - regular_tax : 0;
   const total_federal_tax = regular_tax + additional_amt;
   const total_economic_income = Math.max(0, inc + rsu + iso - pen);
   const effective_tax_rate = total_economic_income > 0 ? total_federal_tax / total_economic_income : 0;
@@ -608,20 +611,24 @@ function calculateTaxes() {
   const marginalBadge = document.getElementById("marginal_iso_badge");
   const inCliff = s.is_amt_due && (b.in_phaseout || b.in_mfs_addback);
   banner.dataset.state = inCliff ? "phaseout" : (s.is_amt_due ? "amt" : "regular");
-  verdict.textContent = inCliff
-    ? `AMT applies (${Math.round(b.phase_out_percent * 100)}% exemption phaseout zone)`
-    : s.is_amt_due
-      ? "AMT applies to this estimate"
-      : "Regular federal income tax applies";
+  if (!s.is_amt_due) {
+    verdict.textContent = "Regular federal income tax applies";
+  } else if (b.in_mfs_addback) {
+    verdict.textContent = "AMT applies (married filing separately add-back)";
+  } else if (b.in_phaseout) {
+    verdict.textContent = `AMT applies (${Math.round(b.phase_out_percent * 100)}% exemption phaseout zone)`;
+  } else {
+    verdict.textContent = "AMT applies to this estimate";
+  }
   marginalBadge.textContent = `Next ISO $1: ${asPercent(s.next_iso_dollar_rate)}`;
 
   // AMT-free ISO headroom display
-  document.getElementById("iso_headroom_total").textContent = asCurrency(s.iso_headroom, { whole: true });
+  document.getElementById("iso_headroom_total").textContent = asCurrency(s.iso_headroom);
   const headroomFill = document.getElementById("headroom_fill");
   const headroomCopy = document.getElementById("headroom_copy");
   const fillBtn = document.getElementById("fill_headroom");
   if (fillBtn) {
-    fillBtn.dataset.headroom = String(Math.floor(s.iso_headroom));
+    fillBtn.dataset.headroom = String(s.iso_headroom);
     fillBtn.hidden = s.iso_headroom <= 0;
   }
   const usagePct = s.iso_headroom > 0
@@ -631,13 +638,13 @@ function calculateTaxes() {
   headroomFill.dataset.over = String(s.is_amt_due);
 
   if (s.is_amt_due) {
-    headroomCopy.textContent = `Your ${asCurrency(iso_gains, { whole: true })} ISO spread is ${asCurrency(s.iso_over_headroom, { whole: true })} over the ${asCurrency(s.iso_headroom, { whole: true })} AMT-free threshold`;
+    headroomCopy.textContent = `Your ${asCurrency(iso_gains)} ISO spread is ${asCurrency(s.iso_over_headroom)} over the ${asCurrency(s.iso_headroom)} AMT-free threshold`;
   } else if (iso_gains > 0) {
-    headroomCopy.textContent = `Using ${Math.round(usagePct)}% of your AMT-free headroom — ${asCurrency(s.iso_headroom_remaining, { whole: true })} remaining before AMT kicks in`;
+    headroomCopy.textContent = `Using ${Math.round(usagePct)}% of your AMT-free headroom — ${asCurrency(s.iso_headroom_remaining)} remaining before AMT kicks in`;
   } else if (income + rsu_income === 0) {
     headroomCopy.textContent = `Enter your income or click “Load example” to calculate your AMT-free ISO headroom`;
   } else {
-    headroomCopy.textContent = `You can exercise up to ${asCurrency(s.iso_headroom, { whole: true })} of ISO bargain element before triggering AMT`;
+    headroomCopy.textContent = `You can exercise up to ${asCurrency(s.iso_headroom)} of ISO bargain element before triggering AMT`;
   }
 
   // Form 1040 & Form 6251 breakdown rows

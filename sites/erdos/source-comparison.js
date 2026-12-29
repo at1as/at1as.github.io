@@ -149,7 +149,7 @@
     const rows = query
       ? problems.filter(problem => /^\d+$/.test(query) && problem.number === Number(query))
       : problems.filter(activeDef.match);
-    for (const chip of filterBar.children) chip.setAttribute('aria-pressed', String(!query && chip.dataset.filter === activeFilter));
+    for (const chip of filterBar?.children ?? []) chip.setAttribute('aria-pressed', String(!query && chip.dataset.filter === activeFilter));
     const resolved = rows.filter(p => sources.some(s => isResolved(p, s))).length;
     const prefix = query || activeFilter !== 'resolved' ? `${numberFormat.format(rows.length)} ${rows.length === 1 ? 'problem' : 'problems'} · ` : '';
     count.textContent = `${prefix}${numberFormat.format(resolved)} resolved · ${numberFormat.format(rows.filter(hasLean).length)} with a Lean solution`;

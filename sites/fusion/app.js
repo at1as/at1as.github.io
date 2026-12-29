@@ -24,7 +24,7 @@ import {
   isMappedSite, isPlannedSite, mapSiteCounts, matchesFuel, selectedSites, matchesSearch, featuredClaim,
   readFundingState, fundingURLState, hasFundingFilters,
 } from "./atlas-exploration.js?v=f43de26e";
-import { clusterMapSites, initialMapView, mountMapViewport } from "./map-viewport.js?v=c8685510";
+import { clusterMapSites, initialMapView, mountMapViewport } from "./map-viewport.js?v=ca3fa0e9";
 import {
   getEntityReactorOptions,
   getInfrastructureContent,

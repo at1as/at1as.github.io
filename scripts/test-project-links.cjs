@@ -24,6 +24,8 @@ const pages = {
   'what-if-i-joined/methodology/': 3,
   'what-if-i-joined/privacy/': 3,
 };
+const insights = 'mediadatabase/output/insights.html';
+if (fs.existsSync(path.join(build, 'sites', insights))) pages[insights] = 1;
 
 test('project return links use the existing tag exactly once per activation', async t => {
   const browser = await chromium.launch({ channel: 'chrome' });

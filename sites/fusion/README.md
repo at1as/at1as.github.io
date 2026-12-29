@@ -57,7 +57,7 @@ The validator checks the archived handoff, guarded corrections, canonical relati
 
 The directory opens with six examples spanning different approaches and roles. Readers can expand all 42 organizations or filter the full directory. Text and downloadable research remain available if JavaScript fails; interactive diagrams, filtering and the map require JavaScript. The map has a synchronized accessible list. No animation starts automatically; reduced-motion preferences disable smooth scrolling and any CSS motion.
 
-The SVG site map supports 1–8× zoom, drag-to-pan, and a full-world reset. Its view
+The SVG site map supports 1–16× zoom, drag-to-pan, and a full-world reset. Its view
 persists through filtering and atlas tab changes. Markers retain their on-screen
 size, while nearby records separate as the zoom increases; records sharing the
 same approximate coordinates remain grouped. Buttons and keyboard controls

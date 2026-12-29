@@ -144,4 +144,18 @@ reducedControl.focusSites(helionSites);
 assert.equal(liveView.zoom, maxMapZoom);
 assert.equal(frames.size, 0, 'reduced motion skips animation');
 reducedControl.dispose();
+// A 900 × 390 map is centred inside a wider SVG after the height hits its cap.
+canvas.getBoundingClientRect = () => ({ left: 10, top: 20, width: 1200, height: 390 });
+const wide = initialMapView();
+let markerScale;
+const wideControl = mountMapViewport(root, wide, (_, scale) => { markerScale = scale; });
+close(markerScale, 1);
+fire(canvas, 'dblclick', { clientX: 835, clientY: 215 });
+close(wide.x + 675 / wide.zoom, 675);
+close(markerScale, 0.5);
+fire(canvas, 'pointerdown', { pointerId: 3, button: 0, clientX: 835, clientY: 215 });
+fire(window, 'pointermove', { pointerId: 3, clientX: 935, clientY: 215 });
+close(wide.x + 775 / wide.zoom, 675);
+fire(window, 'pointerup', { pointerId: 3 });
+wideControl.dispose();
 console.log('PASS: filtered bounds, mobile clusters, pinch/drag, animation and momentum, reset, reduced motion, and lifecycle cleanup.');

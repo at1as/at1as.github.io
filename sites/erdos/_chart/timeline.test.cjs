@@ -506,6 +506,8 @@ test('failed history load preserves static chart and offers a working retry', as
   assert.equal(app.q('#retry-history').hidden, false);
   assert.equal(app.q('[data-total]').textContent, history.snapshots.at(-1).total.toLocaleString('en-US'));
   assert.equal(app.q('#include-percentages').disabled, false);
+  app.q('#include-percentages').checked = false; app.event('#include-percentages', 'change');
+  assert.equal(app.q('.chart-scroll svg').getAttribute('data-percentages'), 'false');
   app.q('#include-percentages').checked = true; app.event('#include-percentages', 'change');
   assert.equal(app.q('.chart-scroll svg').getAttribute('data-percentages'), 'true');
   const latest = history.snapshots.at(-1);

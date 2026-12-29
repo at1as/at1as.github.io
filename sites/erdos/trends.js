@@ -41,6 +41,11 @@
     document.querySelectorAll('.view-meta time').forEach((el,i)=>{
       el.dateTime=[first,last][i].date;el.textContent=format(el.dateTime);
     });
+    const citation=$('#dataset-citation time');
+    if (citation) {
+      citation.dateTime=catalog ? catalog.sources.map(source=>source.date).sort().at(-1) : last.date;
+      citation.textContent=format(citation.dateTime);
+    }
     const change=last.total-first.total;
     $('.trend-finding').replaceChildren('Resolved share ',
       strong(`${percent(first.resolved,first.total)} to ${percent(last.resolved,last.total)}`),
@@ -221,7 +226,7 @@
       } else if (a.count > b.possible) {
         verdict = `Lower after release (${bSpan} vs ${aSpan} observed changes); snapshot boundaries prevent an exact multiplier.`;
       } else {
-        verdict = `Boundary-spanning snapshots overlap both windows (${aSpan} before vs ${bSpan} after); no exact multiplier is shown.`;
+        verdict = `The possible counts overlap (${aSpan} before vs ${bSpan} after); no exact multiplier is shown.`;
       }
     } else if (a.count === b.count) {
       verdict = `The same number of observed changes before and after the release date (${a.count}).`;

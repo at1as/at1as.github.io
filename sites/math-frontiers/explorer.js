@@ -373,7 +373,10 @@
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
   window.addEventListener('hashchange', () => switchProblem(location.hash.slice(1), false));
-  window.addEventListener('resize', () => { if (!$('region-view').hidden) renderRegion(); else renderChart(rows()); });
+  window.addEventListener('resize', () => {
+    if (!$('region-view').hidden) renderRegion();
+    else if (problem.kind !== 'grid') renderChart(rows());
+  });
   renderNav();
   render();
 })();

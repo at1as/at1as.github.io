@@ -52,6 +52,9 @@ assert.doesNotMatch(filteredChart.svg, /inset-row|preprint|ai-ring/i);
 assert.equal(M.milestones(data.problems[5], false).at(-1).value, 12);
 assert.equal(M.stepPath([[0, 10], [5, 7], [20, 2]]), 'M0,10H5V7H20V2');
 assert.equal(M.reverseStepPath([[0, 10], [5, 7], [20, 2]]), 'H20V7H5V10H0');
+for (const date of ['2020-02-30', '2020-bad', '2020-00', '2021-02-29']) assert.ok(Number.isNaN(M.year(date)));
+assert.ok(Number.isFinite(M.year('2020-02-29')));
+assert.equal(M.year('2013-05'), M.year('2013-05-01'));
 assert.ok(M.year('2026-08-30') < M.year('2026-08-31'));
 
 // Matrix multiplication: upper bound drop and lower bound (floor) rise to 9/4.

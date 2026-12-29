@@ -12,11 +12,11 @@ const config = fs.readFileSync(path.join(site, '..', '..', '_config.yml'), 'utf8
 const measurementId = config.match(/^google_analytics:\s*"([^"]+)"/m)[1];
 const productionURL = 'https://www.jasonwillems.com/sites/erdos/';
 
-function boot(url = productionURL, id = measurementId) {
+function boot(url = productionURL, id) {
   // No external resources are loaded, and no test traffic is sent to Google.
   const dom = new JSDOM(html, { url, runScripts: 'outside-only' });
   const el = dom.window.document.getElementById('analytics-config');
-  el.textContent = JSON.stringify({ ...JSON.parse(el.textContent), measurementId: id });
+  if (id !== undefined) el.textContent = JSON.stringify({ ...JSON.parse(el.textContent), measurementId: id });
   dom.window.eval(script);
   dom.window.eval(projectLinks);
   return dom;
@@ -72,12 +72,14 @@ test('return links record placement once without blocking navigation', () => {
   ]) {
     const link = w.document.querySelector(`[data-site-link="${placement}"]`);
     const event = new w.MouseEvent('click', { bubbles: true, cancelable: true });
+    let intercepted;
     w.document.addEventListener('click', e => {
-      assert.equal(e.defaultPrevented, false, 'Analytics must not intercept the link');
+      intercepted = e.defaultPrevented;
       e.preventDefault(); // Avoid attempting navigation in JSDOM.
     }, { once: true });
     const before = w.dataLayer.length;
     (link.querySelector('span') || link).dispatchEvent(event);
+    assert.equal(intercepted, false, 'Analytics must not intercept the link');
     assert.equal(w.dataLayer.length, before + 1);
     const call = w.dataLayer.at(-1);
     assert.equal(call[0], 'event');

@@ -79,7 +79,7 @@ test('release comparisons show bounded rates and link boundary evidence without 
     assert.equal(app.q('#after-rate').textContent,'0.50–1.67/day');
     assert.match(app.q('#before-count').textContent,/26–59 observed Lean solution additions/);
     assert.match(app.q('#after-count').textContent,/15–50 observed Lean solution additions/);
-    assert.match(app.q('#window-verdict').textContent,/no exact multiplier/i);
+    assert.match(app.q('#window-verdict').textContent,/possible counts overlap.*no exact multiplier/i);
     assert.doesNotMatch(app.q('#window-verdict').textContent,/1\.74|×/);
     assert.equal(app.q('#window-uncertainty').hidden,false);
     const rows=[...app.w.document.querySelectorAll('#window-intervals li')];
@@ -218,6 +218,17 @@ test('the global source selection rebuilds charts, evidence and current results 
     assert.equal(app.q('#source-comparison-count').textContent, '4 resolved · 2 with a Lean solution');
     assert.equal(app.q('#pace-window').value, '7', 'Short histories default to 7-day lookback');
     assert.equal(app.q('#after-rate').textContent, 'Incomplete');
+    app.change('#pace-window','30');
+    assert.equal(app.q('#show-pace-changes').disabled,false);
+    app.change('#pace-window','90');
+    const readout=app.q('#pace').closest('.chart-card').querySelector('.chart-readout');
+    const empty=readout.textContent;
+    assert.equal(app.q('#show-pace-changes').disabled,true);
+    for (const key of ['ArrowLeft','Enter']) {
+      app.q('#pace').dispatchEvent(new app.w.KeyboardEvent('keydown',{key,bubbles:true}));
+      assert.equal(readout.textContent,empty);
+      assert.equal(app.q('#show-pace-changes').disabled,true);
+    }
     input.value = '4';
     input.dispatchEvent(new app.w.Event('input'));
     assert.match(app.q('#source-problem-rows').textContent, /#4Open/);
@@ -274,6 +285,7 @@ test('fresh data updates cached summary figures, coverage dates, and the reconci
   const app=await boot(false,'',payload);
   try {
     assert.equal(app.q('.view-meta time:last-of-type').dateTime,last.date);
+    assert.equal(app.q('#dataset-citation time').dateTime,last.date);
     const stats=[...app.w.document.querySelectorAll('.trend-stats article')];
     assert.equal(stats[0].querySelector('strong').textContent,last.resolved.toLocaleString('en-US'));
     assert.equal(stats[0].querySelector('p').textContent,`+${last.resolved-first.resolved} since the first snapshot`);
